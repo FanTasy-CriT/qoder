@@ -93,7 +93,8 @@ export type MessageOutputBase = {
 export type MessageOutputType =
   | "message"
   | "file_search_call"
-  | "web_search_call";
+  | "web_search_call"
+  | "function_call";
 
 export type MessageOutputWebSearchCallType = {
   type: "web_search_call";

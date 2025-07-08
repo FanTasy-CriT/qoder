@@ -8,6 +8,11 @@ export const AuthPage = () => {
   const navigate = useNavigate();
   const { isAuthenticated, authState } = useAuth();
   const { data: accounts } = useListAccounts({
+    queryParams: {
+      query: {
+        is_general_assistant_account: false,
+      },
+    },
     queryConfig: {
       enabled: isAuthenticated,
     },

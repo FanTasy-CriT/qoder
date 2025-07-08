@@ -26,7 +26,6 @@ export const buildMessageSchema = ({
     organization_id: "",
     session_id: "",
     account_id: "",
-    id: uuid(),
   };
   if (isUser) {
     // Convert File[] to AttachmentMetadata[]
@@ -39,6 +38,7 @@ export const buildMessageSchema = ({
 
     return {
       ...baseMessage,
+      id: uuid(),
       sender: "user",
       input: {
         content: message || "",
@@ -51,6 +51,7 @@ export const buildMessageSchema = ({
   if (outputType === "web_search_call") {
     return {
       ...baseMessage,
+      id: uuid(),
       sender: "assistant",
       input: null,
       output: {
@@ -68,6 +69,7 @@ export const buildMessageSchema = ({
   if (outputType === "file_search_call") {
     return {
       ...baseMessage,
+      id: uuid(),
       sender: "assistant",
       input: null,
       attachments: [],
@@ -81,6 +83,7 @@ export const buildMessageSchema = ({
   }
   return {
     ...baseMessage,
+    id: uuid(),
     sender: "assistant",
     input: null,
     output: {

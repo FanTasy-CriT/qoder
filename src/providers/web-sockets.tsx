@@ -1,6 +1,6 @@
 // SocketProvider.tsx
 import { useAuth } from "@/hooks/use-auth";
-import { createContext, type ReactNode } from "react";
+import { createContext, useMemo, type ReactNode } from "react";
 import useWebSocket, { ReadyState } from "react-use-websocket";
 
 export type WebSocketContext<TReturnData = unknown> = {
@@ -11,20 +11,36 @@ export type WebSocketContext<TReturnData = unknown> = {
 
 export const WebSocketContext = createContext<WebSocketContext | null>(null);
 
-export const WebSocketProvider = ({ children }: { children: ReactNode }) => {
+export const WebSocketProvider = ({
+  sessionId,
+  children,
+}: {
+  sessionId?: string;
+  children: ReactNode;
+}) => {
   const { apiKey, logout } = useAuth();
-  const { sendJsonMessage, lastJsonMessage, readyState } = useWebSocket(
-    `${import.meta.env.VITE_WS_URL}/ws/main`,
-    {
-      queryParams: { api_key: apiKey! },
-      share: true,
-      onError(event) {
+  // const socketUrl = sessionId
+  //   ? `${import.meta.env.VITE_WS_URL}/ws/main/${sessionId}`
+  //   : null;
+  const socketUrl = `${import.meta.env.VITE_WS_URL}/ws/main`;
+  const options = useMemo(
+    () => ({
+      queryParams: { api_key: apiKey!, session_id: sessionId! },
+      share: false,
+      shouldReconnect: () => false,
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      onError(event: any) {
         if (event.type === "error") {
-          // TODO: Refresh api keys, since common error could be websocket api key expiry
           logout();
         }
       },
-    }
+    }),
+    [apiKey, sessionId, logout]
+  );
+
+  const { sendJsonMessage, lastJsonMessage, readyState } = useWebSocket(
+    socketUrl,
+    options
   );
 
   return (

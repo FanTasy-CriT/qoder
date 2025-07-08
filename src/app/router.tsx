@@ -4,7 +4,7 @@ import { QueryClient } from "@tanstack/react-query";
 import { ChatBody } from "./routes/chat/chat-body";
 
 import { Chat } from "./routes/chat/chat-messages";
-import { NewChatV2 } from "./routes/chat/new-chat-v2";
+import { NewChatV2 } from "./routes/chat/new-chat";
 import { ErrorPage } from "./routes/error";
 import { AuthPage } from "./routes/auth/auth";
 
@@ -12,6 +12,7 @@ import { loader as chatMessagesLoader } from "@/features/chat/loaders/chat-messa
 
 import { ProtectedRoute } from "@/components/auth/protected-route";
 import { ChatLayout } from "@/components/layout/chat-layout";
+import { GenChat } from "./routes/chat/gen-chat-messages";
 
 const createAppRouter = (queryClient: QueryClient) =>
   createBrowserRouter([
@@ -52,6 +53,14 @@ const createAppRouter = (queryClient: QueryClient) =>
             </ChatBody>
           ),
           loader: chatMessagesLoader(queryClient),
+        },
+        {
+          path: "/a/:accountId/g",
+          element: (
+            <ChatBody>
+              <GenChat />
+            </ChatBody>
+          ),
         },
       ],
     },

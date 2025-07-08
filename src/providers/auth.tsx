@@ -4,11 +4,15 @@ import { ACCESS_TOKEN_KEY, API_KEY } from "@/utils/vars";
 import { useUser } from "@/libs/auth";
 import type { AuthTokens } from "@/types/api";
 import type { User } from "@/types/models";
+import { useListAccounts } from "@/features/chat/api/list-accounts";
+import { useListSessions } from "@/features/chat/api/list-sessions";
 
 type AuthUserContext = {
   user: User | null;
   accessToken: string | null;
   apiKey: string | null;
+  accountId: string | null;
+  sessionId: string | null;
   authState: "loading" | "authenticated" | "unauthenticated";
   handleSetAuthTokens: (tokens: AuthTokens | null) => void;
   handleSaveAuthTokens: (tokens: AuthTokens | null) => void;
@@ -97,19 +101,63 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     handleSaveAuthTokens(null);
   };
 
+  // general assistant details
+  const [sessionId, setSessionId] = useState<string | null>(null);
+
+  const [accountId, setAccountId] = useState<string | null>(null);
+
+  const accountData = useListAccounts({
+    queryParams: {
+      query: {
+        is_general_assistant_account: true,
+      },
+    },
+  });
+
+  useEffect(() => {
+    if (accountData.isFetching) return;
+
+    if (accountData.data) {
+      setAccountId(accountData.data[0].id);
+      // localStorage.setItem(GA_ACCOUNT_ID, accountData.data[0].id);
+    }
+  }, [accountData]);
+
+  const sessionData = useListSessions({
+    queryParams: {
+      query: {
+        account_id: accountId!,
+      },
+    },
+    queryConfig: {
+      enabled: !!accountId,
+    },
+  });
+
+  useEffect(() => {
+    if (!accountId) return;
+    if (sessionData.isFetching) return;
+    if (sessionData.data) {
+      setSessionId(sessionData.data[0].id);
+      // localStorage.setItem(GA_SESSION_ID, sessionData.data[0].id);
+    }
+  }, [accountId, sessionData]);
+
   const authValues = useMemo(
     () => ({
       user,
       accessToken,
       apiKey,
       authState,
+      sessionId,
+      accountId,
       handleSetAuthTokens,
       handleSaveAuthTokens,
       handleSetUser,
       logout,
       isAuthenticated: !!user && !!accessToken && !!apiKey,
     }),
-    [user, accessToken, apiKey, authState]
+    [user, accessToken, apiKey, authState, accountId, sessionId]
   );
 
   return (

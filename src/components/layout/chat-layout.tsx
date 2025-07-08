@@ -13,6 +13,7 @@ import {
   MessageCircle,
   House,
   ChevronsUpDown,
+  BotMessageSquare,
 } from "lucide-react";
 
 import { CreateAccountModal } from "@/features/chat/components/create-account-modal";
@@ -59,9 +60,8 @@ import { GptModelSelectButton } from "@/features/chat/components/gpt-model-selec
 import type { Account, Base } from "@/types/models";
 import { cn } from "@/utils/cn";
 import { useListMessages } from "@/features/chat/api/list-messages";
-import { FloatingButton } from "@/features/chat/components/floating-button";
-import { GeneralAssistantChatBox } from "@/features/chat/components/general-chat-box";
-import { WebSocketProvider } from "@/providers/web-sockets";
+// import { FloatingButton } from "@/features/chat/components/floating-button";
+// import { WebSocketProvider } from "@/providers/web-sockets";
 
 export const loader =
   (queryClient: QueryClient) =>
@@ -81,12 +81,17 @@ const ChatSidebarGeneralGroupContent = ({
     {
       title: "Home",
       icon: House,
-      url: "#",
+      url: `/a/${accountId}`,
+    },
+    {
+      title: "Assistant",
+      icon: BotMessageSquare,
+      url: `/a/${accountId}/g`,
     },
     {
       title: "New Chat",
       icon: MessageCircle,
-      url: "#",
+      url: `/a/${accountId}`,
     },
   ];
 
@@ -98,7 +103,7 @@ const ChatSidebarGeneralGroupContent = ({
           {sidebarItems.map((item) => (
             <SidebarMenuItem key={item.title} className="">
               <SidebarMenuButton asChild>
-                <NavLink to={`/a/${accountId}`}>
+                <NavLink to={item.url}>
                   <item.icon />
                   <span>{item.title}</span>
                 </NavLink>
@@ -121,7 +126,15 @@ const ChatSidebarHeader = ({
   onCreateAccount: () => void;
 }) => {
   const { accountId } = useParams();
-  const { data: accountsList } = useListAccounts({});
+
+  const { data: accountsList } = useListAccounts({
+    queryParams: {
+      query: {
+        is_general_assistant_account: false,
+      },
+    },
+  });
+
   const { data: account } = useAccount({
     queryParams: { accountId: accountId! },
   });
@@ -189,7 +202,6 @@ export const ChatSidebarSessionsGroupContent = ({
   onSessionClick: (sessionId: string) => void;
 }) => {
   const { sessionId, accountId } = useParams();
-
   // Reset the session title once messages length reach 4
 
   const queryClient = useQueryClient();
@@ -409,8 +421,8 @@ export const ChatLayout = ({ isSetup = false }: { isSetup?: boolean }) => {
 
   const [showCreateAccountModal, setShowCreateAccountModal] = useState(false);
   const [forceCreateNewAccount, setForceCreateNewAccount] = useState(false);
-  const [openGeneralAssistantChat, setOpenGeneralAssistantChat] =
-    useState(false);
+  // const [openGeneralAssistantChat, setOpenGeneralAssistantChat] =
+  //   useState(false);
 
   const { data: account, isLoading: isAccountLoading } = useAccount({
     queryParams: { accountId: accountId! },
@@ -420,11 +432,15 @@ export const ChatLayout = ({ isSetup = false }: { isSetup?: boolean }) => {
   });
 
   const { data: accounts, isLoading: isAccountsLoading } = useListAccounts({
+    queryParams: {
+      query: {
+        is_general_assistant_account: false,
+      },
+    },
     queryConfig: {
       enabled: !!account || isSetup,
     },
   });
-
   // handle setup mode - redirect to first account if available, otherwise show create modal
   useEffect(() => {
     if (isSetup && !isAccountsLoading) {
@@ -478,9 +494,9 @@ export const ChatLayout = ({ isSetup = false }: { isSetup?: boolean }) => {
     navigate(`/a/${accountId!}/s/${sessionId}`);
   };
 
-  const handleCloseGeneralAssistantChat = () => {
-    setOpenGeneralAssistantChat(false);
-  };
+  // const handleCloseGeneralAssistantChat = () => {
+  //   setOpenGeneralAssistantChat(false);
+  // };
 
   return (
     <>
@@ -506,7 +522,7 @@ export const ChatLayout = ({ isSetup = false }: { isSetup?: boolean }) => {
         </Sidebar>
         <SidebarInset className="bg-gray-50">
           <Header />
-          <div className="fixed bottom-10 right-20 z-40">
+          {/* <div className="fixed bottom-10 right-20 z-40">
             <FloatingButton
               onClick={() =>
                 setOpenGeneralAssistantChat(!openGeneralAssistantChat)
@@ -521,7 +537,7 @@ export const ChatLayout = ({ isSetup = false }: { isSetup?: boolean }) => {
                 isOpen={openGeneralAssistantChat}
               />
             </WebSocketProvider>
-          </div>
+          </div> */}
           <div className="flex flex-1 flex-col gap-4 bg-gray-50">
             <Outlet />
           </div>
