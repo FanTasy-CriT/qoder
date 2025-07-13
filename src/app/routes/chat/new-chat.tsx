@@ -220,8 +220,8 @@ export const NewChatV2 = () => {
                   {categories?.assistant_categories.map((category) => (
                     <CustomTabsTrigger
                       key={category}
-                      value={category}
-                      onClick={() => setSelectedCategory(category)}
+                      value={capitalize(category)}
+                      onClick={() => setSelectedCategory(capitalize(category))}
                     />
                   ))}
                 </TabsList>
