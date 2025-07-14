@@ -7,6 +7,8 @@ export type WebSocketContext<TReturnData = unknown> = {
   sendJsonMessage: (data: unknown) => void;
   lastJsonMessage: TReturnData;
   readyState: ReadyState;
+  // handleSetStreaming: (value: boolean) => void;
+  // isStreaming: boolean;
 };
 
 export const WebSocketContext = createContext<WebSocketContext | null>(null);
@@ -15,13 +17,11 @@ export const WebSocketProvider = ({
   sessionId,
   children,
 }: {
-  sessionId?: string;
+  sessionId?: string | null;
   children: ReactNode;
 }) => {
   const { apiKey, logout } = useAuth();
-  // const socketUrl = sessionId
-  //   ? `${import.meta.env.VITE_WS_URL}/ws/main/${sessionId}`
-  //   : null;
+
   const socketUrl = `${import.meta.env.VITE_WS_URL}/ws/main`;
   const options = useMemo(
     () => ({
@@ -45,7 +45,11 @@ export const WebSocketProvider = ({
 
   return (
     <WebSocketContext.Provider
-      value={{ sendJsonMessage, lastJsonMessage, readyState }}
+      value={{
+        sendJsonMessage,
+        lastJsonMessage,
+        readyState,
+      }}
     >
       {children}
     </WebSocketContext.Provider>
