@@ -104,6 +104,13 @@ export type MessageOutputWebSearchCallType = {
   };
 } & MessageOutputBase;
 
+export type MessageOutputFunctionCallType = {
+  type: "function_call";
+  arguments: string;
+  call_id: string;
+  status: "completed";
+} & MessageOutputBase;
+
 export type MessageOutputFileSearchCallType = {
   type: "file_search_call";
   results: {
