@@ -21,18 +21,25 @@ export const ComponentProvider = ({
   const [currentComponent, setCurrentComponent] = useState<IComponent | null>(
     null
   );
+  // const currentComponent = useRef<IComponent | null>(null);
+
+  const [containerHeight, setContainerHeight] = useState<string | null>(null);
   const [container, setContainer] = useState<IComponent>({
     type: "Container",
     data: {
       id: "chat-container",
+      className: containerHeight ? containerHeight : "",
       items: [],
     },
   });
 
   const contextValue = useMemo<ComponentContextType>(
     () => ({
-      currentComponent,
+      currentComponent: currentComponent,
       container,
+      onChangeContainerHeight: (height: string | null) => {
+        setContainerHeight(height);
+      },
       onCurrentComponentChange: (component: IComponent | null) => {
         setCurrentComponent(component);
       },
