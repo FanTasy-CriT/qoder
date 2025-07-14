@@ -2,16 +2,17 @@ import type { ListMessagesResponse } from "@/features/chat/api/list-messages";
 import type {
   Message,
   MessageOutputFileSearchCallType,
+  MessageOutputFunctionCallType,
   MessageOutputType,
   MessageOutputWebSearchCallType,
 } from "@/types/models";
 import { v4 as uuid } from "uuid";
 
-type BuildMessageSchema = {
+export type BuildMessageSchema = {
   isUser: boolean;
   message: string;
   outputType?: MessageOutputType;
-  newAttachments?: File[];
+  newAttachments?: File[] | null;
 };
 
 export const buildMessageSchema = ({
@@ -80,6 +81,22 @@ export const buildMessageSchema = ({
         results: [], // results don't matter
       },
     } as Message<MessageOutputFileSearchCallType> & { id: string };
+  }
+  if (outputType === "function_call") {
+    return {
+      ...baseMessage,
+      id: uuid(),
+      sender: "assistant",
+      input: null,
+      attachments: [],
+      output: {
+        id: uuid(),
+        type: "function_call",
+        arguments: message,
+        call_id: "",
+        status: "completed",
+      },
+    } as Message<MessageOutputFunctionCallType> & { id: string };
   }
   return {
     ...baseMessage,
