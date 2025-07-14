@@ -8,9 +8,11 @@ type UseAccountQueryParams = {
   accountId: string;
 };
 
+type GetAccountResponse = Account & { id: string };
+
 export const getAccount = ({
   accountId,
-}: UseAccountQueryParams): Promise<Account> => {
+}: UseAccountQueryParams): Promise<GetAccountResponse> => {
   return api.get(`/account/:accountId`, {
     urlParams: {
       ":accountId": accountId,
