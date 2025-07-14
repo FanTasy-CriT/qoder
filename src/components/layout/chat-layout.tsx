@@ -1,12 +1,6 @@
 import { useEffect, useState } from "react";
-import { useQueryClient, type QueryClient } from "@tanstack/react-query";
-import {
-  useNavigate,
-  useParams,
-  type LoaderFunctionArgs,
-  NavLink,
-  Outlet,
-} from "react-router";
+import { useQueryClient } from "@tanstack/react-query";
+import { useNavigate, useParams, NavLink, Outlet } from "react-router";
 import {
   CirclePlus,
   UserRoundPlus,
@@ -14,6 +8,7 @@ import {
   House,
   ChevronsUpDown,
   BotMessageSquare,
+  SparklesIcon,
 } from "lucide-react";
 
 import { CreateAccountModal } from "@/features/chat/components/create-account-modal";
@@ -45,13 +40,9 @@ import {
 import { Button } from "@/components/ui/button";
 
 import { useAuth } from "@/hooks/use-auth";
-import {
-  getAccountQueryOptions,
-  useAccount,
-} from "@/features/chat/api/get-account";
+import { useAccount } from "@/features/chat/api/get-account";
 import { useListAccounts } from "@/features/chat/api/list-accounts";
 
-// import { useSessions } from "@/features/chat/api/get-sessions";
 import { useListSessions } from "@/features/chat/api/list-sessions";
 import { AccountSelectButton } from "@/features/chat/components/accounts-select-button";
 import { AccountDropdownMenuItem } from "@/features/chat/components/account-dropdown-menu-item";
@@ -60,17 +51,7 @@ import { GptModelSelectButton } from "@/features/chat/components/gpt-model-selec
 import type { Account, Base } from "@/types/models";
 import { cn } from "@/utils/cn";
 import { useListMessages } from "@/features/chat/api/list-messages";
-// import { FloatingButton } from "@/features/chat/components/floating-button";
-// import { WebSocketProvider } from "@/providers/web-sockets";
-
-export const loader =
-  (queryClient: QueryClient) =>
-  async ({ params }: LoaderFunctionArgs) => {
-    const accountId = params.accountId as string;
-
-    await queryClient.ensureQueryData(getAccountQueryOptions({ accountId }));
-    return { accountId };
-  };
+import { ArtifactsDialog } from "@/features/chat/components/artifacts-dialog";
 
 const ChatSidebarGeneralGroupContent = ({
   accountId,
@@ -161,7 +142,10 @@ const ChatSidebarHeader = ({
           size="lg"
           className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
         >
-          <AccountSelectButton accountName={account?.name || ""} />
+          <AccountSelectButton
+            accountName={account?.name || ""}
+            accountDescription={account?.description || ""}
+          />
         </SidebarMenuButton>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="dropdown-content-width-full">
@@ -170,6 +154,7 @@ const ChatSidebarHeader = ({
             <AccountDropdownMenuItem
               key={account.id}
               name={account.name}
+              description={account.description || ""}
               handleClick={() => onAccountClick(account.id)}
             />
           ))}
@@ -291,6 +276,7 @@ const ChatSidebarUserDropdown = () => {
                 <span className="truncate font-medium">
                   {user?.profile?.first_name || user?.email || "User"}
                 </span>
+                <span className="font-mabry-pro-light">{user?.email}</span>
               </div>
               <ChevronsUpDown className="ml-auto size-4" />
             </SidebarMenuButton>
@@ -305,8 +291,10 @@ const ChatSidebarUserDropdown = () => {
 };
 
 const Header = () => {
+  const { accountId } = useParams();
   const [selectedModel, setSelectedModel] = useState("gpt-4.1");
   const [isOpen, setIsOpen] = useState(false);
+  const [isArtifactsDialogOpen, setIsArtifactsDialogOpen] = useState(false);
 
   const modelOptions = [
     {
@@ -339,79 +327,96 @@ const Header = () => {
   };
 
   return (
-    <header className="sticky top-0 flex h-16 shrink-0 items-center gap-2 px-4 z-40 bg-gray-50">
-      <SidebarTrigger />
-      <div>
-        <DropdownMenu open={isOpen} onOpenChange={handleOpenChange}>
-          <DropdownMenuTrigger asChild>
-            <div>
-              <GptModelSelectButton selectedModel={selectedModel} />
-            </div>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent
-            className="min-w-[280px] z-[100] bg-white border border-gray-200 shadow-xl rounded-lg p-2"
-            align="start"
-            sideOffset={12}
-          >
-            <div className="px-3 py-2 border-b border-gray-100 mb-1">
-              <h3 className="text-sm font-semibold text-gray-900">
-                Select Model
-              </h3>
-              <p className="text-xs text-gray-500 mt-1">
-                Choose the AI model for your conversations
-              </p>
-            </div>
-            <DropdownMenuGroup>
-              {modelOptions.map((model) => (
-                <DropdownMenuItem
-                  key={model.value}
-                  className="relative px-3 py-3 cursor-grab hover:cursor-grab focus:cursor-grab rounded-md hover:bg-blue-50 focus:bg-blue-50 transition-colors duration-150"
-                  onClick={() => handleModelSelect(model.value)}
-                >
-                  <div className="flex items-start justify-between w-full">
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2 mb-1">
-                        <span className="font-medium text-gray-900 text-sm">
-                          {model.label}
-                        </span>
-                        {model.badge && (
-                          <span
-                            className={`px-2 py-0.5 text-[10px] font-bold rounded-full ${
-                              model.badge === "POPULAR"
-                                ? "bg-blue-100 text-blue-700"
-                                : model.badge === "FAST"
-                                ? "bg-green-100 text-green-700"
-                                : model.badge === "REASONING"
-                                ? "bg-purple-100 text-purple-700"
-                                : "bg-gray-100 text-gray-700"
-                            }`}
-                          >
-                            {model.badge}
+    <>
+      <header className="sticky top-0 flex justify-between h-16 shrink-0 items-center gap-2 px-4 z-40 bg-gray-50">
+        <div className="flex align-middle">
+          <SidebarTrigger />
+          <DropdownMenu open={isOpen} onOpenChange={handleOpenChange}>
+            <DropdownMenuTrigger asChild>
+              <div>
+                <GptModelSelectButton selectedModel={selectedModel} />
+              </div>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent
+              className="min-w-[280px] z-[100] bg-white border border-gray-200 shadow-xl rounded-lg p-2"
+              align="start"
+              sideOffset={12}
+            >
+              <div className="px-3 py-2 border-b border-gray-100 mb-1">
+                <h3 className="text-sm font-semibold text-gray-900">
+                  Select Model
+                </h3>
+                <p className="text-xs text-gray-500 mt-1">
+                  Choose the AI model for your conversations
+                </p>
+              </div>
+              <DropdownMenuGroup>
+                {modelOptions.map((model) => (
+                  <DropdownMenuItem
+                    key={model.value}
+                    className="relative px-3 py-3 cursor-grab hover:cursor-grab focus:cursor-grab rounded-md hover:bg-blue-50 focus:bg-blue-50 transition-colors duration-150"
+                    onClick={() => handleModelSelect(model.value)}
+                  >
+                    <div className="flex items-start justify-between w-full">
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2 mb-1">
+                          <span className="font-medium text-gray-900 text-sm">
+                            {model.label}
                           </span>
-                        )}
+                          {model.badge && (
+                            <span
+                              className={`px-2 py-0.5 text-[10px] font-bold rounded-full ${
+                                model.badge === "POPULAR"
+                                  ? "bg-blue-100 text-blue-700"
+                                  : model.badge === "FAST"
+                                  ? "bg-green-100 text-green-700"
+                                  : model.badge === "REASONING"
+                                  ? "bg-purple-100 text-purple-700"
+                                  : "bg-gray-100 text-gray-700"
+                              }`}
+                            >
+                              {model.badge}
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-xs text-gray-500 leading-relaxed">
+                          {model.description}
+                        </p>
                       </div>
-                      <p className="text-xs text-gray-500 leading-relaxed">
-                        {model.description}
-                      </p>
+                      {selectedModel === model.value && (
+                        <div className="flex items-center justify-center w-5 h-5 rounded-full bg-blue-600 ml-3 flex-shrink-0">
+                          <span className="text-white text-xs font-bold">
+                            ✓
+                          </span>
+                        </div>
+                      )}
                     </div>
-                    {selectedModel === model.value && (
-                      <div className="flex items-center justify-center w-5 h-5 rounded-full bg-blue-600 ml-3 flex-shrink-0">
-                        <span className="text-white text-xs font-bold">✓</span>
-                      </div>
-                    )}
-                  </div>
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuGroup>
-            <div className="px-3 py-2 border-t border-gray-100 mt-1">
-              <p className="text-xs text-gray-400">
-                💡 Model affects response quality and speed
-              </p>
-            </div>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </div>
-    </header>
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuGroup>
+              <div className="px-3 py-2 border-t border-gray-100 mt-1">
+                <p className="text-xs text-gray-400">
+                  💡 Model affects response quality and speed
+                </p>
+              </div>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+        <div className="mr-5">
+          <Button
+            variant="secondary"
+            onClick={() => setIsArtifactsDialogOpen(true)}
+          >
+            <SparklesIcon /> Artifacts
+          </Button>
+        </div>
+      </header>
+      <ArtifactsDialog
+        accountId={accountId}
+        isOpen={isArtifactsDialogOpen}
+        onClose={() => setIsArtifactsDialogOpen(false)}
+      />
+    </>
   );
 };
 
