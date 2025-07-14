@@ -1,3 +1,6 @@
+import type { EventDataType } from "@/types/api";
+import { FileSearch2, Globe } from "lucide-react";
+
 export const ACCESS_TOKEN_KEY = "journey_ai_access_token";
 export const API_KEY = "journey_ai_api_key";
 export const GA_SESSION_ID = "journey_ai_ga_session_id";
@@ -49,3 +52,26 @@ export const SUPPORTED_FILE_EXTENSIONS: ReadonlySet<string> = new Set([
   ".sh",
   ".ts",
 ]);
+
+export const COMPONENT_RENDER_DEFAULT_PROPS: Record<
+  EventDataType,
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  Record<string, any>
+> = {
+  file_search_call: {
+    icon: FileSearch2,
+    text: "Searched your files",
+  },
+  web_search_call: {
+    icon: Globe,
+    text: "Searched the Web",
+  },
+  token: {},
+  message: {},
+  done: {},
+  agent_switch: {},
+  function_call: {},
+  function_call_output: {},
+  handoff: {},
+  error: {},
+};
