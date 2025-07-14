@@ -3,9 +3,11 @@ import { ChevronsUpDown, GalleryVerticalEnd } from "lucide-react";
 export const AccountSelectButton = ({
   accountName,
   icon,
+  accountDescription,
 }: {
   accountName: string;
   icon?: string;
+  accountDescription?: string;
 }) => {
   return (
     <>
@@ -18,6 +20,9 @@ export const AccountSelectButton = ({
       </div>
       <div className="flex flex-col gap-0.5 leading-none">
         <span className="font-medium">{accountName}</span>
+        <span className="text-xs text-muted-foreground">
+          {accountDescription}
+        </span>
       </div>
       <ChevronsUpDown className="ml-auto" />
     </>
