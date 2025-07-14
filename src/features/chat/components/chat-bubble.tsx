@@ -8,10 +8,12 @@ import type { AttachmentMetadata } from "@/types/models";
 
 import { ImagePreview } from "./image-preview";
 import { FilePreview } from "./file-preview";
+import { CopyTextButton } from "./copy-text-button";
 
 export type ChatBubbleProps = {
   content: string;
   isUser: boolean;
+  showChatBubbleTools?: boolean;
   isStreaming?: boolean;
   attachments?: AttachmentMetadata[];
 };
@@ -19,6 +21,7 @@ export const ChatBubble = memo(
   ({
     content,
     isUser,
+    showChatBubbleTools,
     // isStreaming = false,
     attachments = [],
   }: ChatBubbleProps) => {
@@ -78,6 +81,7 @@ export const ChatBubble = memo(
                 <ReactMarkdown remarkPlugins={[remarkGfm]}>
                   {content}
                 </ReactMarkdown>
+                {showChatBubbleTools && <CopyTextButton text={content} />}
               </div>
             )}
           </Card>
