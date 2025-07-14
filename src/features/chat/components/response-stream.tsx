@@ -1,34 +1,27 @@
 import { useEffect, useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
 
 import { useWebSocketConnection } from "@/hooks/use-ws";
 
-import type { Message } from "@/types/models";
 import { createPage } from "@/utils/dynamic-rendering/service";
 import type {
   AgentResponseTokenStreamEvent,
   BaseEventResponse,
 } from "@/types/api";
 
-import {
-  buildMessageSchema,
-  type BuildMessageSchema,
-} from "@/utils/build-message-schema";
+import { type BuildMessageSchema } from "@/utils/build-message-schema";
 import { useComponent } from "@/hooks/use-component";
 import { eventComponentRendering } from "@/utils/event-component-rendering";
-import { ChatBubble } from "@/features/chat/components/chat-bubble";
+import { CopyTextButton } from "./copy-text-button";
 
 let tok: string = "";
 
 export const ResponseStream = ({
-  accountId,
-  sessionId,
   showTools,
+  handleShowTools,
   handleBuildMessage,
 }: {
-  accountId: string;
-  sessionId: string;
   showTools: boolean;
+  handleShowTools: (value: boolean) => void;
   handleBuildMessage: (
     type: "message" | "tool_call",
     data: BuildMessageSchema
@@ -48,32 +41,6 @@ export const ResponseStream = ({
 
   const { container, currentComponent, onCurrentComponentChange } =
     useComponent();
-
-  const handleBuildMessage2 = (
-    type: "message" | "tool_call",
-    data: BuildMessageSchema
-  ) => {
-    setNewMessages((prev) => ({
-      messages:
-        type === "message"
-          ? [
-              ...prev.messages,
-              buildMessageSchema({
-                ...data,
-              }),
-            ]
-          : prev.messages,
-      toolCalls:
-        type === "tool_call"
-          ? [
-              ...prev.toolCalls,
-              buildMessageSchema({
-                ...data,
-              }),
-            ]
-          : prev.toolCalls,
-    }));
-  };
 
   // const handleCurrentComponent = (event: BaseEventResponse) => {
   //   // console.log(container);
@@ -139,6 +106,16 @@ export const ResponseStream = ({
           container.data.items?.push(currentComponent);
         }
       }
+      // save the tokens so we can copy later
+      if (event.data.type === "token") {
+        const evt = event.data as AgentResponseTokenStreamEvent;
+        tok += evt.delta;
+      }
+      if (event.data.type === "done") {
+        tok = "";
+        handleShowTools(true);
+        onCurrentComponentChange(null);
+      }
     }
     if (event.event !== curEvent?.event) {
       setCurEvent(event);
@@ -147,6 +124,7 @@ export const ResponseStream = ({
         container.data.items?.push(currentComponent);
       }
     }
+
     const newComp = eventComponentRendering({
       event,
       curComponent: currentComponent,
@@ -158,14 +136,15 @@ export const ResponseStream = ({
   useEffect(() => {
     const event = lastJsonMessage as BaseEventResponse;
     if (!event) return;
-    console.log(event);
     handleCurrentComponent(event);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lastJsonMessage]);
 
   return (
     <>
       {createPage(container)}
-      {createPage(currentComponent)}
+      {currentComponent && createPage(currentComponent)}
+      {showTools && <CopyTextButton text={tok} />}
       {/* {curEvent?.data.type === "token" && (
         <ChatBubble content={tok} isUser={false} />
       )} */}
