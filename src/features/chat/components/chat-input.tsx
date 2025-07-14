@@ -1,12 +1,9 @@
 import { Paperclip, Send } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { z } from "zod";
 
 import { toast } from "sonner";
 
-import { Form } from "@/components/ui/react-hook-form-wrapper";
-import { FormControl, FormField, FormItem } from "@/components/ui/form";
 import { Button } from "@/components/ui/button";
 import { useWebSocketConnection } from "@/hooks/use-ws";
 import type { Message } from "@/types/models";
@@ -15,14 +12,17 @@ import { SUPPORTED_FILE_EXTENSIONS } from "@/utils/vars";
 import { ImagePreview } from "./image-preview";
 import { FilePreview } from "./file-preview";
 import { useFilesUpload } from "../api/upload-files";
+import type { BaseEventResponse } from "@/types/api";
 
 // Debug: Set to true to disable image uploads
 const DEBUG_DISABLE_IMAGES = true;
 
-const chatInputSchema = z.object({
-  content: z.string(),
-});
-export type ChatInputType = z.infer<typeof chatInputSchema>;
+// const chatInputSchema = z.object({
+//   content: z.string(),
+// });
+export type ChatInputType = {
+  content: string;
+};
 
 export const ChatInput = ({
   onSendMessage,
@@ -35,7 +35,20 @@ export const ChatInput = ({
   accountId: string;
   onSendMessage: (data: ChatInputType, files?: File[]) => void;
 }) => {
-  const { sendJsonMessage } = useWebSocketConnection();
+  const { sendJsonMessage, lastJsonMessage } = useWebSocketConnection();
+  const [isStreaming, setIsStreaming] = useState(false);
+
+  useEffect(() => {
+    const event = lastJsonMessage as BaseEventResponse;
+    if (!event) return;
+    if (event.event === "processing_session") {
+      setIsStreaming(true);
+    } else if (event.event === "agent_response") {
+      if (event.data.type === "done") {
+        setIsStreaming(false);
+      }
+    }
+  }, [lastJsonMessage]);
 
   const queryClient = useQueryClient();
 
@@ -67,6 +80,7 @@ export const ChatInput = ({
     didSendInitial.current = true;
   }, [messages, sendJsonMessage, onSendMessage, sessionId]);
 
+  const [inputValue, setInputValue] = useState("");
   const [files, setFiles] = useState<File[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -121,7 +135,7 @@ export const ChatInput = ({
   const handleSendMessage = (data: ChatInputType) => {
     const message = data.content.trim();
     if (message === "" && files.length === 0) return;
-
+    setInputValue("");
     // Create attachment metadata from files
     const attachments = files.map((file) => ({
       type: "file",
@@ -148,6 +162,8 @@ export const ChatInput = ({
       event: "ingest_message",
       data: messageData,
     });
+
+    setIsStreaming(true);
     // Clear all files
     uploadMutation.handleRemoveAllFiles();
     setFiles([]);
@@ -194,91 +210,61 @@ export const ChatInput = ({
         </div>
       </div>
 
-      {/* Chat Input */}
-      <Form
-        onSubmit={handleSendMessage}
-        schema={chatInputSchema}
-        options={{
-          defaultValues: {
-            content: "",
-          },
+      <textarea
+        className="w-full border-none px-4 pt-3 pb-0! mb-10! placeholder:text-muted-foreground focus-visible:ring-0 focus:outline-none resize-none"
+        placeholder="Ask Journey AI"
+        rows={1}
+        value={inputValue}
+        onChange={(e) => setInputValue(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && !e.shiftKey) {
+            if (!inputValue?.trim() || isStreaming) return;
+            e.preventDefault();
+            handleSendMessage({ content: inputValue });
+          }
         }}
-      >
-        {({ control, reset }) => (
-          <>
-            <FormField
-              control={control}
-              name="content"
-              render={({ field }) => (
-                <FormItem>
-                  <FormControl>
-                    <textarea
-                      className="w-full border-none px-4 pt-3 pb-0! mb-10! placeholder:text-muted-foreground focus-visible:ring-0 focus:outline-none resize-none"
-                      placeholder="Ask Journey AI or type @ to use an AI Extension"
-                      rows={1}
-                      {...field}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" && !e.shiftKey) {
-                          e.preventDefault();
-                          handleSendMessage({ content: field.value });
-                          reset({ content: "" });
-                        }
-                      }}
-                      onInput={(e) => {
-                        const target = e.target as HTMLTextAreaElement;
-                        target.style.height = "auto";
-                        target.style.height =
-                          Math.min(target.scrollHeight, 128) + "px";
-                      }}
-                    />
-                  </FormControl>
-                </FormItem>
-              )}
+        onInput={(e) => {
+          const target = e.target as HTMLTextAreaElement;
+          target.style.height = "auto";
+          target.style.height = Math.min(target.scrollHeight, 128) + "px";
+        }}
+      />
+      <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between">
+        <div className="flex flex-wrap gap-1">
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            onClick={handleClick}
+            className="h-8 w-8 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 p-0"
+          >
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept={getAcceptedFileTypes()}
+              multiple={true}
+              onChange={handleInputChange}
+              className="hidden"
             />
+            <Paperclip size={16} />
+            <span className="sr-only">Add attachment</span>
+          </Button>
+        </div>
 
-            {/* Attachments */}
-            <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between">
-              <div className="flex flex-wrap gap-1">
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="ghost"
-                  onClick={handleClick}
-                  className="h-8 w-8 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 p-0"
-                >
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept={getAcceptedFileTypes()}
-                    multiple={true}
-                    onChange={handleInputChange}
-                    className="hidden"
-                  />
-                  <Paperclip size={16} />
-                  <span className="sr-only">Add attachment</span>
-                </Button>
-              </div>
-
-              <div className="flex items-center">
-                <Button
-                  type="submit"
-                  size="sm"
-                  variant="secondary"
-                  // disabled={
-                  //   !field.value?.trim() ||
-                  //   event === "processing_session" ||
-                  //   event === "agent_response"
-                  // }
-                  className="h-8 w-8 rounded-lg bg-gray-900 hover:bg-gray-800 disabled:bg-gray-300 p-0"
-                >
-                  <Send size={16} className="text-white" />
-                  <span className="sr-only">Send message</span>
-                </Button>
-              </div>
-            </div>
-          </>
-        )}
-      </Form>
+        <div className="flex items-center">
+          <Button
+            type="submit"
+            size="sm"
+            variant="secondary"
+            onClick={() => handleSendMessage({ content: inputValue })}
+            disabled={!inputValue?.trim() || isStreaming}
+            className="h-8 w-8 rounded-lg bg-gray-900 hover:bg-gray-800 disabled:bg-gray-300 p-0"
+          >
+            <Send size={16} className="text-white" />
+            <span className="sr-only">Send message</span>
+          </Button>
+        </div>
+      </div>
     </div>
   );
 };
