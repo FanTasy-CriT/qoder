@@ -1,0 +1,152 @@
+import { useState, useMemo, useEffect } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { ACCESS_TOKEN_KEY, API_KEY } from "@/utils/vars";
+import { useUser } from "@/libs/auth";
+import type { AuthTokens } from "@/types/api";
+import type { User } from "@/types/models";
+import { useListAccounts } from "@/features/chat/api/list-accounts";
+import { useListSessions } from "@/features/chat/api/list-sessions";
+
+import { AuthContext } from "../auth";
+
+export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
+  const queryClient = useQueryClient();
+
+  const [user, setUser] = useState<User | null>(null);
+  const [accessToken, setAccessToken] = useState<string | null>(() =>
+    localStorage.getItem(ACCESS_TOKEN_KEY)
+  );
+  const [apiKey, setApiKey] = useState<string | null>(() =>
+    localStorage.getItem(API_KEY)
+  );
+  const [authState, setAuthState] = useState<
+    "loading" | "authenticated" | "unauthenticated"
+  >("loading");
+
+  const { data, status } = useUser(accessToken);
+
+  const handleSetAuthTokens = (tokens: AuthTokens | null) => {
+    if (tokens) {
+      setAccessToken(tokens.access_token);
+      setApiKey(tokens.api_key);
+    } else {
+      setAccessToken(null);
+      setApiKey(null);
+    }
+  };
+
+  const handleSaveAuthTokens = (tokens: AuthTokens | null) => {
+    if (tokens) {
+      localStorage.setItem(ACCESS_TOKEN_KEY, tokens.access_token);
+      localStorage.setItem(API_KEY, tokens.api_key);
+    } else {
+      localStorage.removeItem(ACCESS_TOKEN_KEY);
+      localStorage.removeItem(API_KEY);
+    }
+  };
+
+  const handleSetUser = (user: User | null) => {
+    setUser(user);
+  };
+
+  // invalidate user query if we have tokens on mount
+  useEffect(() => {
+    if (accessToken && apiKey) {
+      queryClient.invalidateQueries({ queryKey: ["user"] });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // set auth state based on the status of the user query and tokens
+  useEffect(() => {
+    // If no tokens, set unauthenticated
+    if (!accessToken || !apiKey) {
+      setAuthState("unauthenticated");
+      return;
+    }
+
+    // If we have tokens, check query status
+    if (status === "pending") {
+      setAuthState("loading");
+    } else if (status === "success") {
+      if (data) {
+        setUser(data);
+        setAuthState("authenticated");
+      } else {
+        setAuthState("unauthenticated");
+      }
+    } else if (status === "error") {
+      setAuthState("unauthenticated");
+    }
+  }, [status, accessToken, apiKey, data]);
+
+  const logout = () => {
+    setUser(null);
+    handleSetAuthTokens(null);
+    handleSaveAuthTokens(null);
+  };
+
+  // general assistant details
+  const [sessionId, setSessionId] = useState<string | null>(null);
+
+  const [accountId, setAccountId] = useState<string | null>(null);
+
+  const accountData = useListAccounts({
+    queryParams: {
+      query: {
+        is_general_assistant_account: true,
+      },
+    },
+  });
+
+  useEffect(() => {
+    if (accountData.isFetching) return;
+
+    if (accountData.data) {
+      setAccountId(accountData.data[0].id);
+      // localStorage.setItem(GA_ACCOUNT_ID, accountData.data[0].id);
+    }
+  }, [accountData]);
+
+  const sessionData = useListSessions({
+    queryParams: {
+      query: {
+        account_id: accountId!,
+      },
+    },
+    queryConfig: {
+      enabled: !!accountId,
+    },
+  });
+
+  useEffect(() => {
+    if (!accountId) return;
+    if (sessionData.isFetching) return;
+    if (sessionData.data) {
+      setSessionId(sessionData.data[0].id);
+      // localStorage.setItem(GA_SESSION_ID, sessionData.data[0].id);
+    }
+  }, [accountId, sessionData]);
+
+  const authValues = useMemo(
+    () => ({
+      user,
+      accessToken,
+      apiKey,
+      authState,
+      sessionId,
+      accountId,
+      handleSetAuthTokens,
+      handleSaveAuthTokens,
+      handleSetUser,
+      logout,
+      isAuthenticated: !!user && !!accessToken && !!apiKey,
+    }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [user, accessToken, apiKey, authState, accountId, sessionId]
+  );
+
+  return (
+    <AuthContext.Provider value={authValues}>{children}</AuthContext.Provider>
+  );
+};
