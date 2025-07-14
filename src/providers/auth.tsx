@@ -137,7 +137,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   useEffect(() => {
     if (!accountId) return;
     if (sessionData.isFetching) return;
-    if (sessionData.data) {
+    if (!sessionData.data) return;
+    if (sessionData.data?.length > 0) {
       setSessionId(sessionData.data[0].id);
       // localStorage.setItem(GA_SESSION_ID, sessionData.data[0].id);
     }
@@ -157,6 +158,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       logout,
       isAuthenticated: !!user && !!accessToken && !!apiKey,
     }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [user, accessToken, apiKey, authState, accountId, sessionId]
   );
 
