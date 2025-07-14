@@ -1,3 +1,4 @@
+import { ACCESS_TOKEN_KEY, API_KEY } from "@/utils/vars";
 import Axios, { type InternalAxiosRequestConfig } from "axios";
 
 declare module "axios" {
@@ -47,6 +48,11 @@ api.interceptors.request.use((config: InternalAxiosRequestConfig) => {
 api.interceptors.response.use(
   (response) => response.data,
   (error) => {
+    // TODO: Handle 401 statuses
+    if (error.response.status === 401) {
+      localStorage.removeItem(ACCESS_TOKEN_KEY);
+      localStorage.removeItem(API_KEY);
+    }
     return Promise.reject(error);
   }
 );
