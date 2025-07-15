@@ -94,7 +94,8 @@ export type MessageOutputType =
   | "message"
   | "file_search_call"
   | "web_search_call"
-  | "function_call";
+  | "function_call"
+  | "function_call_output";
 
 export type MessageOutputWebSearchCallType = {
   type: "web_search_call";
@@ -109,6 +110,13 @@ export type MessageOutputFunctionCallType = {
   arguments: string;
   call_id: string;
   status: "completed";
+  name: string;
+} & MessageOutputBase;
+
+export type MessageOutputFunctionCallOutputType = {
+  type: "function_call_output";
+  call_id: string;
+  output: string;
 } & MessageOutputBase;
 
 export type MessageOutputFileSearchCallType = {
