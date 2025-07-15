@@ -1,126 +1,103 @@
-import type { ListMessagesResponse } from "@/features/chat/api/list-messages";
+import { v4 as uuid } from "uuid";
 import type {
   Message,
-  MessageOutputFileSearchCallType,
   MessageOutputFunctionCallType,
+  MessageOutputMessageType,
   MessageOutputType,
-  MessageOutputWebSearchCallType,
 } from "@/types/models";
-import { v4 as uuid } from "uuid";
 
 export type BuildMessageSchema = {
   isUser: boolean;
   message: string;
-  outputType?: MessageOutputType;
   newAttachments?: File[] | null;
+  outputType?: MessageOutputType;
 };
 
 export const buildMessageSchema = ({
   isUser,
-  newAttachments,
   message,
+  newAttachments,
   outputType,
-}: BuildMessageSchema): Message & { id: string } => {
+}: BuildMessageSchema) => {
   const baseMessage = {
-    user_id: "",
-    assistant_id: "",
-    organization_id: "",
-    session_id: "",
-    account_id: "",
-  };
-  if (isUser) {
-    // Convert File[] to AttachmentMetadata[]
-    const attachments = (newAttachments || []).map((file) => ({
-      type: "file",
+    id: uuid(),
+    sender: isUser ? ("user" as const) : ("assistant" as const),
+    input: isUser
+      ? {
+          content: message,
+        }
+      : null,
+    attachments: (newAttachments || []).map((file) => ({
+      type: "file" as const,
       name: file.name,
       mimetype: file.type,
       size: file.size,
-    }));
+    })),
+    user_id: "user-id",
+    assistant_id: "assistant-id",
+    organization_id: "organization-id",
+    session_id: "session-id",
+    account_id: "account-id",
+  };
 
+  if (isUser) {
     return {
       ...baseMessage,
-      id: uuid(),
-      sender: "user",
-      input: {
-        content: message || "",
-      },
       output: null,
-      attachments,
     };
   }
 
-  if (outputType === "web_search_call") {
-    return {
-      ...baseMessage,
-      id: uuid(),
-      sender: "assistant",
-      input: null,
-      output: {
-        id: uuid(),
-        status: "completed",
-        type: "web_search_call",
-        action: {
-          type: "search",
-          query: "",
+  // Handle different output types for assistant messages
+  switch (outputType) {
+    case "message":
+      return {
+        ...baseMessage,
+        output: {
+          id: uuid(),
+          status: "completed" as const,
+          type: "message" as const,
+          role: "assistant" as const,
+          content: [
+            {
+              type: "output_text" as const,
+              text: message,
+              annotations: [],
+              logprops: [],
+            },
+          ],
         },
-      },
-      attachments: [],
-    } as Message<MessageOutputWebSearchCallType> & { id: string };
+      } as Message<MessageOutputMessageType> & { id: string };
+
+    case "function_call":
+      return {
+        ...baseMessage,
+        output: {
+          id: uuid(),
+          status: "completed" as const,
+          type: "function_call" as const,
+          arguments: message,
+          call_id: uuid(),
+          name: "unknown_function",
+        },
+      } as Message<MessageOutputFunctionCallType> & { id: string };
+
+    default:
+      return {
+        ...baseMessage,
+        output: {
+          id: uuid(),
+          status: "completed" as const,
+          type: "message" as const,
+          role: "assistant" as const,
+          content: [
+            {
+              type: "output_text" as const,
+              text: message,
+              annotations: [],
+              logprops: [],
+            },
+          ],
+        },
+      } as Message<MessageOutputMessageType> & { id: string };
   }
-  if (outputType === "file_search_call") {
-    return {
-      ...baseMessage,
-      id: uuid(),
-      sender: "assistant",
-      input: null,
-      attachments: [],
-      output: {
-        id: uuid(),
-        status: "completed",
-        type: "file_search_call",
-        results: [], // results don't matter
-      },
-    } as Message<MessageOutputFileSearchCallType> & { id: string };
-  }
-  if (outputType === "function_call") {
-    return {
-      ...baseMessage,
-      id: uuid(),
-      sender: "assistant",
-      input: null,
-      attachments: [],
-      output: {
-        id: uuid(),
-        type: "function_call",
-        arguments: message,
-        call_id: "",
-        status: "completed",
-      },
-    } as Message<MessageOutputFunctionCallType> & { id: string };
-  }
-  return {
-    ...baseMessage,
-    id: uuid(),
-    sender: "assistant",
-    input: null,
-    output: {
-      id: uuid(),
-      status: "completed",
-      type: "message",
-      content: [{ type: "output_text", text: message }],
-    },
-    attachments: [],
-  };
 };
-
-const content = ["I am ready to begin.", "How would you like to be assisted?"];
-
-export const messages: ListMessagesResponse[] = Array.from(
-  { length: content.length },
-  (_, i) =>
-    buildMessageSchema({
-      isUser: i % 2 === 0, // example: alternate user/assistant
-      message: content[i],
-      newAttachments: [], // or supply your File[] here
-    })
-);

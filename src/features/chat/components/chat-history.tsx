@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { MessageComponentRender } from "@/utils/message-component-render";
 import { ToolCallGroup } from "./tool-call-group";
 import type {
