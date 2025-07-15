@@ -21,6 +21,7 @@ export const RegistrationForm = ({
   onSuccess: (tokens: AuthResponse) => void;
 }) => {
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [errorMessage, setErrorMessage] = useState<null | string>(null);
 
   const registerMutation = useRegister({
@@ -123,21 +124,21 @@ export const RegistrationForm = ({
                 <FormItem>
                   <FormControl>
                     <Input
-                      type="password"
+                      type={showConfirmPassword ? "text" : "password"}
                       placeholder="Confirm your password."
-                      // endIcon={
-                      //   showPassword ? (
-                      //     <EyeClosed
-                      //       className="text-muted-foreground cursor-pointer"
-                      //       onClick={() => setShowPassword(false)}
-                      //     />
-                      //   ) : (
-                      //     <EyeIcon
-                      //       className="text-muted-foreground cursor-pointer"
-                      //       onClick={() => setShowPassword(true)}
-                      //     />
-                      //   )
-                      // }
+                      endIcon={
+                        showConfirmPassword ? (
+                          <EyeClosed
+                            className="text-muted-foreground cursor-pointer"
+                            onClick={() => setShowConfirmPassword(false)}
+                          />
+                        ) : (
+                          <EyeIcon
+                            className="text-muted-foreground cursor-pointer"
+                            onClick={() => setShowConfirmPassword(true)}
+                          />
+                        )
+                      }
                       {...field}
                       disabled={registerMutation.isPending}
                     />

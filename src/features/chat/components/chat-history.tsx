@@ -35,18 +35,17 @@ export const ChatHistory = ({
     }
   }, [messages]);
 
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages]);
   return (
     <>
-      {hasInitiallyScrolled.current && (
-        <>
-          {messages?.map((message, i) => (
-            <React.Fragment key={`${message.id}-${i}`}>
-              <MessageComponentRender message={message} />
-            </React.Fragment>
-          ))}
-          <div ref={messagesEndRef} />
-        </>
-      )}
+      {messages?.map((message, i) => (
+        <React.Fragment key={`${message.id}-${i}`}>
+          <MessageComponentRender message={message} />
+        </React.Fragment>
+      ))}
+      <div ref={messagesEndRef} />
     </>
   );
 };
