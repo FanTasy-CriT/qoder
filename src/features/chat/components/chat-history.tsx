@@ -35,9 +35,6 @@ export const ChatHistory = ({
     }
   }, [messages]);
 
-  useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
   return (
     <>
       {messages?.map((message, i) => (
