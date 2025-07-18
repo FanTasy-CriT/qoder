@@ -70,7 +70,7 @@ export const LoginForm = () => {
                   <FormControl>
                     <Input
                       type="text"
-                      placeholder="Enter your username"
+                      placeholder="Enter your email address"
                       {...field}
                     />
                   </FormControl>
