@@ -106,7 +106,7 @@ const CopyToWorkspaceArtifactDialog = ({
         <AlertDialogHeader>
           <AlertDialogTitle>Copy to Workspace</AlertDialogTitle>
           <AlertDialogDescription>
-            Select the workspace to copy the artifact to.
+            Select the workspace to copy the memory to.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <div>
@@ -183,10 +183,9 @@ const DeleteArtifactDialog = ({
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Delete Artifact</AlertDialogTitle>
+          <AlertDialogTitle>Delete Memory</AlertDialogTitle>
           <AlertDialogDescription>
-            Are you sure you want to delete "{title}"? This action cannot be
-            undone.
+            Are you sure you want to delete "{title}"? This memory will be permanently removed.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
@@ -266,10 +265,10 @@ export const ArtifactsDialog = ({
         <DialogHeader>
           <div className="flex items-center gap-2">
             <SparklesIcon />
-            <DialogTitle>Artifacts</DialogTitle>
+            <DialogTitle>Memories</DialogTitle>
           </div>
           <DialogDescription>
-            Provide additional insights and context to the assistants.
+            Provide additional insights and context to the assistants with your saved memories.
           </DialogDescription>
         </DialogHeader>
         <div className="mt-4 overflow-y-auto max-h-[60vh] space-y-4">

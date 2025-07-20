@@ -1,4 +1,7 @@
 import { useEffect, useState } from "react";
+import { X, FilePlus, Search, Trash2, Folder } from "lucide-react";
+// FilesSidebar moved to features/files/files-sidebar.tsx
+import FilesSidebar from "@/features/files/files-sidebar";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useParams, NavLink, Outlet } from "react-router";
 import {
@@ -61,16 +64,6 @@ const ChatSidebarGeneralGroupContent = ({
   accountId: string;
 }) => {
   const sidebarItems = [
-    {
-      title: "Home",
-      icon: House,
-      url: `/a/${accountId}`,
-    },
-    {
-      title: "Assistant",
-      icon: BotMessageSquare,
-      url: `/a/${accountId}/g`,
-    },
     {
       title: "New Chat",
       icon: MessageCircle,
@@ -292,11 +285,16 @@ const ChatSidebarUserDropdown = () => {
   );
 };
 
-const Header = () => {
+const Header = ({
+  isArtifactsDialogOpen,
+  setIsArtifactsDialogOpen
+}: {
+  isArtifactsDialogOpen: boolean;
+  setIsArtifactsDialogOpen: (open: boolean) => void;
+}) => {
   const { accountId } = useParams();
   const [selectedModel, setSelectedModel] = useState("gpt-4.1");
   const [isOpen, setIsOpen] = useState(false);
-  const [isArtifactsDialogOpen, setIsArtifactsDialogOpen] = useState(false);
 
   const modelOptions = [
     {
@@ -404,14 +402,6 @@ const Header = () => {
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
-        <div className="mr-5">
-          <Button
-            variant="secondary"
-            onClick={() => setIsArtifactsDialogOpen(true)}
-          >
-            <SparklesIcon /> Artifacts
-          </Button>
-        </div>
       </header>
       <ArtifactsDialog
         accountId={accountId}
@@ -423,83 +413,93 @@ const Header = () => {
 };
 
 export const ChatLayout = ({ isSetup = false }: { isSetup?: boolean }) => {
+  const [isFilesSidebarOpen, setIsFilesSidebarOpen] = useState(false);
   const navigate = useNavigate();
   const { accountId } = useParams();
 
   const [showCreateAccountModal, setShowCreateAccountModal] = useState(false);
   const [forceCreateNewAccount, setForceCreateNewAccount] = useState(false);
+  const [isArtifactsDialogOpen, setIsArtifactsDialogOpen] = useState(false);
   // const [openGeneralAssistantChat, setOpenGeneralAssistantChat] =
-  //   useState(false);
-
-  const { data: account, isLoading: isAccountLoading } = useAccount({
-    queryParams: { accountId: accountId! },
-    queryConfig: {
-      enabled: !!accountId,
-    },
-  });
-
-  const { data: accounts, isLoading: isAccountsLoading } = useListAccounts({
-    queryParams: {
-      query: {
-        is_general_assistant_account: false,
-      },
-    },
-    queryConfig: {
-      enabled: !!account || isSetup,
-    },
-  });
-  // handle setup mode - redirect to first account if available, otherwise show create modal
-  useEffect(() => {
-    if (isSetup && !isAccountsLoading) {
-      if (accounts && accounts.length > 0) {
-        navigate(`/a/${accounts[0].id}`);
-      } else {
-        // Only show modal if there are no accounts to redirect to
-        setForceCreateNewAccount(true);
-        setShowCreateAccountModal(true);
-      }
-    }
-  }, [isSetup, accounts, isAccountsLoading, navigate]);
-
-  // handle non-setup mode - ensure we have proper state
-  useEffect(() => {
-    if (!isSetup) {
-      setForceCreateNewAccount(false);
-      setShowCreateAccountModal(false);
-    }
-  }, [isSetup]);
-
-  // handle account not found --> go to the first account or setup
-  useEffect(() => {
-    if (isSetup) return;
-    if (isAccountLoading) return;
-    if (!account) {
-      if (accounts && accounts.length > 0) {
-        navigate(`/a/${accounts[0].id}`);
-      } else {
-        navigate("/setup");
-      }
-    }
-  }, [account, accounts, isSetup, isAccountLoading, navigate]);
-
-  // Show loading state during setup when accounts are being loaded
-  if (isSetup && isAccountsLoading) {
-    return <div>Loading...</div>;
-  }
-
-  const handleAccountCreated = (account: Account & Base) => {
-    navigate(`/a/${account.id}`);
-  };
-
-  const handleAccountClick = (accountId: string) => {
-    navigate(`/a/${accountId}`);
-  };
   const handleCreateAccount = () => {
     setShowCreateAccountModal(true);
   };
   const handleSessionClick = (sessionId: string) => {
     navigate(`/a/${accountId!}/s/${sessionId}`);
   };
+  const handleAccountClick = (accountId: string) => {
+    navigate(`/a/${accountId}`);
+  };
+  const handleAccountCreated = (account: Account & Base) => {
+    navigate(`/a/${account.id}`);
+  };
+
+  return (
+    <>
+      <SubscriptionBanner />
+      <SidebarProvider>
+        <Sidebar>
+          <SidebarHeader>
+            <ChatSidebarHeader
+              onShowNewCreateAccountModal={() => {}}
+              onAccountClick={handleAccountClick}
+              onCreateAccount={handleCreateAccount}
+            />
+          </SidebarHeader>
+          <SidebarContent>
+            <ChatSidebarGeneralGroupContent accountId={accountId!} />
+            <SidebarGroup>
+              <SidebarGroupLabel>WORKSPACE</SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton
+                      onClick={() => setIsArtifactsDialogOpen(true)}
+                      className="w-full flex items-center gap-2"
+                    >
+                      <SparklesIcon /> Memories
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton
+                      onClick={() => setIsFilesSidebarOpen(true)}
+                      className="w-full flex items-center gap-2"
+                    >
+                      <Folder className="w-4 h-4" /> Files
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+            <ChatSidebarSessionsGroupContent
+              onSessionClick={handleSessionClick}
+            />
+          </SidebarContent>
+          <SidebarFooter>
+            <Button disabled>Invite Teammate</Button>
+            <ChatSidebarUserDropdown />
+          </SidebarFooter>
+        </Sidebar>
+        <SidebarInset className="bg-gray-50">
+          <Header
+            isArtifactsDialogOpen={isArtifactsDialogOpen}
+            setIsArtifactsDialogOpen={setIsArtifactsDialogOpen}
+          />
+          <div className="flex flex-1 flex-col gap-4 bg-gray-50">
+            <Outlet />
+          </div>
+          <FloatingChatWidget />
+        </SidebarInset>
+        <FilesSidebar isOpen={isFilesSidebarOpen} onClose={() => setIsFilesSidebarOpen(false)} />
+      </SidebarProvider>
+      <CreateAccountModal
+        isOpen={showCreateAccountModal}
+        onClose={() => setShowCreateAccountModal(false)}
+        onSuccess={handleAccountCreated}
+        isForced={forceCreateNewAccount}
+      />
+    </>
+  );
 
   // const handleCloseGeneralAssistantChat = () => {
   //   setOpenGeneralAssistantChat(false);
@@ -519,6 +519,21 @@ export const ChatLayout = ({ isSetup = false }: { isSetup?: boolean }) => {
           </SidebarHeader>
           <SidebarContent>
             <ChatSidebarGeneralGroupContent accountId={accountId!} />
+            <SidebarGroup>
+              <SidebarGroupLabel>WORKSPACE</SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton
+                      onClick={() => setIsArtifactsDialogOpen(true)}
+                      className="w-full flex items-center gap-2"
+                    >
+                      <SparklesIcon /> Memories
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
             <ChatSidebarSessionsGroupContent
               onSessionClick={handleSessionClick}
             />
@@ -529,7 +544,10 @@ export const ChatLayout = ({ isSetup = false }: { isSetup?: boolean }) => {
           </SidebarFooter>
         </Sidebar>
         <SidebarInset className="bg-gray-50">
-          <Header />
+          <Header
+            isArtifactsDialogOpen={isArtifactsDialogOpen}
+            setIsArtifactsDialogOpen={setIsArtifactsDialogOpen}
+          />
           <div className="flex flex-1 flex-col gap-4 bg-gray-50">
             <Outlet />
           </div>
