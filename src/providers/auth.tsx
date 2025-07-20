@@ -116,8 +116,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   useEffect(() => {
     if (accountData.isFetching) return;
-
-    if (accountData.data) {
+    if (accountData.data ) {
       setAccountId(accountData.data[0].id);
       // localStorage.setItem(GA_ACCOUNT_ID, accountData.data[0].id);
     }

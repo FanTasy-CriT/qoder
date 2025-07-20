@@ -38,6 +38,7 @@ import {
   DropdownMenuShortcut,
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
+import { FloatingChatWidget } from "../FloatingChatWidget";
 
 import { useAuth } from "@/hooks/use-auth";
 import { useAccount } from "@/features/chat/api/get-account";
@@ -529,25 +530,10 @@ export const ChatLayout = ({ isSetup = false }: { isSetup?: boolean }) => {
         </Sidebar>
         <SidebarInset className="bg-gray-50">
           <Header />
-          {/* <div className="fixed bottom-10 right-20 z-40">
-            <FloatingButton
-              onClick={() =>
-                setOpenGeneralAssistantChat(!openGeneralAssistantChat)
-              }
-            />
-          </div>
-
-          <div className="fixed bottom-25 right-20 z-39">
-            <WebSocketProvider>
-              <GeneralAssistantChatBox
-                onClose={handleCloseGeneralAssistantChat}
-                isOpen={openGeneralAssistantChat}
-              />
-            </WebSocketProvider>
-          </div> */}
           <div className="flex flex-1 flex-col gap-4 bg-gray-50">
             <Outlet />
           </div>
+          <FloatingChatWidget />
         </SidebarInset>
       </SidebarProvider>
       <CreateAccountModal
