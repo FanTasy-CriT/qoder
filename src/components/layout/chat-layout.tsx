@@ -52,6 +52,7 @@ import type { Account, Base } from "@/types/models";
 import { cn } from "@/utils/cn";
 import { useListMessages } from "@/features/chat/api/list-messages";
 import { ArtifactsDialog } from "@/features/chat/components/artifacts-dialog";
+import { SubscriptionBanner } from "@/features/subscription/SubscriptionBanner";
 
 const ChatSidebarGeneralGroupContent = ({
   accountId,
@@ -190,15 +191,6 @@ export const ChatSidebarSessionsGroupContent = ({
   // Reset the session title once messages length reach 4
 
   const queryClient = useQueryClient();
-  const { data: messages } = useListMessages({
-    queryParams: {
-      query: {
-        account_id: accountId!,
-        session_id: sessionId!,
-      },
-    },
-  });
-
   const { data: sessions } = useListSessions({
     queryParams: {
       query: {
@@ -207,6 +199,15 @@ export const ChatSidebarSessionsGroupContent = ({
     },
     queryConfig: {
       enabled: !!accountId,
+    },
+  });
+
+  const { data: messages } = useListMessages({
+    queryParams: {
+      query: {
+        account_id: accountId!,
+        session_id: sessionId!,
+      },
     },
   });
 
@@ -505,6 +506,7 @@ export const ChatLayout = ({ isSetup = false }: { isSetup?: boolean }) => {
 
   return (
     <>
+      <SubscriptionBanner />
       <SidebarProvider>
         <Sidebar>
           <SidebarHeader>
