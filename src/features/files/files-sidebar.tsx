@@ -52,6 +52,7 @@ const FilesSidebar = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => voi
           <input
             ref={fileInputRef}
             type="file"
+            accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
             style={{ display: "none" }}
             onChange={handleFileInput}
             multiple={false}
