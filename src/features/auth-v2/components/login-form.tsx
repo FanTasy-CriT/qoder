@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { AlertCircleIcon, EyeClosed, EyeIcon } from "lucide-react";
+import { AlertCircleIcon, EyeClosed, EyeIcon, Mail, Lock } from "lucide-react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -8,6 +8,7 @@ import {
   FormDescription,
   FormField,
   FormItem,
+  FormLabel,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Form } from "@/components/ui/react-hook-form-wrapper";
@@ -45,8 +46,8 @@ export const LoginForm = () => {
   return (
     <>
       {errorMessage && (
-        <Alert className="mb-5" variant="destructive">
-          <AlertCircleIcon />
+        <Alert className="mb-6" variant="destructive">
+          <AlertCircleIcon className="h-4 w-4" />
           <AlertDescription>{errorMessage}</AlertDescription>
         </Alert>
       )}
@@ -61,21 +62,29 @@ export const LoginForm = () => {
         }}
       >
         {({ control }) => (
-          <>
+          <div className="space-y-6">
             <FormField
               control={control}
               name="username"
               render={({ field, fieldState: { error } }) => (
                 <FormItem>
+                  <FormLabel className="text-sm font-medium text-gray-700">
+                    Email address
+                  </FormLabel>
                   <FormControl>
-                    <Input
-                      type="text"
-                      placeholder="Enter your email address"
-                      {...field}
-                    />
+                    <div className="relative">
+                      <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+                      <Input
+                        type="text"
+                        placeholder="Enter your email address"
+                        className="pl-10 h-12 border-gray-300 focus:border-gray-400 focus:ring-gray-400"
+                        {...field}
+                        disabled={loginMutation.isPending}
+                      />
+                    </div>
                   </FormControl>
                   {error?.message && (
-                    <FormDescription className="text-red-500">
+                    <FormDescription className="text-red-500 text-sm">
                       {error.message}
                     </FormDescription>
                   )}
@@ -87,40 +96,58 @@ export const LoginForm = () => {
               name="password"
               render={({ field, fieldState: { error } }) => (
                 <FormItem>
+                  <FormLabel className="text-sm font-medium text-gray-700">
+                    Password
+                  </FormLabel>
                   <FormControl>
-                    <Input
-                      type={showPassword ? "text" : "password"}
-                      placeholder="Enter your password"
-                      endIcon={
-                        showPassword ? (
-                          <EyeClosed
-                            className="text-muted-foreground cursor-pointer"
-                            onClick={() => setShowPassword(false)}
-                          />
-                        ) : (
-                          <EyeIcon
-                            className="text-muted-foreground cursor-pointer"
-                            onClick={() => setShowPassword(true)}
-                          />
-                        )
-                      }
-                      {...field}
-                    />
+                    <div className="relative">
+                      <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+                      <Input
+                        type={showPassword ? "text" : "password"}
+                        placeholder="Enter your password"
+                        className="pl-10 pr-10 h-12 border-gray-300 focus:border-gray-400 focus:ring-gray-400"
+                        endIcon={
+                          showPassword ? (
+                            <EyeClosed
+                              className="text-gray-400 hover:text-gray-600 cursor-pointer"
+                              onClick={() => setShowPassword(false)}
+                            />
+                          ) : (
+                            <EyeIcon
+                              className="text-gray-400 hover:text-gray-600 cursor-pointer"
+                              onClick={() => setShowPassword(true)}
+                            />
+                          )
+                        }
+                        {...field}
+                        disabled={loginMutation.isPending}
+                      />
+                    </div>
                   </FormControl>
                   {error?.message && (
-                    <FormDescription className="text-red-500">
+                    <FormDescription className="text-red-500 text-sm">
                       {error.message}
                     </FormDescription>
                   )}
                 </FormItem>
               )}
             />
-            <div className="grid">
-              <Button type="submit" disabled={loginMutation.isPending}>
-                {loginMutation.isPending ? "Signing In..." : "Sign In"}
-              </Button>
-            </div>
-          </>
+
+            <Button
+              type="submit"
+              disabled={loginMutation.isPending}
+              className="w-full h-12 bg-gray-900 hover:bg-gray-800 text-white font-semibold text-base"
+            >
+              {loginMutation.isPending ? (
+                <div className="flex items-center">
+                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                  Signing In...
+                </div>
+              ) : (
+                "Sign In"
+              )}
+            </Button>
+          </div>
         )}
       </Form>
     </>
