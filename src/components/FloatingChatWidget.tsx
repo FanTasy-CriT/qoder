@@ -1,11 +1,29 @@
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/hooks/use-auth";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { cn } from "@/utils/cn";
+import { Trash2 } from "lucide-react";
 
 function getLocalStorageKey(userId: string | null | undefined) {
-  return userId ? `chatgpt_widget_messages_${userId}` : "chatgpt_widget_messages_anonymous";
+  return userId
+    ? `chatgpt_widget_messages_${userId}`
+    : "chatgpt_widget_messages_anonymous";
 }
 const OPENAI_API_KEY = import.meta.env.VITE_OPENAI_API_KEY;
 
+// Typing animation component
+const TypingIndicator = () => {
+  return (
+    <div className="mb-2 text-left pl-3">
+      <div className="flex gap-1 items-center">
+        <div className="w-1.5 h-1.5 rounded-full bg-gray-400 animate-typing-dot [animation-delay:0s]" />
+        <div className="w-1.5 h-1.5 rounded-full bg-gray-400 animate-typing-dot [animation-delay:0.2s]" />
+        <div className="w-1.5 h-1.5 rounded-full bg-gray-400 animate-typing-dot [animation-delay:0.4s]" />
+      </div>
+    </div>
+  );
+};
 
 export const FloatingChatWidget = () => {
   const { user } = useAuth();
@@ -40,6 +58,11 @@ export const FloatingChatWidget = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [LOCAL_STORAGE_KEY]);
 
+  function clearMessages() {
+    setMessages([]);
+    localStorage.removeItem(LOCAL_STORAGE_KEY);
+  }
+
   async function sendMessage() {
     if (!input.trim() || !OPENAI_API_KEY) return;
     const userMsg = { role: "user", content: input };
@@ -55,57 +78,167 @@ export const FloatingChatWidget = () => {
         },
         body: JSON.stringify({
           model: "gpt-3.5-turbo",
-          messages: [...messages, userMsg].map(({ role, content }) => ({ role, content })),
+          messages: [...messages, userMsg].map(({ role, content }) => ({
+            role,
+            content,
+          })),
         }),
       });
       const data = await res.json();
       const aiMsg = data.choices?.[0]?.message;
       if (aiMsg) setMessages((prev) => [...prev, aiMsg]);
     } catch (e) {
-      setMessages((prev) => [...prev, { role: "assistant", content: "Error: Could not get response." }]);
+      setMessages((prev) => [
+        ...prev,
+        { role: "assistant", content: "Error: Could not get response." },
+      ]);
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <div style={{ position: "fixed", bottom: 24, right: 24, zIndex: 9999 }}>
+    <div className="fixed bottom-6 right-6 z-[9999]">
+      <style>
+        {`
+          @keyframes typing-dot {
+            0%, 80%, 100% {
+              transform: scale(0);
+              opacity: 0.5;
+            }
+            40% {
+              transform: scale(1);
+              opacity: 1;
+            }
+          }
+          
+          @keyframes popup-in {
+            0% {
+              opacity: 0;
+              transform: scale(0.8) translateY(10px);
+            }
+            100% {
+              opacity: 1;
+              transform: scale(1) translateY(0px);
+            }
+          }
+          
+          .animate-typing-dot {
+            animation: typing-dot 1.4s ease-in-out infinite both;
+          }
+          
+          .animate-popup-in {
+            animation: popup-in 0.2s ease-out forwards;
+          }
+        `}
+      </style>
       {open ? (
-        <div style={{ width: 340, height: 420, background: "#fff", borderRadius: 12, boxShadow: "0 2px 16px #0002", display: "flex", flexDirection: "column", overflow: "hidden" }}>
-          <div style={{ background: "#1a202c", color: "#fff", padding: 12, fontWeight: 600, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <span>General Assistant</span>
-            <button onClick={() => setOpen(false)} style={{ background: "none", border: "none", color: "#fff", fontSize: 18, cursor: "pointer" }}>×</button>
+        <Card
+          className={cn(
+            "w-[450px] h-[650px] gap-[1px] border-gray-200 shadow-lg flex flex-col overflow-hidden animate-popup-in",
+            "rounded-2xl"
+          )}
+        >
+          {/* Header */}
+          <div className="bg-white px-4 flex justify-between items-center pb-4">
+            <span className="font-semibold text-lg text-gray-900">
+              General Assistant
+            </span>
+            <div className="flex gap-1">
+              {messages.length > 0 && (
+                <Button
+                  onClick={clearMessages}
+                  variant="ghost"
+                  size="sm"
+                  className="h-8 w-8 p-0 text-gray-500 hover:text-gray-700 hover:bg-gray-100"
+                  title="Clear chat history"
+                >
+                  <Trash2 size={16} />
+                </Button>
+              )}
+              <Button
+                onClick={() => setOpen(false)}
+                variant="ghost"
+                size="sm"
+                className="h-8 w-8 p-0 text-gray-500 hover:text-gray-700 hover:bg-gray-100 text-2xl"
+              >
+                ×
+              </Button>
+            </div>
           </div>
-          <div style={{ flex: 1, padding: 12, overflowY: "auto", background: "#f9f9f9" }}>
+
+          {/* Messages Area */}
+          <div className="flex-1 p-3 overflow-y-auto bg-gray-50">
+            {messages.length === 0 && !loading && (
+              <div className="flex items-center justify-center h-full text-center">
+                <div className="max-w-xs">
+                  <p className="text-gray-500 text-sm leading-relaxed">
+                    Use the general assistant for general questions. This
+                    assistant is not linked to any workspace and does not have
+                    workspace information.
+                  </p>
+                </div>
+              </div>
+            )}
             {messages.map((msg, i) => (
-              <div key={i} style={{ marginBottom: 10, textAlign: msg.role === "user" ? "right" : "left" }}>
-                <div style={{ display: "inline-block", background: msg.role === "user" ? "#3182ce" : "#e2e8f0", color: msg.role === "user" ? "#fff" : "#222", borderRadius: 8, padding: "6px 12px", maxWidth: 240, wordBreak: "break-word" }}>
+              <div
+                key={i}
+                className={cn(
+                  "mb-2 flex",
+                  msg.role === "user" ? "justify-end" : "justify-start"
+                )}
+              >
+                <div
+                  className={cn(
+                    "inline-block rounded-2xl px-3 py-2 max-w-[85%] text-sm",
+                    msg.role === "user"
+                      ? "bg-green-600 text-white"
+                      : "bg-white text-gray-900 border border-gray-200 shadow-sm"
+                  )}
+                >
                   {msg.content}
                 </div>
               </div>
             ))}
+            {loading && <TypingIndicator />}
             <div ref={messagesEndRef} />
           </div>
-          <form style={{ display: "flex", borderTop: "1px solid #eee", padding: 8, background: "#fff" }} onSubmit={e => { e.preventDefault(); sendMessage(); }}>
+
+          {/* Input Area */}
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              sendMessage();
+            }}
+            className="border-t border-gray-200 p-3 bg-white flex gap-2 items-center"
+          >
             <input
-              style={{ flex: 1, border: "none", outline: "none", padding: 8, borderRadius: 6, background: "#f1f1f1" }}
+              className="flex-1 border border-gray-300 rounded-lg px-3 py-2 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary disabled:opacity-50 h-9"
               value={input}
-              onChange={e => setInput(e.target.value)}
-              placeholder={loading ? "Waiting for response..." : "Type your message..."}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder={
+                loading ? "Waiting for response..." : "Type your message..."
+              }
               disabled={loading}
             />
-            <button type="submit" style={{ marginLeft: 8, background: "#3182ce", color: "#fff", border: "none", borderRadius: 6, padding: "0 16px", fontWeight: 600, cursor: loading ? "not-allowed" : "pointer" }} disabled={loading || !input.trim()}>
+            <Button
+              type="submit"
+              size="sm"
+              disabled={loading || !input.trim()}
+              className="px-4 h-9"
+            >
               Send
-            </button>
+            </Button>
           </form>
-        </div>
+        </Card>
       ) : (
-        <button
+        <Button
           onClick={() => setOpen(true)}
-          style={{ width: 56, height: 56, borderRadius: "50%", background: "#3182ce", color: "#fff", border: "none", boxShadow: "0 2px 8px #0003", fontSize: 28, cursor: "pointer" }}
+          size="icon"
+          className="h-14 w-14 rounded-full shadow-lg hover:shadow-xl transition-all duration-200 hover:scale-105"
         >
-          💬
-        </button>
+          <span className="text-2xl">💬</span>
+        </Button>
       )}
     </div>
   );
