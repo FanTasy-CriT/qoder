@@ -73,7 +73,7 @@ export const ProfileSetupForm = ({
               name="first_name"
               render={({ field, fieldState: { error } }) => (
                 <FormItem>
-                  <FormLabel>First Name</FormLabel>
+                  <FormLabel>First Name (optional)</FormLabel>
                   <FormControl>
                     <Input
                       placeholder="Enter your first name"
@@ -95,7 +95,7 @@ export const ProfileSetupForm = ({
               name="last_name"
               render={({ field, fieldState: { error } }) => (
                 <FormItem>
-                  <FormLabel>Last Name</FormLabel>
+                  <FormLabel>Last Name (optional)</FormLabel>
                   <FormControl>
                     <Input
                       placeholder="Enter your last name"
