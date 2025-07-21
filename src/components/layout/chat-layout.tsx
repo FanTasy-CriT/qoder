@@ -16,6 +16,7 @@ import {
   X,
   Pen,
   Trash2,
+  Building,
 } from "lucide-react";
 
 import { CreateAccountModal } from "@/features/chat/components/create-account-modal";
@@ -74,9 +75,48 @@ import type { Account, Base } from "@/types/models";
 import { cn } from "@/utils/cn";
 import { useListMessages } from "@/features/chat/api/list-messages";
 import { ArtifactsDialog } from "@/features/chat/components/artifacts-dialog";
+import { EnhancedArtifactsDialog } from "@/features/chat/components/enhanced-artifacts-dialog";
 import { SubscriptionBanner } from "@/features/subscription/SubscriptionBanner";
 import { useQuery } from "@tanstack/react-query";
 import { getSubscriptionStatus } from "@/features/subscription/api/subscription";
+
+const ChatSidebarWorkspaceSection = ({
+  accountId,
+  onOpenWorkspaceMemories,
+  onOpenWorkspaceFiles,
+}: {
+  accountId: string;
+  onOpenWorkspaceMemories: () => void;
+  onOpenWorkspaceFiles: () => void;
+}) => {
+  return (
+    <SidebarGroup>
+      <SidebarGroupLabel>WORKSPACE</SidebarGroupLabel>
+      <SidebarGroupContent>
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              onClick={onOpenWorkspaceMemories}
+              className="cursor-pointer w-full flex items-center gap-2"
+            >
+              <Brain className="w-4 h-4" />
+              <span>Memories</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              onClick={onOpenWorkspaceFiles}
+              className="cursor-pointer w-full flex items-center gap-2"
+            >
+              <Folder className="w-4 h-4" />
+              <span>Files</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarGroupContent>
+    </SidebarGroup>
+  );
+};
 
 const ChatSidebarGeneralGroupContent = ({
   accountId,
@@ -446,7 +486,11 @@ export const ChatSidebarSessionsGroupContent = ({
   );
 };
 
-const ChatSidebarUserDropdown = () => {
+const ChatSidebarUserDropdown = ({
+  onOpenOrganizationMemories,
+}: {
+  onOpenOrganizationMemories: () => void;
+}) => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
@@ -533,6 +577,14 @@ const ChatSidebarUserDropdown = () => {
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem
+              onClick={onOpenOrganizationMemories}
+              className="flex items-center gap-2"
+            >
+              <Building className="h-4 w-4" />
+              Organization Memories
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
               onClick={logout}
               className="flex items-center gap-2"
             >
@@ -546,13 +598,7 @@ const ChatSidebarUserDropdown = () => {
   );
 };
 
-const Header = ({
-  isArtifactsDialogOpen,
-  setIsArtifactsDialogOpen,
-}: {
-  isArtifactsDialogOpen: boolean;
-  setIsArtifactsDialogOpen: (open: boolean) => void;
-}) => {
+const Header = () => {
   const { accountId } = useParams();
   const [selectedModel, setSelectedModel] = useState("gpt-4.1");
   const [isOpen, setIsOpen] = useState(false);
@@ -664,11 +710,6 @@ const Header = ({
           </DropdownMenu>
         </div>
       </header>
-      <ArtifactsDialog
-        accountId={accountId}
-        isOpen={isArtifactsDialogOpen}
-        onClose={() => setIsArtifactsDialogOpen(false)}
-      />
     </>
   );
 };
@@ -685,6 +726,9 @@ export const ChatLayout = () => {
   const [showCreateAccountModal, setShowCreateAccountModal] = useState(false);
   const forceCreateNewAccount = false; // Static value since setter was unused
   const [isArtifactsDialogOpen, setIsArtifactsDialogOpen] = useState(false);
+  const [artifactsDialogTab, setArtifactsDialogTab] = useState<
+    "workspace" | "organization"
+  >("workspace");
   // const [openGeneralAssistantChat, setOpenGeneralAssistantChat] =
   const handleCreateAccount = () => {
     setShowCreateAccountModal(true);
@@ -694,6 +738,26 @@ export const ChatLayout = () => {
   };
   const handleAccountClick = (accountId: string) => {
     navigate(`/a/${accountId}`);
+  };
+
+  const [artifactsDialogMode, setArtifactsDialogMode] = useState<
+    "workspace-only" | "organization-only" | "both"
+  >("both");
+
+  const handleOpenOrganizationMemories = () => {
+    setArtifactsDialogMode("organization-only");
+    setArtifactsDialogTab("organization");
+    setIsArtifactsDialogOpen(true);
+  };
+
+  const handleOpenWorkspaceMemories = () => {
+    setArtifactsDialogMode("workspace-only");
+    setArtifactsDialogTab("workspace");
+    setIsArtifactsDialogOpen(true);
+  };
+
+  const handleOpenWorkspaceFiles = () => {
+    setIsFilesSidebarOpen(true);
   };
   const handleAccountCreated = (account: Account & Base) => {
     // If this is a personal account, navigate directly to it
@@ -737,29 +801,11 @@ export const ChatLayout = () => {
             />
           </SidebarHeader>
           <SidebarContent>
-            <SidebarGroup>
-              <SidebarGroupLabel>WORKSPACE</SidebarGroupLabel>
-              <SidebarGroupContent>
-                <SidebarMenu>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton
-                      onClick={() => setIsArtifactsDialogOpen(true)}
-                      className="w-full flex items-center gap-2 cursor-pointer"
-                    >
-                      <Brain /> Memories
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton
-                      onClick={() => setIsFilesSidebarOpen(true)}
-                      className="cursor-pointer"
-                    >
-                      <Folder className="w-4 h-4" /> Files
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                </SidebarMenu>
-              </SidebarGroupContent>
-            </SidebarGroup>
+            <ChatSidebarWorkspaceSection
+              accountId={accountId!}
+              onOpenWorkspaceMemories={handleOpenWorkspaceMemories}
+              onOpenWorkspaceFiles={handleOpenWorkspaceFiles}
+            />
             <ChatSidebarGeneralGroupContent accountId={accountId!} />
             <div className="mt-4 pt-3 border-t border-gray-200">
               <ChatSidebarSessionsGroupContent
@@ -768,14 +814,13 @@ export const ChatLayout = () => {
             </div>
           </SidebarContent>
           <SidebarFooter>
-            <ChatSidebarUserDropdown />
+            <ChatSidebarUserDropdown
+              onOpenOrganizationMemories={handleOpenOrganizationMemories}
+            />
           </SidebarFooter>
         </Sidebar>
         <SidebarInset className="bg-gray-50">
-          <Header
-            isArtifactsDialogOpen={isArtifactsDialogOpen}
-            setIsArtifactsDialogOpen={setIsArtifactsDialogOpen}
-          />
+          <Header />
           <div className="flex flex-1 flex-col gap-4 bg-gray-50">
             <Outlet />
           </div>
@@ -791,6 +836,13 @@ export const ChatLayout = () => {
         onClose={() => setShowCreateAccountModal(false)}
         onSuccess={handleAccountCreated}
         isForced={forceCreateNewAccount}
+      />
+      <EnhancedArtifactsDialog
+        accountId={accountId}
+        isOpen={isArtifactsDialogOpen}
+        onClose={() => setIsArtifactsDialogOpen(false)}
+        defaultTab={artifactsDialogTab}
+        mode={artifactsDialogMode}
       />
     </>
   );

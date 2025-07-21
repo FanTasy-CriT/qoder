@@ -36,6 +36,7 @@ export type Artifact = {
   assistant_id: string | null;
 
   account_id: string | null;
+  is_organization_scoped?: boolean;
 };
 
 export type ToolType = "internal" | "external";

@@ -37,9 +37,10 @@ type ArtifactFormData = z.infer<typeof artifactFormSchema>;
 interface ArtifactFormModalProps {
   isOpen: boolean;
   onClose: () => void;
-  accountId: string;
+  accountId?: string;
   artifact?: (Artifact & { id: string }) | null;
   mode: "create" | "edit";
+  isOrganizationScoped?: boolean;
 }
 
 const ARTIFACT_TYPES = [
@@ -63,6 +64,7 @@ export const ArtifactFormModal = ({
   accountId,
   artifact,
   mode,
+  isOrganizationScoped = false,
 }: ArtifactFormModalProps) => {
   const queryClient = useQueryClient();
 
@@ -86,6 +88,7 @@ export const ArtifactFormModal = ({
     mutationConfig: {
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: ["artifacts"] });
+        queryClient.invalidateQueries({ queryKey: ["organization-artifacts"] });
         toast.success("Memory created successfully!");
         onClose();
         reset();
@@ -100,6 +103,7 @@ export const ArtifactFormModal = ({
     mutationConfig: {
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: ["artifacts"] });
+        queryClient.invalidateQueries({ queryKey: ["organization-artifacts"] });
         toast.success("Memory updated successfully!");
         onClose();
       },
@@ -128,12 +132,19 @@ export const ArtifactFormModal = ({
 
   const onSubmit = (data: ArtifactFormData) => {
     if (mode === "create") {
-      createArtifact.mutate({
+      const createData: any = {
         ...data,
         origin_type: "User",
         is_parent: false,
-        account_id: accountId,
-      });
+      };
+
+      if (isOrganizationScoped) {
+        createData.is_organization_scoped = true;
+      } else {
+        createData.account_id = accountId;
+      }
+
+      createArtifact.mutate(createData);
     } else if (mode === "edit" && artifact) {
       updateArtifact.mutate({
         artifactId: artifact.id,
