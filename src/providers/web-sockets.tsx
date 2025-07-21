@@ -27,7 +27,7 @@ export const WebSocketProvider = ({
     () => ({
       queryParams: { api_key: apiKey!, session_id: sessionId! },
       share: false,
-      shouldReconnect: () => false,
+      // shouldReconnect: () => false,
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       onError(event: any) {
         if (event.type === "error") {

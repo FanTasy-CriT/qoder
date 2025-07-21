@@ -4,7 +4,9 @@ import React, { createContext, useState, useMemo } from "react";
 export type ComponentContextType = {
   currentComponent: IComponent | null;
   container: IComponent;
+  webSearchContainer: IComponent;
   onCurrentComponentChange: (component: IComponent | null) => void;
+  onToolCallComponentChange: (component: IComponent) => void;
   onAddCurrentComponentToContainer: () => void;
   onClearContainer: () => void;
 };
@@ -33,10 +35,40 @@ export const ComponentProvider = ({
     },
   });
 
+  // Temporarily store function call results here, if done, push to container
+  const [webSearchContainer, setWebSearchContainer] = useState<IComponent>({
+    type: "Container",
+    data: {
+      id: "tool-call-container",
+      items: [
+        {
+          type: "Container",
+          data: {
+            id: "tool-call-search-container",
+            items: [],
+          },
+        },
+      ],
+    },
+  });
+
+  const handleBuildToolCallContainer = (toolCallComponent: IComponent) => {
+    setWebSearchContainer((prev) => {
+      return {
+        ...prev,
+        data: {
+          ...prev.data,
+          items: [...(prev.data.items || []), toolCallComponent],
+        },
+      };
+    });
+  };
+
   const contextValue = useMemo<ComponentContextType>(
     () => ({
       currentComponent: currentComponent,
       container,
+      webSearchContainer,
       onChangeContainerHeight: (height: string | null) => {
         setContainerHeight(height);
       },
@@ -67,8 +99,9 @@ export const ComponentProvider = ({
           };
         });
       },
+      onToolCallComponentChange: handleBuildToolCallContainer,
     }),
-    [currentComponent, container]
+    [currentComponent, container, webSearchContainer]
   );
 
   return (
