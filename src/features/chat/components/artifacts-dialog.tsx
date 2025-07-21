@@ -339,7 +339,7 @@ export const ArtifactsDialog = ({
           <DialogHeader>
             <div className="flex items-center justify-between pr-6">
               <div className="flex items-center gap-2">
-                <SparklesIcon />
+                <Brain />
                 <DialogTitle>Memories</DialogTitle>
                 <Badge variant="outline" className="ml-2">
                   {filteredArtifacts.length}
@@ -375,7 +375,7 @@ export const ArtifactsDialog = ({
               </div>
             ) : filteredArtifacts.length === 0 ? (
               <div className="flex flex-col items-center justify-center h-32 text-center">
-                <SparklesIcon className="h-8 w-8 text-muted-foreground mb-2" />
+                <Brain className="h-8 w-8 text-muted-foreground mb-2" />
                 <p className="text-muted-foreground mb-1">
                   {searchQuery
                     ? "No memories found matching your search"
