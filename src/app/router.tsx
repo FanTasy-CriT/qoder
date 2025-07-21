@@ -7,13 +7,17 @@ import { Chat } from "./routes/chat/chat-messages";
 import { NewChatV2 } from "./routes/chat/new-chat";
 import { ErrorPage } from "./routes/error";
 import { AuthPage } from "./routes/auth/auth";
-import { SubscriptionSuccess, SubscriptionCancel } from '../features/subscription/SubscriptionResultPages';
+import {
+  SubscriptionSuccess,
+  SubscriptionCancel,
+} from "../features/subscription/SubscriptionResultPages";
 
 import { loader as chatMessagesLoader } from "@/features/chat/loaders/chat-messages-loader";
 
 import { ProtectedRoute } from "@/components/auth/protected-route";
 import { ChatLayout } from "@/components/layout/chat-layout";
 import { GenChat } from "./routes/chat/gen-chat-messages";
+import { ProfilePage } from "./routes/profile/profile";
 
 const createAppRouter = (queryClient: QueryClient) =>
   createBrowserRouter([
@@ -66,12 +70,20 @@ const createAppRouter = (queryClient: QueryClient) =>
       ],
     },
     {
-      path: '/subscription/success',
+      path: "/subscription/success",
       element: <SubscriptionSuccess />,
     },
     {
-      path: '/subscription/cancel',
+      path: "/subscription/cancel",
       element: <SubscriptionCancel />,
+    },
+    {
+      path: "/profile",
+      element: (
+        <ProtectedRoute>
+          <ProfilePage />
+        </ProtectedRoute>
+      ),
     },
   ]);
 

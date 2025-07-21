@@ -195,6 +195,8 @@ export type Profile = {
   preferences: Record<string, unknown> | null;
   assistant_notes: Record<string, unknown> | null;
   favorite_assistants: string[] | null;
+  linkedin_url: string | null;
+  linkedin_summary: string | null;
 };
 
 export type Session = {
