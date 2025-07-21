@@ -18,7 +18,7 @@ export const listMessages = (
   params: ListMessagesParams
 ): Promise<ListMessagesResponse[]> => {
   console.log("listMessages", params);
-  return api.get("/message", {
+  return api.get("/message/", {
     params: params.query,
   });
 };

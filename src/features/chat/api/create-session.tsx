@@ -17,7 +17,7 @@ export type CreateSessionData = z.infer<typeof createSessionInput> & {
 
 export const createSessionApi = (
   data: CreateSessionData
-): Promise<Session & { id: string }> => api.post("/session", data);
+): Promise<Session & { id: string }> => api.post("/session/", data);
 
 type UseCreateSessionMutationConfig = {
   mutationConfig?: MutationConfig<typeof createSessionApi>;

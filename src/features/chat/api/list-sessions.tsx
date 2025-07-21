@@ -17,7 +17,7 @@ export type ListSessionResponse = Session & Base;
 export const listSessions = (
   params: ListSessionsParams
 ): Promise<ListSessionResponse[]> => {
-  return api.get(`/session`, {
+  return api.get(`/session/`, {
     params: params.query,
   });
 };
