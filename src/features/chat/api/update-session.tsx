@@ -1,5 +1,4 @@
 import { api } from "@/libs/axios";
-import { type MutationConfig } from "@/libs/react-query";
 import type { Session, Base } from "@/types/models";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -12,13 +11,25 @@ export const updateSessionInput = z.object({
 
 export type UpdateSessionData = z.infer<typeof updateSessionInput>;
 
+export type UpdateSessionMutationVariables = {
+  sessionId: string;
+  data: UpdateSessionData;
+};
+
 export const updateSessionApi = (
   sessionId: string,
   data: UpdateSessionData
 ): Promise<Session & Base> => api.patch(`/session/${sessionId}`, data);
 
 type UseUpdateSessionMutationConfig = {
-  mutationConfig?: MutationConfig<typeof updateSessionApi>;
+  mutationConfig?: {
+    onSuccess?: (
+      data: Session & Base,
+      variables: UpdateSessionMutationVariables,
+      context: unknown
+    ) => void;
+    onError?: (error: Error) => void;
+  };
 };
 
 export const useUpdateSession = ({
@@ -28,14 +39,8 @@ export const useUpdateSession = ({
 
   const { onSuccess, ...restConfig } = mutationConfig || {};
 
-  return useMutation({
-    mutationFn: ({
-      sessionId,
-      data,
-    }: {
-      sessionId: string;
-      data: UpdateSessionData;
-    }) => updateSessionApi(sessionId, data),
+  return useMutation<Session & Base, Error, UpdateSessionMutationVariables>({
+    mutationFn: ({ sessionId, data }) => updateSessionApi(sessionId, data),
     onSuccess: (...args) => {
       queryClient.invalidateQueries({
         queryKey: ["sessions"],
