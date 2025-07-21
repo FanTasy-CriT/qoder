@@ -23,8 +23,7 @@ export const WebSocketProvider = ({ children }: { children: ReactNode }) => {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       onError(event: any) {
         if (event.type === "error") {
-          // logout();
-          console.error(event);
+          logout();
         }
       },
     };
