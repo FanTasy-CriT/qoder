@@ -38,6 +38,9 @@ type SidebarContextProps = {
   setOpenMobile: (open: boolean) => void;
   isMobile: boolean;
   toggleSidebar: () => void;
+  sidebarWidth?: number;
+  isResizing?: boolean;
+  handleMouseDown?: (e: React.MouseEvent) => void;
 };
 
 const SidebarContext = React.createContext<SidebarContextProps | null>(null);
@@ -58,11 +61,17 @@ function SidebarProvider({
   className,
   style,
   children,
+  sidebarWidth,
+  isResizing,
+  handleMouseDown,
   ...props
 }: React.ComponentProps<"div"> & {
   defaultOpen?: boolean;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
+  sidebarWidth?: number;
+  isResizing?: boolean;
+  handleMouseDown?: (e: React.MouseEvent) => void;
 }) {
   const isMobile = useIsMobile();
   const [openMobile, setOpenMobile] = React.useState(false);
@@ -120,8 +129,22 @@ function SidebarProvider({
       openMobile,
       setOpenMobile,
       toggleSidebar,
+      sidebarWidth,
+      isResizing,
+      handleMouseDown,
     }),
-    [state, open, setOpen, isMobile, openMobile, setOpenMobile, toggleSidebar]
+    [
+      state,
+      open,
+      setOpen,
+      isMobile,
+      openMobile,
+      setOpenMobile,
+      toggleSidebar,
+      sidebarWidth,
+      isResizing,
+      handleMouseDown,
+    ]
   );
 
   return (
@@ -131,13 +154,16 @@ function SidebarProvider({
           data-slot="sidebar-wrapper"
           style={
             {
-              "--sidebar-width": SIDEBAR_WIDTH,
+              "--sidebar-width": sidebarWidth
+                ? `${sidebarWidth}px`
+                : SIDEBAR_WIDTH,
               "--sidebar-width-icon": SIDEBAR_WIDTH_ICON,
               ...style,
             } as React.CSSProperties
           }
           className={cn(
             "group/sidebar-wrapper has-data-[variant=inset]:bg-sidebar flex min-h-svh w-full",
+            isResizing && "select-none",
             className
           )}
           {...props}
@@ -161,7 +187,14 @@ function Sidebar({
   variant?: "sidebar" | "floating" | "inset";
   collapsible?: "offcanvas" | "icon" | "none";
 }) {
-  const { isMobile, state, openMobile, setOpenMobile } = useSidebar();
+  const {
+    isMobile,
+    state,
+    openMobile,
+    setOpenMobile,
+    handleMouseDown,
+    isResizing,
+  } = useSidebar();
 
   if (collapsible === "none") {
     return (
@@ -242,9 +275,22 @@ function Sidebar({
         <div
           data-sidebar="sidebar"
           data-slot="sidebar-inner"
-          className="bg-sidebar group-data-[variant=floating]:border-sidebar-border flex h-full w-full flex-col group-data-[variant=floating]:rounded-lg group-data-[variant=floating]:border group-data-[variant=floating]:shadow-sm"
+          className="bg-sidebar group-data-[variant=floating]:border-sidebar-border flex h-full w-full flex-col group-data-[variant=floating]:rounded-lg group-data-[variant=floating]:border group-data-[variant=floating]:shadow-sm relative"
         >
           {children}
+          {/* Resize handle */}
+          {handleMouseDown && side === "left" && state === "expanded" && (
+            <div
+              className={cn(
+                "absolute top-0 right-0 w-1 h-full cursor-col-resize hover:bg-blue-500/20 transition-colors group/resize",
+                isResizing && "bg-blue-500/20"
+              )}
+              onMouseDown={handleMouseDown}
+              title="Drag to resize sidebar"
+            >
+              <div className="absolute right-0 top-1/2 -translate-y-1/2 w-0.5 h-8 bg-gray-300 group-hover/resize:bg-blue-500 transition-colors" />
+            </div>
+          )}
         </div>
       </div>
     </div>

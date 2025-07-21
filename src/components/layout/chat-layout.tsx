@@ -66,6 +66,7 @@ import { useListSessions } from "@/features/chat/api/list-sessions";
 import { useUpdateSession } from "@/features/chat/api/update-session";
 import { useDeleteSession } from "@/features/chat/api/delete-session";
 import { adjustSessionNameForRename } from "@/utils/generate-session-name";
+import { useSidebarResize } from "@/hooks/use-sidebar-resize";
 import { AccountSelectButton } from "@/features/chat/components/accounts-select-button";
 import { AccountDropdownMenuItem } from "@/features/chat/components/account-dropdown-menu-item";
 import { GptModelSelectButton } from "@/features/chat/components/gpt-model-select-button";
@@ -679,6 +680,9 @@ export const ChatLayout = () => {
   const { accountId } = useParams();
   const queryClient = useQueryClient();
 
+  // Resizable sidebar
+  const { sidebarWidth, isResizing, handleMouseDown } = useSidebarResize();
+
   const [showCreateAccountModal, setShowCreateAccountModal] = useState(false);
   const forceCreateNewAccount = false; // Static value since setter was unused
   const [isArtifactsDialogOpen, setIsArtifactsDialogOpen] = useState(false);
@@ -720,7 +724,11 @@ export const ChatLayout = () => {
   return (
     <>
       <SubscriptionBanner />
-      <SidebarProvider>
+      <SidebarProvider
+        sidebarWidth={sidebarWidth}
+        isResizing={isResizing}
+        handleMouseDown={handleMouseDown}
+      >
         <Sidebar>
           <SidebarHeader>
             <ChatSidebarHeader
