@@ -7,14 +7,16 @@ import {
   ChatInput,
   type ChatInputType,
 } from "@/features/chat/components/chat-input";
-import { ResponseStream } from "@/features/chat/components/response-stream";
+
+import { ResponseStreamV2 } from "@/features/chat/components/response-stream-v2";
 import { loader } from "@/features/chat/loaders/chat-messages-loader";
 
 import type { Message } from "@/types/models";
 
 import {
   buildMessageSchema,
-  type BuildMessageSchema,
+  // buildMessageSchemaFromEvent,
+  // type BuildMessageSchema,
 } from "@/utils/build-message-schema";
 import { useComponent } from "@/hooks/use-component";
 import { WebSocketProvider } from "@/providers/web-sockets";
@@ -39,57 +41,88 @@ export const Chat = () => {
     setExpanded(true);
   };
 
-  const [showTools, setShowTools] = useState<boolean>(false);
+  // i think this needs to be removed
+  // const [showTools, setShowTools] = useState<boolean>(false);
 
-  const handleSetShowTools = (value: boolean) => {
-    setShowTools(value);
-  };
+  // const handleSetShowTools = (value: boolean) => {
+  //   setShowTools(value);
+  // };
 
-  const [newMessages, setNewMessages] = useState<{
-    toolCalls: (Message & { id: string })[];
-    messages: (Message & { id: string })[];
-  }>({
-    toolCalls: [],
-    messages: [],
-  });
+  // const [newMessages, setNewMessages] = useState<{
+  //   toolCalls: (Message & { id: string })[];
+  //   messages: (Message & { id: string })[];
+  // }>({
+  //   toolCalls: [],
+  //   messages: [],
+  // });
 
-  const handleBuildMessage = (
-    type: "message" | "tool_call",
-    data: BuildMessageSchema
-  ) => {
-    setNewMessages((prev) => ({
-      messages:
-        type === "message"
-          ? [
-              ...prev.messages,
-              buildMessageSchema({
-                ...data,
-              }),
-            ]
-          : prev.messages,
-      toolCalls:
-        type === "tool_call"
-          ? [
-              ...prev.toolCalls,
-              buildMessageSchema({
-                ...data,
-              }),
-            ]
-          : prev.toolCalls,
-    }));
-  };
+  // const handleBuildMessage = (
+  //   type: "message" | "tool_call",
+  //   data: BuildMessageSchema
+  // ) => {
+  //   setNewMessages((prev) => ({
+  //     messages:
+  //       type === "message"
+  //         ? [
+  //             ...prev.messages,
+  //             buildMessageSchema({
+  //               ...data,
+  //             }),
+  //           ]
+  //         : prev.messages,
+  //     toolCalls:
+  //       type === "tool_call"
+  //         ? [
+  //             ...prev.toolCalls,
+  //             buildMessageSchema({
+  //               ...data,
+  //             }),
+  //           ]
+  //         : prev.toolCalls,
+  //   }));
+  // };
+  // up to here
+
+  // type StreamingMessage = ReturnType<typeof buildMessageSchemaFromEvent>;
+  // const batchRef = useRef<StreamingMessage[]>([]);
+  // const currentKeyRef = useRef<"FUNCTION" | "TOKEN" | "MESSAGE" | null>(null);
+
+  // const flush = (newMessage?: StreamingMessage) => {
+  //   const batch = batchRef.current;
+  //   if (batch.length) {
+  //     if (batchRef.current === undefined) return;
+  //     queryClient.setQueryData<StreamingMessage[]>(
+  //       ["messages", { account_id: accountId, session_id: sessionId }],
+  //       (old = []) => [...old, ...batchRef.current, newMessage]
+  //     );
+  //     batchRef.current = [];
+  //     currentKeyRef.current = null;
+  //   }
+  // };
+
+  // const handlePushMessageToBatch = (message: StreamingMessage) => {
+  //   batchRef.current.push(message);
+  // };
 
   useEffect(() => {
     if (!newUserMessage) return;
 
-    setShowTools(false);
+    // setShowTools(false);
+
+    // flush(
+    //   buildMessageSchemaFromEvent({
+    //     isUser: true,
+    //     attachments: newUserFiles,
+    //     content: newUserMessage,
+    //   })
+    // );
 
     queryClient.setQueryData<Message[]>(
       ["messages", { account_id: accountId, session_id: sessionId }],
       (old = []) => [
         ...old,
-        ...newMessages.toolCalls,
-        ...newMessages.messages,
+        // ...newMessages.toolCalls,
+        // ...newMessages.messages,
         buildMessageSchema({
           isUser: true,
           message: newUserMessage,
@@ -99,10 +132,10 @@ export const Chat = () => {
     );
 
     setNewUserMessage(null);
-    setNewMessages(() => ({
-      toolCalls: [],
-      messages: [],
-    }));
+    // setNewMessages(() => ({
+    //   toolCalls: [],
+    //   messages: [],
+    // }));
     onClearContainer();
     setExpanded(false);
   }, [newUserMessage]);
@@ -124,10 +157,12 @@ export const Chat = () => {
             {/* Render past messages */}
             <ChatHistory accountId={accountId} sessionId={sessionId} />
             {/* Render streaming response */}
-            <ResponseStream
-              handleBuildMessage={handleBuildMessage}
-              handleShowTools={handleSetShowTools}
-              showTools={showTools}
+            <ResponseStreamV2
+              accountId={accountId}
+              sessionId={sessionId}
+              // flush={flush}
+              // currentKeyRef={currentKeyRef}
+              // handlePushMessageToBatch={handlePushMessageToBatch}
             />
           </div>
         </div>
