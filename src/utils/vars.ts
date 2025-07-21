@@ -1,5 +1,5 @@
 import type { EventDataType } from "@/types/api";
-import { FileSearch2, Globe } from "lucide-react";
+import { FileSearch2, Globe, Save, Search } from "lucide-react";
 
 export const ACCESS_TOKEN_KEY = "journey_ai_access_token";
 export const API_KEY = "journey_ai_api_key";
@@ -58,20 +58,29 @@ export const COMPONENT_RENDER_DEFAULT_PROPS: Record<
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   Record<string, any>
 > = {
-  file_search_call: {
-    icon: FileSearch2,
-    text: "Searched your files",
-  },
-  web_search_call: {
-    icon: Globe,
-    text: "Searched the Web",
-  },
   token: {},
   message: {},
   done: {},
   agent_switch: {},
-  function_call: {},
-  function_call_output: {},
+  function_call: {
+    search_artifacts: {
+      icon: FileSearch2,
+    },
+    web_search: {
+      icon: Globe,
+    },
+  },
+  function_call_output: {
+    search_artifacts: {
+      icon: Search,
+    },
+    web_search: {
+      icon: Globe,
+    },
+    save_artifact: {
+      icon: Save,
+    },
+  },
   handoff: {},
   error: {},
 };

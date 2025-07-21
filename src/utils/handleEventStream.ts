@@ -52,16 +52,6 @@ export const handleEventStream = (event: BaseEventResponse): ParsedEvent => {
         type: agentResponseData.type,
       };
     }
-
-    if (agentResponseData.type === "file_search_call") {
-      return {
-        // Don't render anything for file_search_call, only add an indicator that
-        // we're searching through the files
-        event: event.event,
-        data: "",
-        type: agentResponseData.type,
-      };
-    }
   }
 
   if (event.event === "connection_established") {
@@ -162,22 +152,6 @@ export const reducer: Reducer<State, BaseEventResponse> = (state, event) => {
           current: updated,
         };
       }
-      case "file_search_call": {
-        // const data = agentResponseData as AgentResponseFileSearchCallEvent;
-        const newComponent: DynamicComponent = {
-          type: "ToolCallIndicatorBadge",
-          persist: true,
-          eventType: agentResponseData.type,
-          data: {
-            id: uuid(),
-            text: "Searching files...",
-          },
-        };
-        return {
-          components,
-          current: newComponent,
-        };
-      }
       case "message": {
         const data = agentResponseData as AgentResponseMessageOutputEvent;
         const newComponent: DynamicComponent = {
@@ -257,15 +231,6 @@ export const test = (
           },
         };
       }
-      case "file_search_call": {
-        return {
-          type: "ToolCallIndicatorBadge",
-          data: {
-            id: uuid(),
-            text: "Searched through files",
-          },
-        };
-      }
       case "token": {
         const data = agentResponseData as AgentResponseTokenStreamEvent;
 
@@ -300,16 +265,6 @@ export const test = (
                 },
               },
             ],
-          },
-        };
-      }
-      case "web_search_call": {
-        // const data = agentResponseData as AgentResponseWebSearchCallEvent;
-        return {
-          type: "ToolCallIndicatorBadge",
-          data: {
-            id: uuid(),
-            text: "Searched the Web",
           },
         };
       }
