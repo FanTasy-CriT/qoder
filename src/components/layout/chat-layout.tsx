@@ -288,7 +288,7 @@ export const ChatSidebarSessionsGroupContent = ({
                   {editingSessionId === item.id ? (
                     <form
                       onSubmit={handleSaveEdit}
-                      className="flex items-center gap-2 flex-1"
+                      className="flex items-center gap-1 flex-1"
                     >
                       <input
                         type="text"
@@ -299,21 +299,23 @@ export const ChatSidebarSessionsGroupContent = ({
                         autoFocus
                         onClick={(e) => e.stopPropagation()}
                       />
-                      <button
-                        type="submit"
-                        disabled={updateSession.isPending}
-                        className="p-1 hover:bg-gray-200 rounded"
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        <Check className="w-3 h-3 text-green-600" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={handleCancelEdit}
-                        className="p-1 hover:bg-gray-200 rounded"
-                      >
-                        <X className="w-3 h-3 text-gray-600" />
-                      </button>
+                      <div className="flex items-center gap-0.5">
+                        <button
+                          type="submit"
+                          disabled={updateSession.isPending}
+                          className="p-1 hover:bg-gray-200 rounded"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <Check className="w-3 h-3 text-green-600" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleCancelEdit}
+                          className="p-1 hover:bg-gray-200 rounded"
+                        >
+                          <X className="w-3 h-3 text-gray-600" />
+                        </button>
+                      </div>
                     </form>
                   ) : (
                     <>
