@@ -12,7 +12,6 @@ import {
   Brain,
   User,
   LogOut,
-  Edit,
   Check,
   X,
   Pen,
