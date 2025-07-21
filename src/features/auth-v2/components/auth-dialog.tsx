@@ -1,12 +1,9 @@
 import { useEffect, useState } from "react";
 import {
   Dialog,
-  DialogHeader,
-  DialogContent,
   DialogTitle,
   DialogDescription,
   DialogPortal,
-  DialogOverlay,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
