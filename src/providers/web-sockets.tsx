@@ -36,7 +36,8 @@ export const WebSocketProvider = ({
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       onError(event: any) {
         if (event.type === "error") {
-          logout();
+          // logout();
+          console.error(event);
         }
       },
     };
