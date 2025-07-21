@@ -255,6 +255,42 @@ export const ChatSidebarSessionsGroupContent = ({
 const ChatSidebarUserDropdown = () => {
   const { user, logout } = useAuth();
 
+  // Helper function to get display name
+  const getDisplayName = () => {
+    if (!user?.profile) return user?.email || "User";
+
+    const { first_name, last_name, nickname } = user.profile;
+
+    // If both first and last name exist, show full name
+    if (first_name && last_name) {
+      return `${first_name} ${last_name}`;
+    }
+
+    // If only first name exists, show first name
+    if (first_name && !last_name) {
+      return first_name;
+    }
+
+    // If no first name and last name, but nickname exists, show nickname
+    if (!first_name && !last_name && nickname) {
+      return nickname;
+    }
+
+    // Fall back to email
+    return user?.email || "User";
+  };
+
+  // Helper function to get avatar initial
+  const getAvatarInitial = () => {
+    if (user?.profile?.first_name) {
+      return user.profile.first_name[0];
+    }
+    if (user?.profile?.nickname) {
+      return user.profile.nickname[0];
+    }
+    return user?.email?.[0] || "U";
+  };
+
   return (
     <SidebarMenu>
       <SidebarMenuItem>
@@ -267,17 +303,11 @@ const ChatSidebarUserDropdown = () => {
               <Avatar className="h-8 w-8 rounded-lg">
                 <AvatarImage src="" alt="" />
                 <AvatarFallback className="rounded-lg">
-                  {(
-                    user?.profile?.first_name?.[0] ||
-                    user?.email?.[0] ||
-                    "U"
-                  ).toUpperCase()}
+                  {getAvatarInitial().toUpperCase()}
                 </AvatarFallback>
               </Avatar>
               <div className="grid flex-1 text-left text-sm leading-tight">
-                <span className="truncate font-medium">
-                  {user?.profile?.first_name || user?.email || "User"}
-                </span>
+                <span className="truncate font-medium">{getDisplayName()}</span>
                 <span className="font-mabry-pro-light">{user?.email}</span>
               </div>
               <ChevronsUpDown className="ml-auto size-4" />
