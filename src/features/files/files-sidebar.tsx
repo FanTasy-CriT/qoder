@@ -1,7 +1,7 @@
 import { useState, useRef, useCallback } from "react";
 import { X, FilePlus, Search, Folder, Upload } from "lucide-react";
 import { toast } from "sonner";
-import { useAuth } from "@/hooks/use-auth";
+import { useParams } from "react-router";
 import { useAccount } from "@/features/chat/api/get-account";
 import {
   useAccountFilesUpload,
@@ -19,7 +19,7 @@ const FilesSidebar = ({
   isOpen: boolean;
   onClose: () => void;
 }) => {
-  const { accountId } = useAuth();
+  const { accountId } = useParams();
   const [search, setSearch] = useState("");
   const [isDragOver, setIsDragOver] = useState(false);
   const [fileToDelete, setFileToDelete] = useState<FileMetadata | null>(null);
