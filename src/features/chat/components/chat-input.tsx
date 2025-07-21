@@ -60,7 +60,14 @@ export const ChatInput = ({
   // ref to ensure we only send once
   const didSendInitial = useRef(false);
 
+  // Check if this is a temporary session
+  const isTemporarySession =
+    sessionId === "temp" || sessionId.startsWith("temp-");
+
   useEffect(() => {
+    // Skip initial message for temporary sessions
+    if (isTemporarySession) return;
+
     // 1) only run after we've fetched (messages !== undefined)
     if (messages === undefined) return;
 
@@ -78,7 +85,7 @@ export const ChatInput = ({
     onSendMessage({ content });
 
     didSendInitial.current = true;
-  }, [messages, sendJsonMessage, onSendMessage, sessionId]);
+  }, [messages, sendJsonMessage, onSendMessage, sessionId, isTemporarySession]);
 
   const [inputValue, setInputValue] = useState("");
   const [files, setFiles] = useState<File[]>([]);
@@ -135,6 +142,10 @@ export const ChatInput = ({
   const handleSendMessage = (data: ChatInputType) => {
     const message = data.content.trim();
     if (message === "" && files.length === 0) return;
+
+    // Don't send messages for temporary sessions
+    if (isTemporarySession) return;
+
     setInputValue("");
     // Create attachment metadata from files
     const attachments = files.map((file) => ({
@@ -212,13 +223,17 @@ export const ChatInput = ({
 
       <textarea
         className="w-full border-none px-4 pt-3 pb-0! mb-10! placeholder:text-muted-foreground focus-visible:ring-0 focus:outline-none resize-none"
-        placeholder="Ask Journey AI"
+        placeholder={
+          isTemporarySession ? "Starting session..." : "Ask Journey AI"
+        }
         rows={1}
         value={inputValue}
         onChange={(e) => setInputValue(e.target.value)}
+        disabled={isTemporarySession}
         onKeyDown={(e) => {
           if (e.key === "Enter" && !e.shiftKey) {
-            if (!inputValue?.trim() || isStreaming) return;
+            if (!inputValue?.trim() || isStreaming || isTemporarySession)
+              return;
             e.preventDefault();
             handleSendMessage({ content: inputValue });
           }
@@ -257,7 +272,7 @@ export const ChatInput = ({
             size="sm"
             variant="secondary"
             onClick={() => handleSendMessage({ content: inputValue })}
-            disabled={!inputValue?.trim() || isStreaming}
+            disabled={!inputValue?.trim() || isStreaming || isTemporarySession}
             className="h-8 w-8 rounded-lg bg-gray-900 hover:bg-gray-800 disabled:bg-gray-300 p-0"
           >
             <Send size={16} className="text-white" />

@@ -23,9 +23,14 @@ export const WebSocketProvider = ({
   const { apiKey, logout } = useAuth();
 
   const socketUrl = `${import.meta.env.VITE_WS_URL}/ws/main`;
-  const options = useMemo(
-    () => ({
-      queryParams: { api_key: apiKey!, session_id: sessionId! },
+  const options = useMemo(() => {
+    const queryParams = { api_key: apiKey! } as Record<string, string>;
+    if (sessionId) {
+      queryParams.session_id = sessionId;
+    }
+
+    return {
+      queryParams,
       share: false,
       // shouldReconnect: () => false,
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -34,12 +39,11 @@ export const WebSocketProvider = ({
           logout();
         }
       },
-    }),
-    [apiKey, sessionId, logout]
-  );
+    };
+  }, [apiKey, sessionId, logout]);
 
   const { sendJsonMessage, lastJsonMessage, readyState } = useWebSocket(
-    socketUrl,
+    sessionId ? socketUrl : null, // Don't connect if no sessionId
     options
   );
 

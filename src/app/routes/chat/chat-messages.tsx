@@ -1,6 +1,6 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 import { useEffect, useState } from "react";
-import { useLoaderData } from "react-router";
+import { useLoaderData, useSearchParams } from "react-router";
 import { useQueryClient } from "@tanstack/react-query";
 
 import {
@@ -21,15 +21,23 @@ import {
 import { useComponent } from "@/hooks/use-component";
 import { WebSocketProvider } from "@/providers/web-sockets";
 import { ChatHistory } from "@/features/chat/components/chat-history";
+import { ChatBubble } from "@/features/chat/components/chat-bubble";
 
 export const Chat = () => {
   const { accountId, sessionId } = useLoaderData() as Awaited<
     ReturnType<ReturnType<typeof loader>>
   >;
+  const [searchParams] = useSearchParams();
+  const isTemporarySession =
+    sessionId.startsWith("temp-") || searchParams.get("temp") === "true";
+
   const queryClient = useQueryClient();
   const { onClearContainer } = useComponent();
   const [newUserMessage, setNewUserMessage] = useState<string | null>(null);
   const [newUserFiles, setNewUserFiles] = useState<File[] | null>(null);
+
+  // For temporary sessions, show fake initial message immediately
+  const showFakeInitialMessage = isTemporarySession;
 
   const handleSendMessage = (input: ChatInputType, files?: File[]) => {
     const message = input.content.trim();
@@ -148,22 +156,38 @@ export const Chat = () => {
   }, [sessionId]);
 
   return (
-    <WebSocketProvider sessionId={sessionId}>
+    <WebSocketProvider sessionId={isTemporarySession ? null : sessionId}>
       <div className="flex flex-col h-[85vh] max-h-[95vh] overflow-hidden">
         <div className="flex-1 overflow-auto">
           <div
             className={`max-w-4xl mx-auto px-3 ${expanded ? "h-[90vh]" : ""}`}
           >
             {/* Render past messages */}
-            <ChatHistory accountId={accountId} sessionId={sessionId} />
+            {!isTemporarySession && (
+              <ChatHistory accountId={accountId} sessionId={sessionId} />
+            )}
+
+            {/* For temporary sessions, show fake initial message immediately */}
+            {isTemporarySession && showFakeInitialMessage && (
+              <div className="mb-4">
+                <ChatBubble
+                  content="I am ready to begin."
+                  isUser={false}
+                  showChatBubbleTools={false}
+                />
+              </div>
+            )}
+
             {/* Render streaming response */}
-            <ResponseStreamV2
-              accountId={accountId}
-              sessionId={sessionId}
-              // flush={flush}
-              // currentKeyRef={currentKeyRef}
-              // handlePushMessageToBatch={handlePushMessageToBatch}
-            />
+            {!isTemporarySession && (
+              <ResponseStreamV2
+                accountId={accountId}
+                sessionId={sessionId}
+                // flush={flush}
+                // currentKeyRef={currentKeyRef}
+                // handlePushMessageToBatch={handlePushMessageToBatch}
+              />
+            )}
           </div>
         </div>
 
@@ -171,7 +195,7 @@ export const Chat = () => {
           <div className="max-w-4xl mx-auto mt-5 px-3">
             <ChatInput
               onSendMessage={handleSendMessage}
-              sessionId={sessionId}
+              sessionId={isTemporarySession ? "temp" : sessionId}
               accountId={accountId}
             />
             <p className="text-sm text-muted-foreground mt-1">

@@ -17,6 +17,7 @@ import {
   BarChart3,
   Calendar,
   Sparkles,
+  Loader2,
 } from "lucide-react";
 
 import {
@@ -82,9 +83,11 @@ export const LoadingAssistantCard = () => {
 export const AssistantCard = ({
   assistant,
   handleClick,
+  isCreating,
 }: {
   assistant: ListAssistantsResponse;
   handleClick: (id: string) => void;
+  isCreating?: boolean;
 }) => {
   const { user } = useAuth();
   const queryClient = useQueryClient();
@@ -115,27 +118,42 @@ export const AssistantCard = ({
   const IconComponent = getIconForAssistant(assistant.internal_name);
 
   return (
-    <Card className="bg-white hover:bg-gray-50 border border-gray-200 rounded-2xl shadow-sm transition-all duration-200 hover:shadow-md hover:cursor-pointer relative">
+    <Card
+      className={cn(
+        "bg-white hover:bg-gray-50 border border-gray-200 rounded-2xl shadow-sm transition-all duration-200 hover:shadow-md hover:cursor-pointer relative",
+        isCreating && "opacity-75 pointer-events-none"
+      )}
+    >
       <Button
         variant="ghost"
         size="icon"
         className="absolute top-3 right-3 z-10"
         onClick={toggleFavoriteAssistant}
+        disabled={isCreating}
       >
         <Star
           className={cn("", isCurrentlyFavorited && "text-yellow-500")}
           fill={isCurrentlyFavorited ? "yellow" : "none"}
         />
       </Button>
-      <CardAction onClick={() => handleClick(assistant.id)}>
+      <CardAction onClick={() => !isCreating && handleClick(assistant.id)}>
         <CardContent className="pr-14">
           <div className="flex flex-row items-center gap-4">
             <div className="flex-shrink-0 w-15 h-15 bg-gray-100 rounded-xl flex items-center justify-center">
-              <IconComponent className="w-6 h-6 text-gray-600" />
+              {isCreating ? (
+                <Loader2 className="w-6 h-6 text-blue-600 animate-spin" />
+              ) : (
+                <IconComponent className="w-6 h-6 text-gray-600" />
+              )}
             </div>
             <div className="flex flex-col text-left gap-2">
-              <h3 className="text-lg font-semibold text-gray-900">
+              <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
                 {assistant.name}
+                {isCreating && (
+                  <span className="text-sm font-normal text-blue-600">
+                    Starting...
+                  </span>
+                )}
               </h3>
               <p className="text-sm text-gray-600 leading-relaxed">
                 {assistant.description}
@@ -157,6 +175,11 @@ export const NewChatV2 = () => {
     string | "all" | "favorites"
   >("all");
 
+  // Track which assistant is being created for loading state
+  const [creatingAssistantId, setCreatingAssistantId] = useState<string | null>(
+    null
+  );
+
   const { data: categories } = useListAssistantCategories({});
   const { data: assistants, isLoading } = useListAssistants({
     queryParams: {
@@ -172,14 +195,32 @@ export const NewChatV2 = () => {
 
   const createSession = useCreateSession({
     mutationConfig: {
-      onError: () => {},
+      onError: () => {
+        setCreatingAssistantId(null);
+      },
       onSuccess: (data) => {
-        navigate(`/a/${accountId}/s/${data.id}`);
+        setCreatingAssistantId(null);
+        // Replace the current route with the real session ID
+        navigate(`/a/${accountId}/s/${data.id}`, { replace: true });
       },
     },
   });
 
   const handleSelectAssistant = (assistantId: string) => {
+    // Set loading state for this assistant
+    setCreatingAssistantId(assistantId);
+
+    // Generate a temporary session ID for optimistic navigation
+    const tempSessionId = `temp-${Date.now()}-${Math.random()
+      .toString(36)
+      .substr(2, 9)}`;
+
+    // Navigate immediately for instant feedback
+    navigate(
+      `/a/${accountId}/s/${tempSessionId}?assistant_id=${assistantId}&temp=true`
+    );
+
+    // Create session in background
     createSession.mutate({
       title: "New Session",
       summary: "",
@@ -250,6 +291,7 @@ export const NewChatV2 = () => {
                   key={assistant.id}
                   assistant={assistant}
                   handleClick={handleSelectAssistant}
+                  isCreating={creatingAssistantId === assistant.id}
                 />
               ))
             )}
