@@ -156,7 +156,7 @@ export const Chat = () => {
   }, [sessionId]);
 
   return (
-    <WebSocketProvider sessionId={isTemporarySession ? null : sessionId}>
+    <WebSocketProvider>
       <div className="flex flex-col h-[85vh] max-h-[95vh] overflow-hidden">
         <div className="flex-1 overflow-auto">
           <div

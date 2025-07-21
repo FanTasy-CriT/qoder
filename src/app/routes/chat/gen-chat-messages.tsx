@@ -114,7 +114,7 @@ export const GenChat = () => {
   if (!accountId || !sessionId) return;
 
   return (
-    <WebSocketProvider sessionId={sessionId}>
+    <WebSocketProvider>
       <div className="flex flex-col h-[85vh] max-h-[85vh] overflow-hidden">
         <div className="flex-1 overflow-auto">
           <div

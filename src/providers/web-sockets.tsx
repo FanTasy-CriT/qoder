@@ -7,32 +7,19 @@ export type WebSocketContext<TReturnData = unknown> = {
   sendJsonMessage: (data: unknown) => void;
   lastJsonMessage: TReturnData;
   readyState: ReadyState;
-  // handleSetStreaming: (value: boolean) => void;
-  // isStreaming: boolean;
 };
 
 export const WebSocketContext = createContext<WebSocketContext | null>(null);
 
-export const WebSocketProvider = ({
-  sessionId,
-  children,
-}: {
-  sessionId?: string | null;
-  children: ReactNode;
-}) => {
+export const WebSocketProvider = ({ children }: { children: ReactNode }) => {
   const { apiKey, logout } = useAuth();
 
   const socketUrl = `${import.meta.env.VITE_WS_URL}/ws/main`;
   const options = useMemo(() => {
-    const queryParams = { api_key: apiKey! } as Record<string, string>;
-    if (sessionId) {
-      queryParams.session_id = sessionId;
-    }
-
     return {
-      queryParams,
+      queryParams: { api_key: apiKey! },
       share: false,
-      // shouldReconnect: () => false,
+      shouldReconnect: () => true,
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       onError(event: any) {
         if (event.type === "error") {
@@ -40,10 +27,11 @@ export const WebSocketProvider = ({
         }
       },
     };
-  }, [apiKey, sessionId, logout]);
+  }, [apiKey, logout]);
 
+  // Always connect with a single global connection
   const { sendJsonMessage, lastJsonMessage, readyState } = useWebSocket(
-    sessionId ? socketUrl : null, // Don't connect if no sessionId
+    apiKey ? socketUrl : null, // Only connect if we have an API key
     options
   );
 
