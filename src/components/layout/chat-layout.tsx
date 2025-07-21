@@ -74,18 +74,15 @@ import { GptModelSelectButton } from "@/features/chat/components/gpt-model-selec
 import type { Account, Base } from "@/types/models";
 import { cn } from "@/utils/cn";
 import { useListMessages } from "@/features/chat/api/list-messages";
-import { ArtifactsDialog } from "@/features/chat/components/artifacts-dialog";
 import { EnhancedArtifactsDialog } from "@/features/chat/components/enhanced-artifacts-dialog";
 import { SubscriptionBanner } from "@/features/subscription/SubscriptionBanner";
 import { useQuery } from "@tanstack/react-query";
 import { getSubscriptionStatus } from "@/features/subscription/api/subscription";
 
 const ChatSidebarWorkspaceSection = ({
-  accountId,
   onOpenWorkspaceMemories,
   onOpenWorkspaceFiles,
 }: {
-  accountId: string;
   onOpenWorkspaceMemories: () => void;
   onOpenWorkspaceFiles: () => void;
 }) => {
@@ -599,7 +596,6 @@ const ChatSidebarUserDropdown = ({
 };
 
 const Header = () => {
-  const { accountId } = useParams();
   const [selectedModel, setSelectedModel] = useState("gpt-4.1");
   const [isOpen, setIsOpen] = useState(false);
 
@@ -802,7 +798,6 @@ export const ChatLayout = () => {
           </SidebarHeader>
           <SidebarContent>
             <ChatSidebarWorkspaceSection
-              accountId={accountId!}
               onOpenWorkspaceMemories={handleOpenWorkspaceMemories}
               onOpenWorkspaceFiles={handleOpenWorkspaceFiles}
             />

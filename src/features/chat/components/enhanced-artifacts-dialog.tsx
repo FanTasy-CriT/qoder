@@ -21,7 +21,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Trash2, Brain, Plus, Edit, Search } from "lucide-react";
 import { useListArtifacts } from "../api/list-artifacts";
 import { useListOrganizationArtifacts } from "../api/list-organization-artifacts";
-import type { Account, Artifact } from "@/types/models";
+import type { Artifact } from "@/types/models";
 import { useEffect, useState } from "react";
 import { useDeleteArtifact } from "../api/delete-artifact";
 import { useQueryClient } from "@tanstack/react-query";
@@ -29,7 +29,6 @@ import { toast } from "sonner";
 import { ArtifactFormModal } from "./artifact-form-modal";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { cn } from "@/utils/cn";
 
 const DeleteArtifactDialog = ({
   artifactId,
