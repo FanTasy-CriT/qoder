@@ -57,6 +57,8 @@ import { cn } from "@/utils/cn";
 import { useListMessages } from "@/features/chat/api/list-messages";
 import { ArtifactsDialog } from "@/features/chat/components/artifacts-dialog";
 import { SubscriptionBanner } from "@/features/subscription/SubscriptionBanner";
+import { useQuery } from "@tanstack/react-query";
+import { getSubscriptionStatus } from "@/features/subscription/api/subscription";
 
 const ChatSidebarGeneralGroupContent = ({
   accountId,
@@ -248,6 +250,12 @@ export const ChatSidebarSessionsGroupContent = ({
 const ChatSidebarUserDropdown = () => {
   const { user, logout } = useAuth();
 
+  // Get subscription status for Pro badge
+  const { data: subscriptionData } = useQuery({
+    queryKey: ["subscription-status"],
+    queryFn: getSubscriptionStatus,
+  });
+
   // Helper function to get display name
   const getDisplayName = () => {
     if (!user?.profile) return user?.email || "User";
@@ -284,6 +292,8 @@ const ChatSidebarUserDropdown = () => {
     return user?.email?.[0] || "U";
   };
 
+  const isProUser = subscriptionData?.status === "active";
+
   return (
     <SidebarMenu>
       <SidebarMenuItem>
@@ -293,12 +303,19 @@ const ChatSidebarUserDropdown = () => {
               size="lg"
               className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
             >
-              <Avatar className="h-8 w-8 rounded-lg">
-                <AvatarImage src="" alt="" />
-                <AvatarFallback className="rounded-lg">
-                  {getAvatarInitial().toUpperCase()}
-                </AvatarFallback>
-              </Avatar>
+              <div className="relative">
+                <Avatar className="h-8 w-8 rounded-lg">
+                  <AvatarImage src="" alt="" />
+                  <AvatarFallback className="rounded-lg">
+                    {getAvatarInitial().toUpperCase()}
+                  </AvatarFallback>
+                </Avatar>
+                {isProUser && (
+                  <span className="absolute -top-1 -right-1 inline-flex items-center justify-center w-4 h-4 text-[10px] font-bold bg-gradient-to-r from-purple-500 to-blue-500 text-white rounded-full border border-white">
+                    P
+                  </span>
+                )}
+              </div>
               <div className="grid flex-1 text-left text-sm leading-tight">
                 <span className="truncate font-medium">{getDisplayName()}</span>
                 <span className="font-mabry-pro-light">{user?.email}</span>
@@ -317,7 +334,7 @@ const ChatSidebarUserDropdown = () => {
 
 const Header = ({
   isArtifactsDialogOpen,
-  setIsArtifactsDialogOpen
+  setIsArtifactsDialogOpen,
 }: {
   isArtifactsDialogOpen: boolean;
   setIsArtifactsDialogOpen: (open: boolean) => void;
@@ -520,7 +537,10 @@ export const ChatLayout = ({ isSetup = false }: { isSetup?: boolean }) => {
           </div>
           <FloatingChatWidget />
         </SidebarInset>
-        <FilesSidebar isOpen={isFilesSidebarOpen} onClose={() => setIsFilesSidebarOpen(false)} />
+        <FilesSidebar
+          isOpen={isFilesSidebarOpen}
+          onClose={() => setIsFilesSidebarOpen(false)}
+        />
       </SidebarProvider>
       <CreateAccountModal
         isOpen={showCreateAccountModal}
