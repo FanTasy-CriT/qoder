@@ -11,7 +11,7 @@ import {
   House,
   ChevronsUpDown,
   BotMessageSquare,
-  SparklesIcon,
+  Brain,
 } from "lucide-react";
 
 import { CreateAccountModal } from "@/features/chat/components/create-account-modal";
@@ -494,7 +494,6 @@ export const ChatLayout = ({ isSetup = false }: { isSetup?: boolean }) => {
             />
           </SidebarHeader>
           <SidebarContent>
-            <ChatSidebarGeneralGroupContent accountId={accountId!} />
             <SidebarGroup>
               <SidebarGroupLabel>WORKSPACE</SidebarGroupLabel>
               <SidebarGroupContent>
@@ -504,7 +503,7 @@ export const ChatLayout = ({ isSetup = false }: { isSetup?: boolean }) => {
                       onClick={() => setIsArtifactsDialogOpen(true)}
                       className="w-full flex items-center gap-2"
                     >
-                      <SparklesIcon /> Memories
+                      <Brain /> Memories
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                   <SidebarMenuItem>
@@ -518,9 +517,12 @@ export const ChatLayout = ({ isSetup = false }: { isSetup?: boolean }) => {
                 </SidebarMenu>
               </SidebarGroupContent>
             </SidebarGroup>
-            <ChatSidebarSessionsGroupContent
-              onSessionClick={handleSessionClick}
-            />
+            <ChatSidebarGeneralGroupContent accountId={accountId!} />
+            <div className="mt-4 pt-3 border-t border-gray-200">
+              <ChatSidebarSessionsGroupContent
+                onSessionClick={handleSessionClick}
+              />
+            </div>
           </SidebarContent>
           <SidebarFooter>
             <Button disabled>Invite Teammate</Button>
@@ -541,68 +543,6 @@ export const ChatLayout = ({ isSetup = false }: { isSetup?: boolean }) => {
           isOpen={isFilesSidebarOpen}
           onClose={() => setIsFilesSidebarOpen(false)}
         />
-      </SidebarProvider>
-      <CreateAccountModal
-        isOpen={showCreateAccountModal}
-        onClose={() => setShowCreateAccountModal(false)}
-        onSuccess={handleAccountCreated}
-        isForced={forceCreateNewAccount}
-      />
-    </>
-  );
-
-  // const handleCloseGeneralAssistantChat = () => {
-  //   setOpenGeneralAssistantChat(false);
-  // };
-
-  return (
-    <>
-      <SubscriptionBanner />
-      <SidebarProvider>
-        <Sidebar>
-          <SidebarHeader>
-            <ChatSidebarHeader
-              onShowNewCreateAccountModal={() => {}}
-              onAccountClick={handleAccountClick}
-              onCreateAccount={handleCreateAccount}
-            />
-          </SidebarHeader>
-          <SidebarContent>
-            <ChatSidebarGeneralGroupContent accountId={accountId!} />
-            <SidebarGroup>
-              <SidebarGroupLabel>WORKSPACE</SidebarGroupLabel>
-              <SidebarGroupContent>
-                <SidebarMenu>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton
-                      onClick={() => setIsArtifactsDialogOpen(true)}
-                      className="w-full flex items-center gap-2"
-                    >
-                      <SparklesIcon /> Memories
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                </SidebarMenu>
-              </SidebarGroupContent>
-            </SidebarGroup>
-            <ChatSidebarSessionsGroupContent
-              onSessionClick={handleSessionClick}
-            />
-          </SidebarContent>
-          <SidebarFooter>
-            <Button disabled>Invite Teammate</Button>
-            <ChatSidebarUserDropdown />
-          </SidebarFooter>
-        </Sidebar>
-        <SidebarInset className="bg-gray-50">
-          <Header
-            isArtifactsDialogOpen={isArtifactsDialogOpen}
-            setIsArtifactsDialogOpen={setIsArtifactsDialogOpen}
-          />
-          <div className="flex flex-1 flex-col gap-4 bg-gray-50">
-            <Outlet />
-          </div>
-          <FloatingChatWidget />
-        </SidebarInset>
       </SidebarProvider>
       <CreateAccountModal
         isOpen={showCreateAccountModal}
