@@ -8,7 +8,7 @@ import {
   House,
   ChevronsUpDown,
   BotMessageSquare,
-  SparklesIcon,
+  Brain,
 } from "lucide-react";
 
 import { CreateAccountModal } from "@/features/chat/components/create-account-modal";
@@ -407,7 +407,7 @@ const Header = () => {
             variant="secondary"
             onClick={() => setIsArtifactsDialogOpen(true)}
           >
-            <SparklesIcon /> Artifacts
+            <Brain /> Memories
           </Button>
         </div>
       </header>
