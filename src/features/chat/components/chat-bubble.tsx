@@ -68,7 +68,7 @@ export const ChatBubble = memo(
             className={cn(
               "px-4 py-3 rounded-2xl border-none shadow-none",
               isUser
-                ? "bg-green-600 text-white border-green-600"
+                ? "bg-white text-gray-900 border-gray-600"
                 : "px-0 bg-transparent text-gray-900"
             )}
           >

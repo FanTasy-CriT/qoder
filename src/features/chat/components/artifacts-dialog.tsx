@@ -19,7 +19,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 
-import { SparklesIcon, Trash2, ClipboardPaste } from "lucide-react";
+import { Trash2, ClipboardPaste, Brain } from "lucide-react";
 import { useListArtifacts } from "../api/list-artifacts";
 import type { Account, Artifact } from "@/types/models";
 import { useEffect, useState } from "react";
@@ -265,8 +265,8 @@ export const ArtifactsDialog = ({
       <DialogContent className="w-6xl max-w-6xl max-h-[80vh] overflow-hidden">
         <DialogHeader>
           <div className="flex items-center gap-2">
-            <SparklesIcon />
-            <DialogTitle>Artifacts</DialogTitle>
+            <Brain />
+            <DialogTitle>Memories</DialogTitle>
           </div>
           <DialogDescription>
             Provide additional insights and context to the assistants.
