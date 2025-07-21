@@ -80,7 +80,7 @@ const ChatSidebarGeneralGroupContent = ({
         <SidebarMenu>
           {sidebarItems.map((item) => (
             <SidebarMenuItem key={item.title} className="">
-              <SidebarMenuButton asChild>
+              <SidebarMenuButton asChild className="cursor-pointer">
                 <NavLink to={item.url}>
                   <item.icon />
                   <span>{item.title}</span>
@@ -233,8 +233,10 @@ export const ChatSidebarSessionsGroupContent = ({
                   asChild
                   onClick={() => onSessionClick(item.id)}
                   className={cn(
-                    "inline-block truncate max-w-xs",
-                    sessionId === item.id ? "bg-neutral-200 rounded-md" : ""
+                    "inline-block truncate max-w-xs cursor-pointer transition-all duration-200 ease-in-out",
+                    sessionId === item.id
+                      ? "border-l-[3px] border-teal-500 bg-teal-50/50"
+                      : "hover:bg-gray-50 border-l-[3px] border-transparent"
                   )}
                 >
                   <span>{item.title}</span>
@@ -501,7 +503,7 @@ export const ChatLayout = ({ isSetup = false }: { isSetup?: boolean }) => {
                   <SidebarMenuItem>
                     <SidebarMenuButton
                       onClick={() => setIsArtifactsDialogOpen(true)}
-                      className="w-full flex items-center gap-2"
+                      className="w-full flex items-center gap-2 cursor-pointer"
                     >
                       <Brain /> Memories
                     </SidebarMenuButton>
@@ -509,7 +511,7 @@ export const ChatLayout = ({ isSetup = false }: { isSetup?: boolean }) => {
                   <SidebarMenuItem>
                     <SidebarMenuButton
                       onClick={() => setIsFilesSidebarOpen(true)}
-                      className="w-full flex items-center gap-2"
+                      className="cursor-pointer"
                     >
                       <Folder className="w-4 h-4" /> Files
                     </SidebarMenuButton>
