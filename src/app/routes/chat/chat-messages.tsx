@@ -172,7 +172,7 @@ export const Chat = () => {
               <div className="mb-4">
                 <ChatBubble
                   content="I am ready to begin."
-                  isUser={false}
+                  isUser={true}
                   showChatBubbleTools={false}
                 />
               </div>
