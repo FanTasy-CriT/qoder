@@ -138,16 +138,17 @@ export const ProfileSetupForm = ({
       setPendingFormValues(formValues);
 
       // Determine the name to send
-      let name = formValues.nickname;
-      if (formValues.first_name || formValues.last_name) {
-        if (formValues.first_name && formValues.last_name) {
-          name = `${formValues.first_name} ${formValues.last_name}`;
-        } else {
-          name =
-            formValues.first_name ||
-            formValues.last_name ||
-            formValues.nickname;
-        }
+      let name: string;
+      if (formValues.first_name && formValues.last_name) {
+        name = `${formValues.first_name} ${formValues.last_name}`;
+      } else if (formValues.first_name) {
+        name = formValues.first_name;
+      } else if (formValues.last_name) {
+        name = formValues.last_name;
+      } else if (formValues.nickname && formValues.nickname.trim()) {
+        name = formValues.nickname;
+      } else {
+        name = "You";
       }
 
       // Start LinkedIn processing
@@ -352,8 +353,7 @@ export const ProfileSetupForm = ({
               render={({ field, fieldState: { error } }) => (
                 <FormItem>
                   <FormLabel className="text-sm font-medium text-gray-700">
-                    Nickname
-                    <span className="text-red-500 ml-1">*</span>
+                    Nickname (optional)
                   </FormLabel>
                   <FormControl>
                     <div className="relative">
