@@ -97,6 +97,7 @@ export const buildMessageSchema = ({
         arguments: message,
         call_id: "",
         status: "completed",
+        name: "",
       },
     } as Message<MessageOutputFunctionCallType> & { id: string };
   }

@@ -30,7 +30,7 @@ const createAppRouter = (queryClient: QueryClient) =>
       path: "/setup",
       element: (
         <ProtectedRoute>
-          <ChatLayout isSetup={true} />
+          <ChatLayout />
         </ProtectedRoute>
       ),
     },

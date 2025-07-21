@@ -1,16 +1,15 @@
-import axios from 'axios';
-import { useAuth } from '@/hooks/use-auth';
+import axios from "axios";
 
 const API_BASE_URL = import.meta.env.VITE_BASE_URL;
 
 export async function startStripeCheckout() {
   // Get the access token from localStorage (or useAuth if in a React component)
-  const token = localStorage.getItem('journey_ai_access_token');
+  const token = localStorage.getItem("journey_ai_access_token");
   if (!API_BASE_URL) {
-    throw new Error('VITE_API_BASE_URL is not set.');
+    throw new Error("VITE_API_BASE_URL is not set.");
   }
   if (!token) {
-    throw new Error('No access token found. Please log in.');
+    throw new Error("No access token found. Please log in.");
   }
   const { checkout_url } = await axios
     .post(
@@ -20,6 +19,6 @@ export async function startStripeCheckout() {
         headers: { Authorization: `Bearer ${token}` },
       }
     )
-    .then(res => res.data);
+    .then((res) => res.data);
   window.location.href = checkout_url;
 }

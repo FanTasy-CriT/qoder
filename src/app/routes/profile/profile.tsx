@@ -14,10 +14,8 @@ import {
   Heart,
   Target,
   MessageSquare,
-  Settings,
   Link,
   Plus,
-  Trash2,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -33,7 +31,7 @@ import {
 // Select component not available - using input instead
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Separator } from "@/components/ui/separator";
+
 import {
   Form,
   FormControl,

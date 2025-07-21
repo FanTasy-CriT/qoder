@@ -1,16 +1,13 @@
 import { useEffect, useState } from "react";
-import { X, FilePlus, Search, Trash2, Folder } from "lucide-react";
+import { Folder } from "lucide-react";
 // FilesSidebar moved to features/files/files-sidebar.tsx
 import FilesSidebar from "@/features/files/files-sidebar";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useParams, NavLink, Outlet } from "react-router";
 import {
   CirclePlus,
-  UserRoundPlus,
   MessageCircle,
-  House,
   ChevronsUpDown,
-  BotMessageSquare,
   Brain,
   User,
   LogOut,
@@ -42,7 +39,7 @@ import {
   DropdownMenuItem,
   DropdownMenuShortcut,
 } from "@/components/ui/dropdown-menu";
-import { Button } from "@/components/ui/button";
+
 import { FloatingChatWidget } from "../FloatingChatWidget";
 
 import { useAuth } from "@/hooks/use-auth";
@@ -474,14 +471,14 @@ const Header = ({
   );
 };
 
-export const ChatLayout = ({ isSetup = false }: { isSetup?: boolean }) => {
+export const ChatLayout = () => {
   const [isFilesSidebarOpen, setIsFilesSidebarOpen] = useState(false);
   const navigate = useNavigate();
   const { accountId } = useParams();
   const queryClient = useQueryClient();
 
   const [showCreateAccountModal, setShowCreateAccountModal] = useState(false);
-  const [forceCreateNewAccount, setForceCreateNewAccount] = useState(false);
+  const forceCreateNewAccount = false; // Static value since setter was unused
   const [isArtifactsDialogOpen, setIsArtifactsDialogOpen] = useState(false);
   // const [openGeneralAssistantChat, setOpenGeneralAssistantChat] =
   const handleCreateAccount = () => {

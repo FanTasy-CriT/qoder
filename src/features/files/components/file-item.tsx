@@ -1,5 +1,4 @@
 import {
-  X,
   FileText,
   File,
   FileCode2,
