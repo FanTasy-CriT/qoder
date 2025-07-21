@@ -25,6 +25,7 @@ import type { Account, Artifact } from "@/types/models";
 import { useEffect, useState } from "react";
 import { useDeleteArtifact } from "../api/delete-artifact";
 import { useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -36,6 +37,10 @@ import { useListAccounts } from "../api/list-accounts";
 import { AccountDropdownMenuItem } from "./account-dropdown-menu-item";
 import { useCreateArtifact } from "../api/create-artifact";
 import { useAccount } from "../api/get-account";
+import { ArtifactFormModal } from "./artifact-form-modal";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Plus, Edit, Search } from "lucide-react";
 
 const CopyToWorkspaceArtifactDialog = ({
   accountId,
@@ -73,6 +78,7 @@ const CopyToWorkspaceArtifactDialog = ({
     mutationConfig: {
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: ["artifacts"] });
+        toast.success("Memory successfully cloned to workspace!");
       },
     },
   });
@@ -94,12 +100,8 @@ const CopyToWorkspaceArtifactDialog = ({
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
-        <Button
-          size="icon"
-          variant="outline"
-          className="group-hover:opacity-100 transition-opacity flex-shrink-0"
-        >
-          <ClipboardPaste className="h-4 w-4" />
+        <Button size="icon" variant="outline" className="h-8 w-8">
+          <ClipboardPaste className="h-3 w-3" />
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
@@ -162,6 +164,7 @@ const DeleteArtifactDialog = ({
     mutationConfig: {
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: ["artifacts"] });
+        toast.success("Memory successfully deleted!");
       },
     },
   });
@@ -176,16 +179,17 @@ const DeleteArtifactDialog = ({
         <Button
           size="icon"
           variant="outline"
-          className="group-hover:opacity-100 transition-opacity flex-shrink-0"
+          className="h-8 w-8 hover:bg-red-50 hover:border-red-200"
         >
-          <Trash2 className="h-4 w-4" color="red" />
+          <Trash2 className="h-3 w-3 text-red-500" />
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>Delete Memory</AlertDialogTitle>
           <AlertDialogDescription>
-            Are you sure you want to delete "{title}"? This memory will be permanently removed.
+            Are you sure you want to delete "{title}"? This memory will be
+            permanently removed.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
@@ -202,28 +206,65 @@ const DeleteArtifactDialog = ({
 const Artifact = ({
   accountId,
   artifact,
+  onEdit,
 }: {
   accountId: string;
   artifact: Artifact & { id: string };
+  onEdit: (artifact: Artifact & { id: string }) => void;
 }) => {
+  const getTypeLabel = (type: string) => {
+    const typeMap: Record<string, string> = {
+      company_profile: "Company Profile",
+      competitive_analysis: "Competitive Analysis",
+      industry_insights: "Industry Insights",
+      market_research: "Market Research",
+      stakeholder_research: "Stakeholder Research",
+      customer_profile: "Customer Profile",
+      meeting_prep: "Meeting Preparation",
+      sales_strategy: "Sales Strategy",
+      meeting_notes: "Meeting Notes",
+      research_summary: "Research Summary",
+      project_documentation: "Project Documentation",
+      other: "Other",
+    };
+    return typeMap[type] || type;
+  };
+
   return (
-    <Card className="group">
-      <CardContent>
+    <Card className="group hover:shadow-md transition-shadow">
+      <CardContent className="p-4">
         <div className="flex justify-between items-start gap-3">
-          <div className="flex-1">
-            <h3 className="font-medium text-sm mb-1">{artifact.title}</h3>
-            <p className="text-sm text-muted-foreground leading-relaxed">
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-2 mb-2">
+              <Badge variant="secondary" className="text-xs">
+                {getTypeLabel(artifact.type)}
+              </Badge>
+            </div>
+            <h3 className="font-medium text-sm mb-2 line-clamp-2">
+              {artifact.title}
+            </h3>
+            <p className="text-sm text-muted-foreground leading-relaxed line-clamp-3">
               {artifact.body}
             </p>
           </div>
-          <CopyToWorkspaceArtifactDialog
-            accountId={accountId}
-            artifact={artifact}
-          />
-          <DeleteArtifactDialog
-            artifactId={artifact.id}
-            title={artifact.title}
-          />
+          <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+            <Button
+              size="icon"
+              variant="outline"
+              className="h-8 w-8"
+              onClick={() => onEdit(artifact)}
+            >
+              <Edit className="h-3 w-3" />
+            </Button>
+            <CopyToWorkspaceArtifactDialog
+              accountId={accountId}
+              artifact={artifact}
+            />
+            <DeleteArtifactDialog
+              artifactId={artifact.id}
+              title={artifact.title}
+            />
+          </div>
         </div>
       </CardContent>
     </Card>
@@ -241,6 +282,13 @@ export const ArtifactsDialog = ({
   isOpen,
   onClose,
 }: ArtifactsDialogProps) => {
+  const [searchQuery, setSearchQuery] = useState("");
+  const [formModalOpen, setFormModalOpen] = useState(false);
+  const [editingArtifact, setEditingArtifact] = useState<
+    (Artifact & { id: string }) | null
+  >(null);
+  const [formMode, setFormMode] = useState<"create" | "edit">("create");
+
   const artifacts = useListArtifacts({
     queryParams: {
       query: {
@@ -257,31 +305,111 @@ export const ArtifactsDialog = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen]);
 
+  const filteredArtifacts =
+    artifacts.data?.filter(
+      (artifact) =>
+        artifact.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        artifact.body.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        artifact.type.toLowerCase().includes(searchQuery.toLowerCase())
+    ) || [];
+
+  const handleCreateNew = () => {
+    setFormMode("create");
+    setEditingArtifact(null);
+    setFormModalOpen(true);
+  };
+
+  const handleEdit = (artifact: Artifact & { id: string }) => {
+    setFormMode("edit");
+    setEditingArtifact(artifact);
+    setFormModalOpen(true);
+  };
+
+  const handleFormClose = () => {
+    setFormModalOpen(false);
+    setEditingArtifact(null);
+  };
+
   if (!accountId) return;
 
   return (
-    <Dialog open={isOpen} onOpenChange={() => onClose()}>
-      <DialogContent className="w-6xl max-w-6xl max-h-[80vh] overflow-hidden">
-        <DialogHeader>
-          <div className="flex items-center gap-2">
-            <SparklesIcon />
-            <DialogTitle>Memories</DialogTitle>
+    <>
+      <Dialog open={isOpen} onOpenChange={() => onClose()}>
+        <DialogContent className="w-6xl max-w-6xl max-h-[85vh] overflow-hidden">
+          <DialogHeader>
+            <div className="flex items-center justify-between pr-6">
+              <div className="flex items-center gap-2">
+                <SparklesIcon />
+                <DialogTitle>Memories</DialogTitle>
+                <Badge variant="outline" className="ml-2">
+                  {filteredArtifacts.length}
+                </Badge>
+              </div>
+              <Button onClick={handleCreateNew} className="gap-2">
+                <Plus className="h-4 w-4" />
+                Create Memory
+              </Button>
+            </div>
+            <DialogDescription>
+              Manage and organize your saved memories to provide context for AI
+              assistants.
+            </DialogDescription>
+          </DialogHeader>
+
+          {/* Search Bar */}
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              placeholder="Search memories by title, content, or type..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-10"
+            />
           </div>
-          <DialogDescription>
-            Provide additional insights and context to the assistants with your saved memories.
-          </DialogDescription>
-        </DialogHeader>
-        <div className="mt-4 overflow-y-auto max-h-[60vh] space-y-4">
-          {artifacts.data &&
-            artifacts.data.map((artifact) => (
-              <Artifact
-                key={artifact.id}
-                artifact={artifact}
-                accountId={accountId}
-              />
-            ))}
-        </div>
-      </DialogContent>
-    </Dialog>
+
+          {/* Memories List */}
+          <div className="flex-1 overflow-y-auto max-h-[50vh]">
+            {artifacts.isLoading ? (
+              <div className="flex items-center justify-center h-32">
+                <p className="text-muted-foreground">Loading memories...</p>
+              </div>
+            ) : filteredArtifacts.length === 0 ? (
+              <div className="flex flex-col items-center justify-center h-32 text-center">
+                <SparklesIcon className="h-8 w-8 text-muted-foreground mb-2" />
+                <p className="text-muted-foreground mb-1">
+                  {searchQuery
+                    ? "No memories found matching your search"
+                    : "No memories yet"}
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  {searchQuery
+                    ? "Try adjusting your search terms"
+                    : "Create your first memory to get started"}
+                </p>
+              </div>
+            ) : (
+              <div className="grid gap-3">
+                {filteredArtifacts.map((artifact) => (
+                  <Artifact
+                    key={artifact.id}
+                    artifact={artifact}
+                    accountId={accountId}
+                    onEdit={handleEdit}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <ArtifactFormModal
+        isOpen={formModalOpen}
+        onClose={handleFormClose}
+        accountId={accountId}
+        artifact={editingArtifact}
+        mode={formMode}
+      />
+    </>
   );
 };

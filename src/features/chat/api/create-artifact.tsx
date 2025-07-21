@@ -6,7 +6,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 export type CreateArtifactData = {
   type: string;
-  origin_type: "User" | "LLM";
+  origin_type: "User" | "llm";
   title: string;
   body: string;
   is_parent: boolean;
