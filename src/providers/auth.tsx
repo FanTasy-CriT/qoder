@@ -74,23 +74,35 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   // set auth state based on the status of the user query and tokens
   useEffect(() => {
+    console.log("Auth state effect triggered:", {
+      accessToken: !!accessToken,
+      apiKey: !!apiKey,
+      status,
+      hasData: !!data,
+    });
+
     // If no tokens, set unauthenticated
     if (!accessToken || !apiKey) {
+      console.log("Setting auth state to unauthenticated: no tokens");
       setAuthState("unauthenticated");
       return;
     }
 
     // If we have tokens, check query status
     if (status === "pending") {
+      console.log("Setting auth state to loading: query pending");
       setAuthState("loading");
     } else if (status === "success") {
       if (data) {
+        console.log("Setting auth state to authenticated: user data received");
         setUser(data);
         setAuthState("authenticated");
       } else {
+        console.log("Setting auth state to unauthenticated: no user data");
         setAuthState("unauthenticated");
       }
     } else if (status === "error") {
+      console.log("Setting auth state to unauthenticated: query error");
       setAuthState("unauthenticated");
     }
   }, [status, accessToken, apiKey, data]);

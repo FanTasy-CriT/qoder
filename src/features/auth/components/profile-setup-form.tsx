@@ -48,23 +48,37 @@ export const ProfileSetupForm = ({
   const updateProfileMutation = useUpdateProfile({
     mutationConfig: {
       onSuccess: () => {
+        console.log(
+          "Profile update successful, processing state:",
+          processingState
+        );
+
         // Clear pending form values
         setPendingFormValues(null);
 
         // If we came from LinkedIn processing, show summary for 3 seconds then redirect
         if (processingState === "showing-summary") {
+          console.log("Showing LinkedIn summary, redirecting in 3 seconds");
           setTimeout(() => {
+            console.log(
+              "LinkedIn summary timeout completed, calling onSuccess"
+            );
             onSuccess();
           }, 3000);
         } else {
           // Normal flow, redirect immediately
+          console.log(
+            "Normal profile update flow, calling onSuccess immediately"
+          );
           onSuccess();
         }
       },
       onError: (error) => {
+        console.error("Profile update failed:", error);
         const errMessage = resolveAxiosError(error);
         setErrorMessage(errMessage);
         setPendingFormValues(null);
+        setProcessingState("idle");
       },
     },
   });
@@ -72,23 +86,32 @@ export const ProfileSetupForm = ({
   const linkedinSummarizerMutation = useLinkedinSummarizer({
     mutationConfig: {
       onSuccess: (data: LinkedinSummarizerResponse) => {
+        console.log("LinkedIn summary successful:", data);
         setLinkedinSummary(data.data.summary);
         setProcessingState("showing-summary");
 
         // Now also update the profile with the form data (including LinkedIn URL)
         if (pendingFormValues && registrationTokens) {
+          console.log("Updating profile with LinkedIn data");
           updateProfileMutation.mutate({
             ...pendingFormValues,
             access_token: registrationTokens.access_token,
           });
         } else {
-          // If no pending form values, just proceed
+          // If no pending form values, just proceed after showing summary
+          console.log(
+            "No pending form values, proceeding after LinkedIn summary"
+          );
           setTimeout(() => {
+            console.log(
+              "LinkedIn summary timeout (no form) completed, calling onSuccess"
+            );
             onSuccess();
           }, 3000);
         }
       },
       onError: (error) => {
+        console.error("LinkedIn summarizer failed:", error);
         const errMessage = resolveAxiosError(error);
         setErrorMessage(errMessage);
         setProcessingState("idle");
@@ -98,12 +121,19 @@ export const ProfileSetupForm = ({
   });
 
   const handleSubmit = (formValues: UpdateProfileData) => {
+    console.log("Profile setup form submitted:", formValues);
     setErrorMessage(null);
 
-    if (!registrationTokens) return;
+    if (!registrationTokens) {
+      console.error("No registration tokens available");
+      setErrorMessage("Session expired. Please try signing up again.");
+      return;
+    }
 
     // Check if LinkedIn URL is provided
     if (formValues.linkedin_url && formValues.linkedin_url.trim()) {
+      console.log("Processing with LinkedIn URL");
+
       // Store form values for later profile update
       setPendingFormValues(formValues);
 
@@ -128,6 +158,8 @@ export const ProfileSetupForm = ({
         access_token: registrationTokens.access_token,
       });
     } else {
+      console.log("Processing without LinkedIn URL");
+
       // Normal flow without LinkedIn
       updateProfileMutation.mutate({
         ...formValues,

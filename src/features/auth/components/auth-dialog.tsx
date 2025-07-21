@@ -933,10 +933,13 @@ export const AuthDialog = ({ isOpen }: { isOpen: boolean }) => {
   const [currentStep, setCurrentStep] = useState<AuthSteps>("login");
   const [registrationTokens, setRegistrationTokens] =
     useState<AuthTokens | null>(null);
+  const [isProcessingAuth, setIsProcessingAuth] = useState(false);
 
-  const { data: user, refetch } = useUser(
-    registrationTokens?.access_token ?? null
-  );
+  const {
+    data: user,
+    refetch,
+    error: userError,
+  } = useUser(registrationTokens?.access_token ?? null);
 
   const handleSetNextStep = (nextStep: AuthSteps) => {
     setCurrentStep(nextStep);
@@ -947,19 +950,47 @@ export const AuthDialog = ({ isOpen }: { isOpen: boolean }) => {
     handleSetNextStep("profile-setup");
   };
 
-  const handleProfileSetupSuccess = () => {
-    if (registrationTokens) {
-      handleSetAuthTokens(registrationTokens);
-      handleSaveAuthTokens(registrationTokens);
-      refetch();
+  const handleProfileSetupSuccess = async () => {
+    if (registrationTokens && !isProcessingAuth) {
+      setIsProcessingAuth(true);
+
+      try {
+        // Set tokens in auth provider
+        handleSetAuthTokens(registrationTokens);
+        handleSaveAuthTokens(registrationTokens);
+
+        // Wait a brief moment for localStorage to be set
+        await new Promise((resolve) => setTimeout(resolve, 100));
+
+        // Refetch user data
+        await refetch();
+      } catch (error) {
+        console.error("Error during authentication setup:", error);
+        // Reset to registration step on error
+        setCurrentStep("registration");
+        setRegistrationTokens(null);
+        setIsProcessingAuth(false);
+      }
     }
   };
 
   useEffect(() => {
-    if (user) {
+    if (user && isProcessingAuth) {
       handleSetUser(user);
+      setIsProcessingAuth(false);
     }
-  }, [user]);
+  }, [user, isProcessingAuth, handleSetUser]);
+
+  // Handle user fetch errors
+  useEffect(() => {
+    if (userError && registrationTokens) {
+      console.error("Error fetching user data:", userError);
+      // Reset to registration on user fetch error
+      setCurrentStep("registration");
+      setRegistrationTokens(null);
+      setIsProcessingAuth(false);
+    }
+  }, [userError, registrationTokens]);
 
   return (
     <Dialog open={isOpen}>

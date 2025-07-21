@@ -3,6 +3,7 @@ import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { queryConfig } from "@/libs/react-query";
 import { AuthProvider } from "@/providers/auth";
 import { AppRouter } from "./router";
+import { ErrorBoundary } from "@/components/error-boundary";
 
 const queryClient = new QueryClient({
   defaultOptions: queryConfig,
@@ -10,11 +11,13 @@ const queryClient = new QueryClient({
 
 export const AppProvider = () => {
   return (
-    <QueryClientProvider client={queryClient}>
-      <ReactQueryDevtools />
-      <AuthProvider>
-        <AppRouter queryClient={queryClient} />
-      </AuthProvider>
-    </QueryClientProvider>
+    <ErrorBoundary>
+      <QueryClientProvider client={queryClient}>
+        <ReactQueryDevtools />
+        <AuthProvider>
+          <AppRouter queryClient={queryClient} />
+        </AuthProvider>
+      </QueryClientProvider>
+    </ErrorBoundary>
   );
 };
