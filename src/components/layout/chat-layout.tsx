@@ -126,10 +126,6 @@ const ChatSidebarHeader = ({
       name: "Create Workspace",
       icon: <CirclePlus />,
     },
-    {
-      name: "Join Workspace",
-      icon: <UserRoundPlus />,
-    },
   ];
 
   return (
@@ -527,7 +523,6 @@ export const ChatLayout = ({ isSetup = false }: { isSetup?: boolean }) => {
             </div>
           </SidebarContent>
           <SidebarFooter>
-            <Button disabled>Invite Teammate</Button>
             <ChatSidebarUserDropdown />
           </SidebarFooter>
         </Sidebar>
