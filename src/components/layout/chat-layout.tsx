@@ -15,6 +15,8 @@ import {
   Edit,
   Check,
   X,
+  Pen,
+  Trash2,
 } from "lucide-react";
 
 import { CreateAccountModal } from "@/features/chat/components/create-account-modal";
@@ -43,6 +45,16 @@ import {
   DropdownMenuItem,
   DropdownMenuShortcut,
 } from "@/components/ui/dropdown-menu";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 import { FloatingChatWidget } from "../FloatingChatWidget";
 
@@ -52,6 +64,8 @@ import { useListAccounts } from "@/features/chat/api/list-accounts";
 
 import { useListSessions } from "@/features/chat/api/list-sessions";
 import { useUpdateSession } from "@/features/chat/api/update-session";
+import { useDeleteSession } from "@/features/chat/api/delete-session";
+import { adjustSessionNameForRename } from "@/utils/generate-session-name";
 import { AccountSelectButton } from "@/features/chat/components/accounts-select-button";
 import { AccountDropdownMenuItem } from "@/features/chat/components/account-dropdown-menu-item";
 import { GptModelSelectButton } from "@/features/chat/components/gpt-model-select-button";
@@ -186,6 +200,10 @@ export const ChatSidebarSessionsGroupContent = ({
   const { sessionId, accountId } = useParams();
   const [editingSessionId, setEditingSessionId] = useState<string | null>(null);
   const [editingTitle, setEditingTitle] = useState("");
+  const [deleteConfirmSession, setDeleteConfirmSession] = useState<{
+    id: string;
+    title: string;
+  } | null>(null);
 
   const queryClient = useQueryClient();
   const { data: sessions } = useListSessions({
@@ -221,6 +239,23 @@ export const ChatSidebarSessionsGroupContent = ({
     },
   });
 
+  const deleteSession = useDeleteSession({
+    mutationConfig: {
+      onSuccess: (_, variables) => {
+        toast.success("Chat deleted successfully");
+        setDeleteConfirmSession(null);
+
+        // If the deleted session is the currently active session, navigate to the workspace home
+        if (sessionId === variables.sessionId) {
+          window.location.href = `/a/${accountId}`;
+        }
+      },
+      onError: () => {
+        toast.error("Failed to delete chat");
+      },
+    },
+  });
+
   useEffect(() => {
     if (messages && messages?.length === 4) {
       queryClient.invalidateQueries({
@@ -245,10 +280,22 @@ export const ChatSidebarSessionsGroupContent = ({
     e.preventDefault();
     e.stopPropagation();
     if (editingSessionId && editingTitle.trim()) {
+      // Generate incremental name if there are conflicts
+      const adjustedTitle = adjustSessionNameForRename(
+        editingTitle.trim(),
+        sessions || [],
+        editingSessionId
+      );
+
       updateSession.mutate({
         sessionId: editingSessionId,
-        data: { title: editingTitle.trim() },
+        data: { title: adjustedTitle },
       });
+
+      // Update the editing title to show the adjusted name
+      if (adjustedTitle !== editingTitle.trim()) {
+        setEditingTitle(adjustedTitle);
+      }
     }
   };
 
@@ -268,74 +315,134 @@ export const ChatSidebarSessionsGroupContent = ({
     }
   };
 
+  const handleStartDelete = (
+    session: { id: string; title: string },
+    e: React.MouseEvent
+  ) => {
+    e.stopPropagation();
+    setDeleteConfirmSession(session);
+  };
+
+  const handleConfirmDelete = () => {
+    if (deleteConfirmSession) {
+      deleteSession.mutate({ sessionId: deleteConfirmSession.id });
+    }
+  };
+
+  const handleCancelDelete = () => {
+    setDeleteConfirmSession(null);
+  };
+
   return (
-    <SidebarGroup>
-      <SidebarGroupLabel>HISTORY</SidebarGroupLabel>
-      <SidebarGroupContent>
-        <SidebarMenu>
-          {sessions &&
-            sessions.map((item) => (
-              <SidebarMenuItem key={item.id}>
-                <div
-                  className={cn(
-                    "group flex items-center justify-between w-full p-2 rounded-md cursor-pointer transition-all duration-200 ease-in-out",
-                    sessionId === item.id
-                      ? "border-l-[3px] border-teal-500 bg-teal-50/50"
-                      : "hover:bg-gray-50 border-l-[3px] border-transparent"
-                  )}
-                  onClick={() => !editingSessionId && onSessionClick(item.id)}
-                >
-                  {editingSessionId === item.id ? (
-                    <form
-                      onSubmit={handleSaveEdit}
-                      className="flex items-center gap-1 flex-1"
-                    >
-                      <input
-                        type="text"
-                        value={editingTitle}
-                        onChange={(e) => setEditingTitle(e.target.value)}
-                        onKeyDown={handleKeyDown}
-                        className="flex-1 px-2 py-1 text-sm border rounded focus:outline-none focus:ring-2 focus:ring-teal-500"
-                        autoFocus
-                        onClick={(e) => e.stopPropagation()}
-                      />
-                      <div className="flex items-center gap-0.5">
-                        <button
-                          type="submit"
-                          disabled={updateSession.isPending}
-                          className="p-1 hover:bg-gray-200 rounded"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          <Check className="w-3 h-3 text-green-600" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={handleCancelEdit}
-                          className="p-1 hover:bg-gray-200 rounded"
-                        >
-                          <X className="w-3 h-3 text-gray-600" />
-                        </button>
-                      </div>
-                    </form>
-                  ) : (
-                    <>
-                      <span className="flex-1 truncate text-sm">
-                        {item.title}
-                      </span>
-                      <button
-                        onClick={(e) => handleStartEdit(item, e)}
-                        className="opacity-0 group-hover:opacity-100 p-1 hover:bg-gray-200 rounded transition-opacity"
+    <>
+      <SidebarGroup>
+        <SidebarGroupLabel>HISTORY</SidebarGroupLabel>
+        <SidebarGroupContent>
+          <SidebarMenu>
+            {sessions &&
+              sessions.map((item) => (
+                <SidebarMenuItem key={item.id}>
+                  <div
+                    className={cn(
+                      "group/session flex items-center justify-between w-full p-2 rounded-md cursor-pointer transition-all duration-200 ease-in-out",
+                      sessionId === item.id
+                        ? "border-l-[3px] border-teal-500 bg-teal-50/50"
+                        : "hover:bg-gray-50 border-l-[3px] border-transparent"
+                    )}
+                    onClick={() => !editingSessionId && onSessionClick(item.id)}
+                  >
+                    {editingSessionId === item.id ? (
+                      <form
+                        onSubmit={handleSaveEdit}
+                        className="flex items-center gap-1 flex-1"
                       >
-                        <Edit className="w-3 h-3 text-gray-600" />
-                      </button>
-                    </>
-                  )}
-                </div>
-              </SidebarMenuItem>
-            ))}
-        </SidebarMenu>
-      </SidebarGroupContent>
-    </SidebarGroup>
+                        <input
+                          type="text"
+                          value={editingTitle}
+                          onChange={(e) => setEditingTitle(e.target.value)}
+                          onKeyDown={handleKeyDown}
+                          className="flex-1 px-2 py-1 text-sm border rounded focus:outline-none focus:ring-2 focus:ring-teal-500"
+                          autoFocus
+                          onClick={(e) => e.stopPropagation()}
+                        />
+                        <div className="flex items-center gap-0.5">
+                          <button
+                            type="submit"
+                            disabled={updateSession.isPending}
+                            className="p-1 hover:bg-gray-200 rounded"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <Check className="w-3 h-3 text-green-600" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={handleCancelEdit}
+                            className="p-1 hover:bg-gray-200 rounded"
+                          >
+                            <X className="w-3 h-3 text-gray-600" />
+                          </button>
+                        </div>
+                      </form>
+                    ) : (
+                      <>
+                        <span className="flex-1 truncate text-sm">
+                          {item.title}
+                        </span>
+                        <div className="flex items-center gap-0.5 opacity-0 group-hover/session:opacity-100 transition-opacity">
+                          <button
+                            onClick={(e) => handleStartEdit(item, e)}
+                            className="p-1 hover:bg-gray-200 rounded"
+                            title="Edit session"
+                          >
+                            <Pen className="w-3 h-3 text-gray-600" />
+                          </button>
+                          <button
+                            onClick={(e) => handleStartDelete(item, e)}
+                            className="p-1 hover:bg-gray-200 rounded"
+                            title="Delete session"
+                          >
+                            <Trash2 className="w-3 h-3 text-red-600" />
+                          </button>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                </SidebarMenuItem>
+              ))}
+          </SidebarMenu>
+        </SidebarGroupContent>
+      </SidebarGroup>
+
+      <AlertDialog
+        open={!!deleteConfirmSession}
+        onOpenChange={() => !deleteSession.isPending && handleCancelDelete()}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Session</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to delete "{deleteConfirmSession?.title}"?
+              This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel
+              onClick={handleCancelDelete}
+              disabled={deleteSession.isPending}
+            >
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleConfirmDelete}
+              disabled={deleteSession.isPending}
+              className="bg-red-600 hover:bg-red-700"
+            >
+              {deleteSession.isPending ? "Deleting..." : "Delete"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
   );
 };
 

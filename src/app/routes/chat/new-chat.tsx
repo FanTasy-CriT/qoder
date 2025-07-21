@@ -27,10 +27,12 @@ import {
 
 import { useListAssistantCategories } from "@/features/chat/api/list-assistant-categories";
 import { useCreateSession } from "@/features/chat/api/create-session";
+import { useListSessions } from "@/features/chat/api/list-sessions";
 import { useFavoriteAssistant } from "@/features/chat/api/favorite-assistant";
 
 import { cn } from "@/utils/cn";
 import { capitalize } from "@/utils/capitalize";
+import { generateIncrementalSessionName } from "@/utils/generate-session-name";
 
 import { useAuth } from "@/hooks/use-auth";
 
@@ -193,6 +195,18 @@ export const NewChatV2 = () => {
     },
   });
 
+  // Get existing sessions for incremental naming
+  const { data: existingSessions } = useListSessions({
+    queryParams: {
+      query: {
+        account_id: accountId!,
+      },
+    },
+    queryConfig: {
+      enabled: !!accountId,
+    },
+  });
+
   const createSession = useCreateSession({
     mutationConfig: {
       onError: () => {
@@ -220,9 +234,15 @@ export const NewChatV2 = () => {
       `/a/${accountId}/s/${tempSessionId}?assistant_id=${assistantId}&temp=true`
     );
 
+    // Generate incremental session name
+    const sessionTitle = generateIncrementalSessionName(
+      "New Session",
+      existingSessions || []
+    );
+
     // Create session in background
     createSession.mutate({
-      title: "New Session",
+      title: sessionTitle,
       summary: "",
       account_id: accountId!,
       assistant_id: assistantId,
