@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useNavigate } from "react-router";
-import { AuthDialog } from "@/features/auth-v2/components/auth-dialog";
+import { AuthDialog } from "@/features/auth/components/auth-dialog";
 import { useAuth } from "@/hooks/use-auth";
 import { useListAccounts } from "@/features/chat/api/list-accounts";
 
