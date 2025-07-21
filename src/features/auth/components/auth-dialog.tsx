@@ -1,111 +1,153 @@
-// import { useState } from "react";
-// import {
-//   Dialog,
-//   DialogContent,
-//   DialogDescription,
-//   DialogHeader,
-// } from "@/components/ui/dialog";
-// import { Button } from "@/components/ui/button";
-// import { LoginForm } from "@/features/login/components/login-form";
-// import { RegisterForm } from "./register-form";
-// import { ProfileSetupModal } from "./profile-setup-modal";
-// import { useAuth } from "@/hooks/use-user";
+import { useEffect, useState } from "react";
+import {
+  Dialog,
+  DialogHeader,
+  DialogContent,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import type { AuthResponse, AuthTokens } from "@/types/api";
+import { useAuth } from "@/hooks/use-auth";
 
-// import journeyAILogoFull from "@/assets/logo/JourneyAI-Logo-Full.svg";
+import journeyAILogoFull from "@/assets/logo/JourneyAI-Logo-Full.svg";
 
-// interface AuthDialogProps {
-//   isOpen: boolean;
-// }
+import { LoginForm } from "./login-form";
+import { RegistrationForm } from "./registration-form";
+import { ProfileSetupForm } from "./profile-setup-form";
+import { useUser } from "@/libs/auth";
 
-// type AuthStep = "login" | "register" | "profile-setup";
+type AuthSteps = "login" | "registration" | "profile-setup";
 
-// export const AuthDialog = ({ isOpen }: AuthDialogProps) => {
-//   const [currentStep, setCurrentStep] = useState<AuthStep>("login");
-//   const [registrationToken, setRegistrationToken] = useState<string | null>(
-//     null
-//   );
-//   const [registrationApiKey, setRegistrationApiKey] = useState<string | null>(
-//     null
-//   );
-//   const { setToken, setUser } = useAuth();
+const RenderTitle = ({ step }: { step: AuthSteps }) => {
+  if (step === "login") {
+    return "Welcome back to Journey";
+  } else if (step === "registration") {
+    return "Join Journey AI today.";
+  }
+  return "How should we call you?";
+};
 
-//   const handleLoginSuccess = (data: any) => {
-//     setToken(data.access_token, data.api_key);
-//     // Login flow is complete, AuthLoader will handle user data
-//   };
+const RenderForm = ({
+  step,
+  registrationTokens,
+  onSuccessfulRegistration,
+  onSuccessfulProfileSetup,
+}: {
+  step: AuthSteps;
+  registrationTokens: AuthTokens | null;
+  onSuccessfulRegistration: (tokens: AuthResponse) => void;
+  onSuccessfulProfileSetup: () => void;
+}) => {
+  if (step === "login") {
+    return <LoginForm />;
+  } else if (step === "registration") {
+    return <RegistrationForm onSuccess={onSuccessfulRegistration} />;
+  }
+  return (
+    <ProfileSetupForm
+      onSuccess={onSuccessfulProfileSetup}
+      registrationTokens={registrationTokens}
+    />
+  );
+};
 
-//   const handleRegisterSuccess = (data: any) => {
-//     // Store the token temporarily but DON'T set it in auth context yet
-//     // This prevents AuthLoader from triggering and causing redirects
-//     setRegistrationToken(data.access_token);
-//     setRegistrationApiKey(data.api_key);
-//     setCurrentStep("profile-setup");
-//   };
+const RenderButton = ({
+  step,
+  handleButtonClick,
+}: {
+  step: AuthSteps;
+  handleButtonClick: (nextStep: AuthSteps) => void;
+}) => {
+  if (step === "login") {
+    return (
+      <>
+        Don't have an account?{" "}
+        <Button
+          variant="link"
+          className="p-0 h-auto text-sm cursor-pointer"
+          onClick={() => handleButtonClick("registration")}
+        >
+          Sign up
+        </Button>
+      </>
+    );
+  } else if (step === "registration") {
+    return (
+      <>
+        Already have an account?{" "}
+        <Button
+          variant="link"
+          className="p-0 h-auto text-sm cursor-pointer"
+          onClick={() => handleButtonClick("login")}
+        >
+          Sign in
+        </Button>
+      </>
+    );
+  }
+  return <></>;
+};
 
-//   const handleProfileSetupSuccess = (userData: any) => {
-//     // Now that profile is complete, set both token and user data
-//     if (registrationToken && registrationApiKey) {
-//       setToken(registrationToken, registrationApiKey);
-//     }
-//     setUser(userData);
-//     setRegistrationToken(null);
-//     // Auth flow is complete
-//   };
+export const AuthDialog = ({ isOpen }: { isOpen: boolean }) => {
+  const { handleSetAuthTokens, handleSaveAuthTokens, handleSetUser } =
+    useAuth();
+  const [currentStep, setCurrentStep] = useState<AuthSteps>("login");
+  const [registrationTokens, setRegistrationTokens] =
+    useState<AuthTokens | null>(null);
 
-//   const isProfileSetup = currentStep === "profile-setup";
+  const { data: user, refetch } = useUser(
+    registrationTokens?.access_token ?? null
+  );
 
-//   return (
-//     <>
-//       <Dialog open={isOpen && !isProfileSetup}>
-//         <DialogContent className="w-sm max-w-sm" showCloseButton={false}>
-//           <DialogHeader className="text-center items-center">
-//             <img src={journeyAILogoFull} width={120} />
-//             <DialogDescription className="text-2xl font-mabry-pro-bold text-center text-black">
-//               {currentStep === "login"
-//                 ? "Welcome back to Journey."
-//                 : "Join Journey AI today."}
-//             </DialogDescription>
-//           </DialogHeader>
+  const handleSetNextStep = (nextStep: AuthSteps) => {
+    setCurrentStep(nextStep);
+  };
 
-//           {currentStep === "login" ? (
-//             <LoginForm onSuccess={handleLoginSuccess} />
-//           ) : (
-//             <RegisterForm onSuccess={handleRegisterSuccess} />
-//           )}
+  const handleRegisterSuccess = (tokens: AuthResponse) => {
+    setRegistrationTokens(tokens);
+    handleSetNextStep("profile-setup");
+  };
 
-//           <div className="text-center text-sm text-gray-600">
-//             {currentStep === "login" ? (
-//               <>
-//                 Don't have an account?{" "}
-//                 <Button
-//                   variant="link"
-//                   className="p-0 h-auto text-sm"
-//                   onClick={() => setCurrentStep("register")}
-//                 >
-//                   Sign up
-//                 </Button>
-//               </>
-//             ) : (
-//               <>
-//                 Already have an account?{" "}
-//                 <Button
-//                   variant="link"
-//                   className="p-0 h-auto text-sm"
-//                   onClick={() => setCurrentStep("login")}
-//                 >
-//                   Sign in
-//                 </Button>
-//               </>
-//             )}
-//           </div>
-//         </DialogContent>
-//       </Dialog>
+  const handleProfileSetupSuccess = () => {
+    if (registrationTokens) {
+      handleSetAuthTokens(registrationTokens);
+      handleSaveAuthTokens(registrationTokens);
+      refetch();
+    }
+  };
 
-//       <ProfileSetupModal
-//         isOpen={isProfileSetup}
-//         onSuccess={handleProfileSetupSuccess}
-//         registrationToken={registrationToken}
-//       />
-//     </>
-//   );
-// };
+  useEffect(() => {
+    if (user) {
+      handleSetUser(user);
+    }
+  }, [user]);
+
+  return (
+    <Dialog open={isOpen}>
+      <DialogContent className="w-sm max-w-sm" showCloseButton={false}>
+        <DialogHeader className="text-center items-center">
+          <img src={journeyAILogoFull} alt="Journey AI Logo" width={120} />
+          <DialogTitle className="text-2xl font-bold">
+            <RenderTitle step={currentStep} />
+          </DialogTitle>
+          <DialogDescription />
+        </DialogHeader>
+        <div className="mt-3">
+          <RenderForm
+            step={currentStep}
+            registrationTokens={registrationTokens}
+            onSuccessfulRegistration={handleRegisterSuccess}
+            onSuccessfulProfileSetup={handleProfileSetupSuccess}
+          />
+        </div>
+        <div className="text-center text-sm text-gray-600">
+          <RenderButton
+            step={currentStep}
+            handleButtonClick={handleSetNextStep}
+          />
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+};
