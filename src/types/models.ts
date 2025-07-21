@@ -3,11 +3,22 @@ export type Base = {
   created_at: string;
 };
 
+export type FileMetadata = {
+  file_id: string;
+  filename: string;
+  content_type: string;
+  size: number;
+  upload_date: string;
+};
+
 export type Account = {
   name: string;
-  description: string;
+  description: string | null;
+  vector_store_id: string | null;
+  files: FileMetadata[];
   organization_id: string;
   user_id: string;
+  is_personal: boolean;
 };
 
 export type Artifact = {

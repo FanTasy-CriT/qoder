@@ -461,6 +461,7 @@ export const ChatLayout = ({ isSetup = false }: { isSetup?: boolean }) => {
   const [isFilesSidebarOpen, setIsFilesSidebarOpen] = useState(false);
   const navigate = useNavigate();
   const { accountId } = useParams();
+  const queryClient = useQueryClient();
 
   const [showCreateAccountModal, setShowCreateAccountModal] = useState(false);
   const [forceCreateNewAccount, setForceCreateNewAccount] = useState(false);
@@ -476,7 +477,28 @@ export const ChatLayout = ({ isSetup = false }: { isSetup?: boolean }) => {
     navigate(`/a/${accountId}`);
   };
   const handleAccountCreated = (account: Account & Base) => {
-    navigate(`/a/${account.id}`);
+    // If this is a personal account, navigate directly to it
+    if (account.is_personal) {
+      navigate(`/a/${account.id}`);
+    } else {
+      // If not personal, try to find the personal account and navigate there instead
+      // This handles the case where a workspace was created but we want to go to personal
+      queryClient.invalidateQueries({ queryKey: ["accounts"] });
+      // Give a small delay for the query to update, then find personal account
+      setTimeout(() => {
+        const accounts = queryClient.getQueryData<(Account & Base)[]>([
+          "accounts",
+        ]);
+        if (accounts) {
+          const personalAccount = accounts.find(
+            (acc: Account & Base) => acc.is_personal
+          );
+          navigate(`/a/${personalAccount?.id || account.id}`);
+        } else {
+          navigate(`/a/${account.id}`);
+        }
+      }, 100);
+    }
   };
 
   return (
