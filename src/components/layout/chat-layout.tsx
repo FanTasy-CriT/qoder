@@ -1,4 +1,7 @@
 import { useEffect, useState } from "react";
+import { X, FilePlus, Search, Trash2, Folder } from "lucide-react";
+// FilesSidebar moved to features/files/files-sidebar.tsx
+import FilesSidebar from "@/features/files/files-sidebar";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useParams, NavLink, Outlet } from "react-router";
 import {
@@ -9,6 +12,8 @@ import {
   ChevronsUpDown,
   BotMessageSquare,
   Brain,
+  User,
+  LogOut,
 } from "lucide-react";
 
 import { CreateAccountModal } from "@/features/chat/components/create-account-modal";
@@ -38,6 +43,7 @@ import {
   DropdownMenuShortcut,
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
+import { FloatingChatWidget } from "../FloatingChatWidget";
 
 import { useAuth } from "@/hooks/use-auth";
 import { useAccount } from "@/features/chat/api/get-account";
@@ -52,6 +58,9 @@ import type { Account, Base } from "@/types/models";
 import { cn } from "@/utils/cn";
 import { useListMessages } from "@/features/chat/api/list-messages";
 import { ArtifactsDialog } from "@/features/chat/components/artifacts-dialog";
+import { SubscriptionBanner } from "@/features/subscription/SubscriptionBanner";
+import { useQuery } from "@tanstack/react-query";
+import { getSubscriptionStatus } from "@/features/subscription/api/subscription";
 
 const ChatSidebarGeneralGroupContent = ({
   accountId,
@@ -59,16 +68,6 @@ const ChatSidebarGeneralGroupContent = ({
   accountId: string;
 }) => {
   const sidebarItems = [
-    {
-      title: "Home",
-      icon: House,
-      url: `/a/${accountId}`,
-    },
-    {
-      title: "Assistant",
-      icon: BotMessageSquare,
-      url: `/a/${accountId}/g`,
-    },
     {
       title: "New Chat",
       icon: MessageCircle,
@@ -83,7 +82,7 @@ const ChatSidebarGeneralGroupContent = ({
         <SidebarMenu>
           {sidebarItems.map((item) => (
             <SidebarMenuItem key={item.title} className="">
-              <SidebarMenuButton asChild>
+              <SidebarMenuButton asChild className="cursor-pointer">
                 <NavLink to={item.url}>
                   <item.icon />
                   <span>{item.title}</span>
@@ -128,10 +127,6 @@ const ChatSidebarHeader = ({
     {
       name: "Create Workspace",
       icon: <CirclePlus />,
-    },
-    {
-      name: "Join Workspace",
-      icon: <UserRoundPlus />,
     },
   ];
 
@@ -190,15 +185,6 @@ export const ChatSidebarSessionsGroupContent = ({
   // Reset the session title once messages length reach 4
 
   const queryClient = useQueryClient();
-  const { data: messages } = useListMessages({
-    queryParams: {
-      query: {
-        account_id: accountId!,
-        session_id: sessionId!,
-      },
-    },
-  });
-
   const { data: sessions } = useListSessions({
     queryParams: {
       query: {
@@ -207,6 +193,15 @@ export const ChatSidebarSessionsGroupContent = ({
     },
     queryConfig: {
       enabled: !!accountId,
+    },
+  });
+
+  const { data: messages } = useListMessages({
+    queryParams: {
+      query: {
+        account_id: accountId!,
+        session_id: sessionId!,
+      },
     },
   });
 
@@ -236,8 +231,10 @@ export const ChatSidebarSessionsGroupContent = ({
                   asChild
                   onClick={() => onSessionClick(item.id)}
                   className={cn(
-                    "inline-block truncate max-w-xs",
-                    sessionId === item.id ? "bg-neutral-200 rounded-md" : ""
+                    "inline-block truncate max-w-xs cursor-pointer transition-all duration-200 ease-in-out",
+                    sessionId === item.id
+                      ? "border-l-[3px] border-teal-500 bg-teal-50/50"
+                      : "hover:bg-gray-50 border-l-[3px] border-transparent"
                   )}
                 >
                   <span>{item.title}</span>
@@ -252,6 +249,51 @@ export const ChatSidebarSessionsGroupContent = ({
 
 const ChatSidebarUserDropdown = () => {
   const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  // Get subscription status for Pro badge
+  const { data: subscriptionData } = useQuery({
+    queryKey: ["subscription-status"],
+    queryFn: getSubscriptionStatus,
+  });
+
+  // Helper function to get display name
+  const getDisplayName = () => {
+    if (!user?.profile) return user?.email || "User";
+
+    const { first_name, last_name, nickname } = user.profile;
+
+    // If both first and last name exist, show full name
+    if (first_name && last_name) {
+      return `${first_name} ${last_name}`;
+    }
+
+    // If only first name exists, show first name
+    if (first_name && !last_name) {
+      return first_name;
+    }
+
+    // If no first name and last name, but nickname exists, show nickname
+    if (!first_name && !last_name && nickname) {
+      return nickname;
+    }
+
+    // Fall back to email
+    return user?.email || "User";
+  };
+
+  // Helper function to get avatar initial
+  const getAvatarInitial = () => {
+    if (user?.profile?.first_name) {
+      return user.profile.first_name[0];
+    }
+    if (user?.profile?.nickname) {
+      return user.profile.nickname[0];
+    }
+    return user?.email?.[0] || "U";
+  };
+
+  const isProUser = subscriptionData?.status === "active";
 
   return (
     <SidebarMenu>
@@ -262,27 +304,42 @@ const ChatSidebarUserDropdown = () => {
               size="lg"
               className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
             >
-              <Avatar className="h-8 w-8 rounded-lg">
-                <AvatarImage src="" alt="" />
-                <AvatarFallback className="rounded-lg">
-                  {(
-                    user?.profile?.first_name?.[0] ||
-                    user?.email?.[0] ||
-                    "U"
-                  ).toUpperCase()}
-                </AvatarFallback>
-              </Avatar>
+              <div className="relative">
+                <Avatar className="h-8 w-8 rounded-lg">
+                  <AvatarImage src="" alt="" />
+                  <AvatarFallback className="rounded-lg">
+                    {getAvatarInitial().toUpperCase()}
+                  </AvatarFallback>
+                </Avatar>
+                {isProUser && (
+                  <span className="absolute -top-1 -right-1 inline-flex items-center justify-center w-4 h-4 text-[10px] font-bold bg-gradient-to-r from-purple-500 to-blue-500 text-white rounded-full border border-white">
+                    P
+                  </span>
+                )}
+              </div>
               <div className="grid flex-1 text-left text-sm leading-tight">
-                <span className="truncate font-medium">
-                  {user?.profile?.first_name || user?.email || "User"}
-                </span>
+                <span className="truncate font-medium">{getDisplayName()}</span>
                 <span className="font-mabry-pro-light">{user?.email}</span>
               </div>
               <ChevronsUpDown className="ml-auto size-4" />
             </SidebarMenuButton>
           </DropdownMenuTrigger>
           <DropdownMenuContent className="dropdown-content-width-full">
-            <DropdownMenuItem onClick={logout}>Sign Out</DropdownMenuItem>
+            <DropdownMenuItem
+              onClick={() => navigate("/profile")}
+              className="flex items-center gap-2"
+            >
+              <User className="h-4 w-4" />
+              View Profile
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              onClick={logout}
+              className="flex items-center gap-2"
+            >
+              <LogOut className="h-4 w-4" />
+              Sign Out
+            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </SidebarMenuItem>
@@ -290,11 +347,16 @@ const ChatSidebarUserDropdown = () => {
   );
 };
 
-const Header = () => {
+const Header = ({
+  isArtifactsDialogOpen,
+  setIsArtifactsDialogOpen,
+}: {
+  isArtifactsDialogOpen: boolean;
+  setIsArtifactsDialogOpen: (open: boolean) => void;
+}) => {
   const { accountId } = useParams();
   const [selectedModel, setSelectedModel] = useState("gpt-4.1");
   const [isOpen, setIsOpen] = useState(false);
-  const [isArtifactsDialogOpen, setIsArtifactsDialogOpen] = useState(false);
 
   const modelOptions = [
     {
@@ -402,14 +464,6 @@ const Header = () => {
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
-        <div className="mr-5">
-          <Button
-            variant="secondary"
-            onClick={() => setIsArtifactsDialogOpen(true)}
-          >
-            <Brain /> Memories
-          </Button>
-        </div>
       </header>
       <ArtifactsDialog
         accountId={accountId}
@@ -421,90 +475,52 @@ const Header = () => {
 };
 
 export const ChatLayout = ({ isSetup = false }: { isSetup?: boolean }) => {
+  const [isFilesSidebarOpen, setIsFilesSidebarOpen] = useState(false);
   const navigate = useNavigate();
   const { accountId } = useParams();
+  const queryClient = useQueryClient();
 
   const [showCreateAccountModal, setShowCreateAccountModal] = useState(false);
   const [forceCreateNewAccount, setForceCreateNewAccount] = useState(false);
+  const [isArtifactsDialogOpen, setIsArtifactsDialogOpen] = useState(false);
   // const [openGeneralAssistantChat, setOpenGeneralAssistantChat] =
-  //   useState(false);
-
-  const { data: account, isLoading: isAccountLoading } = useAccount({
-    queryParams: { accountId: accountId! },
-    queryConfig: {
-      enabled: !!accountId,
-    },
-  });
-
-  const { data: accounts, isLoading: isAccountsLoading } = useListAccounts({
-    queryParams: {
-      query: {
-        is_general_assistant_account: false,
-      },
-    },
-    queryConfig: {
-      enabled: !!account || isSetup,
-    },
-  });
-  // handle setup mode - redirect to first account if available, otherwise show create modal
-  useEffect(() => {
-    if (isSetup && !isAccountsLoading) {
-      if (accounts && accounts.length > 0) {
-        navigate(`/a/${accounts[0].id}`);
-      } else {
-        // Only show modal if there are no accounts to redirect to
-        setForceCreateNewAccount(true);
-        setShowCreateAccountModal(true);
-      }
-    }
-  }, [isSetup, accounts, isAccountsLoading, navigate]);
-
-  // handle non-setup mode - ensure we have proper state
-  useEffect(() => {
-    if (!isSetup) {
-      setForceCreateNewAccount(false);
-      setShowCreateAccountModal(false);
-    }
-  }, [isSetup]);
-
-  // handle account not found --> go to the first account or setup
-  useEffect(() => {
-    if (isSetup) return;
-    if (isAccountLoading) return;
-    if (!account) {
-      if (accounts && accounts.length > 0) {
-        navigate(`/a/${accounts[0].id}`);
-      } else {
-        navigate("/setup");
-      }
-    }
-  }, [account, accounts, isSetup, isAccountLoading, navigate]);
-
-  // Show loading state during setup when accounts are being loaded
-  if (isSetup && isAccountsLoading) {
-    return <div>Loading...</div>;
-  }
-
-  const handleAccountCreated = (account: Account & Base) => {
-    navigate(`/a/${account.id}`);
-  };
-
-  const handleAccountClick = (accountId: string) => {
-    navigate(`/a/${accountId}`);
-  };
   const handleCreateAccount = () => {
     setShowCreateAccountModal(true);
   };
   const handleSessionClick = (sessionId: string) => {
     navigate(`/a/${accountId!}/s/${sessionId}`);
   };
-
-  // const handleCloseGeneralAssistantChat = () => {
-  //   setOpenGeneralAssistantChat(false);
-  // };
+  const handleAccountClick = (accountId: string) => {
+    navigate(`/a/${accountId}`);
+  };
+  const handleAccountCreated = (account: Account & Base) => {
+    // If this is a personal account, navigate directly to it
+    if (account.is_personal) {
+      navigate(`/a/${account.id}`);
+    } else {
+      // If not personal, try to find the personal account and navigate there instead
+      // This handles the case where a workspace was created but we want to go to personal
+      queryClient.invalidateQueries({ queryKey: ["accounts"] });
+      // Give a small delay for the query to update, then find personal account
+      setTimeout(() => {
+        const accounts = queryClient.getQueryData<(Account & Base)[]>([
+          "accounts",
+        ]);
+        if (accounts) {
+          const personalAccount = accounts.find(
+            (acc: Account & Base) => acc.is_personal
+          );
+          navigate(`/a/${personalAccount?.id || account.id}`);
+        } else {
+          navigate(`/a/${account.id}`);
+        }
+      }, 100);
+    }
+  };
 
   return (
     <>
+      <SubscriptionBanner />
       <SidebarProvider>
         <Sidebar>
           <SidebarHeader>
@@ -515,38 +531,54 @@ export const ChatLayout = ({ isSetup = false }: { isSetup?: boolean }) => {
             />
           </SidebarHeader>
           <SidebarContent>
+            <SidebarGroup>
+              <SidebarGroupLabel>WORKSPACE</SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton
+                      onClick={() => setIsArtifactsDialogOpen(true)}
+                      className="w-full flex items-center gap-2 cursor-pointer"
+                    >
+                      <Brain /> Memories
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton
+                      onClick={() => setIsFilesSidebarOpen(true)}
+                      className="cursor-pointer"
+                    >
+                      <Folder className="w-4 h-4" /> Files
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
             <ChatSidebarGeneralGroupContent accountId={accountId!} />
-            <ChatSidebarSessionsGroupContent
-              onSessionClick={handleSessionClick}
-            />
+            <div className="mt-4 pt-3 border-t border-gray-200">
+              <ChatSidebarSessionsGroupContent
+                onSessionClick={handleSessionClick}
+              />
+            </div>
           </SidebarContent>
           <SidebarFooter>
-            <Button disabled>Invite Teammate</Button>
             <ChatSidebarUserDropdown />
           </SidebarFooter>
         </Sidebar>
         <SidebarInset className="bg-gray-50">
-          <Header />
-          {/* <div className="fixed bottom-10 right-20 z-40">
-            <FloatingButton
-              onClick={() =>
-                setOpenGeneralAssistantChat(!openGeneralAssistantChat)
-              }
-            />
-          </div>
-
-          <div className="fixed bottom-25 right-20 z-39">
-            <WebSocketProvider>
-              <GeneralAssistantChatBox
-                onClose={handleCloseGeneralAssistantChat}
-                isOpen={openGeneralAssistantChat}
-              />
-            </WebSocketProvider>
-          </div> */}
+          <Header
+            isArtifactsDialogOpen={isArtifactsDialogOpen}
+            setIsArtifactsDialogOpen={setIsArtifactsDialogOpen}
+          />
           <div className="flex flex-1 flex-col gap-4 bg-gray-50">
             <Outlet />
           </div>
+          <FloatingChatWidget />
         </SidebarInset>
+        <FilesSidebar
+          isOpen={isFilesSidebarOpen}
+          onClose={() => setIsFilesSidebarOpen(false)}
+        />
       </SidebarProvider>
       <CreateAccountModal
         isOpen={showCreateAccountModal}

@@ -1,5 +1,11 @@
 import { useEffect, useMemo, useRef } from "react";
 import { MessageComponentRender } from "@/utils/message-component-render";
+import { ToolCallGroup } from "./tool-call-group";
+import type {
+  Message,
+  MessageOutputFunctionCallType,
+  MessageOutputFunctionCallOutputType,
+} from "@/types/models";
 
 import {
   useListMessages,
@@ -109,6 +115,37 @@ const SearchGroupComponent = ({
   }
 };
 
+// Group consecutive function calls together
+const groupMessages = (messages: Message[]) => {
+  const grouped: Array<Message | Message[]> = [];
+  let currentGroup: Message[] = [];
+
+  for (let i = 0; i < messages.length; i++) {
+    const message = messages[i];
+
+    if (message.output?.type === "function_call") {
+      currentGroup.push(message);
+    } else if (message.output?.type === "function_call_output") {
+      // Skip function_call_output messages - they don't break the group
+      continue;
+    } else {
+      // Any other message type breaks the group
+      if (currentGroup.length > 0) {
+        grouped.push(currentGroup);
+        currentGroup = [];
+      }
+      grouped.push(message);
+    }
+  }
+
+  // Don't forget the last group
+  if (currentGroup.length > 0) {
+    grouped.push(currentGroup);
+  }
+
+  return grouped;
+};
+
 export const ChatHistory = ({
   accountId,
   sessionId,
@@ -117,7 +154,6 @@ export const ChatHistory = ({
   sessionId: string;
 }) => {
   // Fetch past messages from database
-
   const { data: messages } = useListMessages({
     queryParams: {
       query: {
@@ -144,6 +180,8 @@ export const ChatHistory = ({
   }, [messages, groupedMessages]);
 
   if (!messages) return;
+
+  const groupedMessages = messages ? groupMessages(messages) : [];
 
   return (
     <div className="flex-1 overflow-auto">

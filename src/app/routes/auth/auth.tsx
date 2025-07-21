@@ -22,9 +22,12 @@ export const AuthPage = () => {
     // If user is authenticated and has no accounts, redirect to account first setup
     if (isAuthenticated && accounts?.length === 0) {
       navigate("/setup");
-      // If user is authenticated and has accounts, redirect to the chat page
+      // If user is authenticated and has accounts, redirect to the personal workspace
     } else if (isAuthenticated && accounts?.length && accounts.length > 0) {
-      navigate(`/a/${accounts[0].id}`);
+      // Find personal workspace first, fallback to first account if no personal workspace exists
+      const personalAccount = accounts.find((account) => account.is_personal);
+      const targetAccountId = personalAccount?.id || accounts[0].id;
+      navigate(`/a/${targetAccountId}`);
     }
   }, [isAuthenticated, accounts]);
 

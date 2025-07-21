@@ -8,10 +8,18 @@ import {
   FormDescription,
   FormField,
   FormItem,
+  FormLabel,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { resolveAxiosError } from "@/utils/resolve-error";
-import { EyeIcon, EyeClosed, AlertCircleIcon } from "lucide-react";
+import {
+  EyeIcon,
+  EyeClosed,
+  AlertCircleIcon,
+  Mail,
+  Lock,
+  ShieldCheck,
+} from "lucide-react";
 import { useRegister, registerInput, type RegisterData } from "../api/register";
 import type { AuthResponse } from "@/types/api";
 
@@ -21,7 +29,6 @@ export const RegistrationForm = ({
   onSuccess: (tokens: AuthResponse) => void;
 }) => {
   const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [errorMessage, setErrorMessage] = useState<null | string>(null);
 
   const registerMutation = useRegister({
@@ -44,8 +51,8 @@ export const RegistrationForm = ({
   return (
     <>
       {errorMessage && (
-        <Alert className="mb-5" variant="destructive">
-          <AlertCircleIcon />
+        <Alert className="mb-6" variant="destructive">
+          <AlertCircleIcon className="h-4 w-4" />
           <AlertDescription>{errorMessage}</AlertDescription>
         </Alert>
       )}
@@ -61,22 +68,29 @@ export const RegistrationForm = ({
         }}
       >
         {({ control }) => (
-          <>
+          <div className="space-y-6">
             <FormField
               control={control}
               name="email"
               render={({ field, fieldState: { error } }) => (
                 <FormItem>
+                  <FormLabel className="text-sm font-medium text-gray-700">
+                    Email address
+                  </FormLabel>
                   <FormControl>
-                    <Input
-                      type="email"
-                      placeholder="Enter your email"
-                      {...field}
-                      disabled={registerMutation.isPending}
-                    />
+                    <div className="relative">
+                      <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+                      <Input
+                        type="email"
+                        placeholder="Enter your email"
+                        className="pl-10 h-12 border-gray-300 focus:border-gray-400 focus:ring-gray-400"
+                        {...field}
+                        disabled={registerMutation.isPending}
+                      />
+                    </div>
                   </FormControl>
                   {error?.message && (
-                    <FormDescription className="text-red-500">
+                    <FormDescription className="text-red-500 text-sm">
                       {error.message}
                     </FormDescription>
                   )}
@@ -88,29 +102,36 @@ export const RegistrationForm = ({
               name="password"
               render={({ field, fieldState: { error } }) => (
                 <FormItem>
+                  <FormLabel className="text-sm font-medium text-gray-700">
+                    Password
+                  </FormLabel>
                   <FormControl>
-                    <Input
-                      type={showPassword ? "text" : "password"}
-                      placeholder="Create a password (min. 6 characters)"
-                      endIcon={
-                        showPassword ? (
-                          <EyeClosed
-                            className="text-muted-foreground cursor-pointer"
-                            onClick={() => setShowPassword(false)}
-                          />
-                        ) : (
-                          <EyeIcon
-                            className="text-muted-foreground cursor-pointer"
-                            onClick={() => setShowPassword(true)}
-                          />
-                        )
-                      }
-                      {...field}
-                      disabled={registerMutation.isPending}
-                    />
+                    <div className="relative">
+                      <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+                      <Input
+                        type={showPassword ? "text" : "password"}
+                        placeholder="Create a password (min. 6 characters)"
+                        className="pl-10 pr-10 h-12 border-gray-300 focus:border-gray-400 focus:ring-gray-400"
+                        endIcon={
+                          showPassword ? (
+                            <EyeClosed
+                              className="text-gray-400 hover:text-gray-600 cursor-pointer"
+                              onClick={() => setShowPassword(false)}
+                            />
+                          ) : (
+                            <EyeIcon
+                              className="text-gray-400 hover:text-gray-600 cursor-pointer"
+                              onClick={() => setShowPassword(true)}
+                            />
+                          )
+                        }
+                        {...field}
+                        disabled={registerMutation.isPending}
+                      />
+                    </div>
                   </FormControl>
                   {error?.message && (
-                    <FormDescription className="text-red-500">
+                    <FormDescription className="text-red-500 text-sm">
                       {error.message}
                     </FormDescription>
                   )}
@@ -122,41 +143,62 @@ export const RegistrationForm = ({
               name="confirm_password"
               render={({ field, fieldState: { error } }) => (
                 <FormItem>
+                  <FormLabel className="text-sm font-medium text-gray-700">
+                    Confirm password
+                  </FormLabel>
                   <FormControl>
-                    <Input
-                      type={showConfirmPassword ? "text" : "password"}
-                      placeholder="Confirm your password."
-                      endIcon={
-                        showConfirmPassword ? (
-                          <EyeClosed
-                            className="text-muted-foreground cursor-pointer"
-                            onClick={() => setShowConfirmPassword(false)}
-                          />
-                        ) : (
-                          <EyeIcon
-                            className="text-muted-foreground cursor-pointer"
-                            onClick={() => setShowConfirmPassword(true)}
-                          />
-                        )
-                      }
-                      {...field}
-                      disabled={registerMutation.isPending}
-                    />
+                    <div className="relative">
+                      <ShieldCheck className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+                      <Input
+                        type="password"
+                        placeholder="Confirm your password"
+                        className="pl-10 h-12 border-gray-300 focus:border-gray-400 focus:ring-gray-400"
+                        {...field}
+                        disabled={registerMutation.isPending}
+                      />
+                    </div>
                   </FormControl>
                   {error?.message && (
-                    <FormDescription className="text-red-500">
+                    <FormDescription className="text-red-500 text-sm">
                       {error.message}
                     </FormDescription>
                   )}
                 </FormItem>
               )}
             />
-            <div className="grid">
-              <Button type="submit" disabled={registerMutation.isPending}>
-                {registerMutation.isPending ? "Registering..." : "Register"}
-              </Button>
+
+            <Button
+              type="submit"
+              disabled={registerMutation.isPending}
+              className="w-full h-12 bg-gray-900 hover:bg-gray-800 text-white font-semibold text-base"
+            >
+              {registerMutation.isPending ? (
+                <div className="flex items-center">
+                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                  Creating Account...
+                </div>
+              ) : (
+                "Create Account"
+              )}
+            </Button>
+
+            <div className="text-center text-xs text-gray-500 pt-2">
+              By creating an account, you agree to our{" "}
+              <a
+                href="#"
+                className="text-gray-700 hover:text-gray-900 underline"
+              >
+                Terms of Service
+              </a>{" "}
+              and{" "}
+              <a
+                href="#"
+                className="text-gray-700 hover:text-gray-900 underline"
+              >
+                Privacy Policy
+              </a>
             </div>
-          </>
+          </div>
         )}
       </Form>
     </>

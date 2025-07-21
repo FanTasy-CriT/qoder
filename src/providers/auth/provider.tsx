@@ -84,6 +84,13 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     setUser(null);
     handleSetAuthTokens(null);
     handleSaveAuthTokens(null);
+
+    // Clear all React Query cache to prevent state contamination between users
+    queryClient.clear();
+
+    // Clear general assistant state
+    setAccountId(null);
+    setSessionId(null);
   };
 
   // general assistant details

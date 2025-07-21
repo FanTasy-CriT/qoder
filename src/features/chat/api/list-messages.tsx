@@ -17,6 +17,7 @@ export type ListMessagesResponse = Message & { id: string };
 export const listMessages = (
   params: ListMessagesParams
 ): Promise<ListMessagesResponse[]> => {
+  console.log("listMessages", params);
   return api.get("/message", {
     params: params.query,
   });

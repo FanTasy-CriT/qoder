@@ -3,11 +3,22 @@ export type Base = {
   created_at: string;
 };
 
+export type FileMetadata = {
+  file_id: string;
+  filename: string;
+  content_type: string;
+  size: number;
+  upload_date: string;
+};
+
 export type Account = {
   name: string;
-  description: string;
+  description: string | null;
+  vector_store_id: string | null;
+  files: FileMetadata[];
   organization_id: string;
   user_id: string;
+  is_personal: boolean;
 };
 
 export type Artifact = {
@@ -15,6 +26,7 @@ export type Artifact = {
   title: string;
   is_parent: boolean;
   body: string;
+  origin_type: "User" | "llm";
 
   user_id: string | null;
   organization_id: string | null;
@@ -109,6 +121,13 @@ export type MessageOutputFunctionCallType = {
   arguments: string;
   call_id: string;
   status: "completed";
+  name: string;
+} & MessageOutputBase;
+
+export type MessageOutputFunctionCallOutputType = {
+  type: "function_call_output";
+  call_id: string;
+  output: string;
 } & MessageOutputBase;
 
 // VERIFIED as of 07/20/2025
@@ -193,6 +212,8 @@ export type Profile = {
   preferences: Record<string, unknown> | null;
   assistant_notes: Record<string, unknown> | null;
   favorite_assistants: string[] | null;
+  linkedin_url: string | null;
+  linkedin_summary: string | null;
 };
 
 export type Session = {

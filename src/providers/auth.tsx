@@ -99,6 +99,13 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     setUser(null);
     handleSetAuthTokens(null);
     handleSaveAuthTokens(null);
+
+    // Clear all React Query cache to prevent state contamination between users
+    queryClient.clear();
+
+    // Clear general assistant state
+    setAccountId(null);
+    setSessionId(null);
   };
 
   // general assistant details
@@ -116,8 +123,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   useEffect(() => {
     if (accountData.isFetching) return;
-
-    if (accountData.data) {
+    if (accountData.data?.length > 0) {
       setAccountId(accountData.data[0].id);
       // localStorage.setItem(GA_ACCOUNT_ID, accountData.data[0].id);
     }

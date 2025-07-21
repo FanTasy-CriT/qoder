@@ -6,6 +6,7 @@ import type {
 import type {
   Message,
   MessageOutputFunctionCallType,
+  MessageOutputMessageType,
   MessageOutputType,
 } from "@/types/models";
 import { v4 as uuid } from "uuid";
@@ -13,41 +14,41 @@ import { v4 as uuid } from "uuid";
 export type BuildMessageSchema = {
   isUser: boolean;
   message: string;
-  outputType?: MessageOutputType;
   newAttachments?: File[] | null;
+  outputType?: MessageOutputType;
 };
 
 export const buildMessageSchema = ({
   isUser,
-  newAttachments,
   message,
+  newAttachments,
   outputType,
-}: BuildMessageSchema): Message & { id: string } => {
+}: BuildMessageSchema) => {
   const baseMessage = {
-    user_id: "",
-    assistant_id: "",
-    organization_id: "",
-    session_id: "",
-    account_id: "",
-  };
-  if (isUser) {
-    // Convert File[] to AttachmentMetadata[]
-    const attachments = (newAttachments || []).map((file) => ({
-      type: "file",
+    id: uuid(),
+    sender: isUser ? ("user" as const) : ("assistant" as const),
+    input: isUser
+      ? {
+          content: message,
+        }
+      : null,
+    attachments: (newAttachments || []).map((file) => ({
+      type: "file" as const,
       name: file.name,
       mimetype: file.type,
       size: file.size,
-    }));
+    })),
+    user_id: "user-id",
+    assistant_id: "assistant-id",
+    organization_id: "organization-id",
+    session_id: "session-id",
+    account_id: "account-id",
+  };
 
+  if (isUser) {
     return {
       ...baseMessage,
-      id: uuid(),
-      sender: "user",
-      input: {
-        content: message || "",
-      },
       output: null,
-      attachments,
     };
   }
 
