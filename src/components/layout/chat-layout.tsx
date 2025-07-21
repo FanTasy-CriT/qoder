@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import { Folder } from "lucide-react";
 // FilesSidebar moved to features/files/files-sidebar.tsx
 import FilesSidebar from "@/features/files/files-sidebar";
@@ -11,6 +12,9 @@ import {
   Brain,
   User,
   LogOut,
+  Edit,
+  Check,
+  X,
 } from "lucide-react";
 
 import { CreateAccountModal } from "@/features/chat/components/create-account-modal";
@@ -47,6 +51,7 @@ import { useAccount } from "@/features/chat/api/get-account";
 import { useListAccounts } from "@/features/chat/api/list-accounts";
 
 import { useListSessions } from "@/features/chat/api/list-sessions";
+import { useUpdateSession } from "@/features/chat/api/update-session";
 import { AccountSelectButton } from "@/features/chat/components/accounts-select-button";
 import { AccountDropdownMenuItem } from "@/features/chat/components/account-dropdown-menu-item";
 import { GptModelSelectButton } from "@/features/chat/components/gpt-model-select-button";
@@ -179,7 +184,8 @@ export const ChatSidebarSessionsGroupContent = ({
   onSessionClick: (sessionId: string) => void;
 }) => {
   const { sessionId, accountId } = useParams();
-  // Reset the session title once messages length reach 4
+  const [editingSessionId, setEditingSessionId] = useState<string | null>(null);
+  const [editingTitle, setEditingTitle] = useState("");
 
   const queryClient = useQueryClient();
   const { data: sessions } = useListSessions({
@@ -202,6 +208,19 @@ export const ChatSidebarSessionsGroupContent = ({
     },
   });
 
+  const updateSession = useUpdateSession({
+    mutationConfig: {
+      onSuccess: () => {
+        toast.success("Chat renamed successfully");
+        setEditingSessionId(null);
+        setEditingTitle("");
+      },
+      onError: () => {
+        toast.error("Failed to rename chat");
+      },
+    },
+  });
+
   useEffect(() => {
     if (messages && messages?.length === 4) {
       queryClient.invalidateQueries({
@@ -216,6 +235,39 @@ export const ChatSidebarSessionsGroupContent = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [messages]);
 
+  const handleStartEdit = (item: any, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setEditingSessionId(item.id);
+    setEditingTitle(item.title);
+  };
+
+  const handleSaveEdit = (e: React.FormEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (editingSessionId && editingTitle.trim()) {
+      updateSession.mutate({
+        sessionId: editingSessionId,
+        data: { title: editingTitle.trim() },
+      });
+    }
+  };
+
+  const handleCancelEdit = (e?: React.MouseEvent) => {
+    if (e) {
+      e.stopPropagation();
+    }
+    setEditingSessionId(null);
+    setEditingTitle("");
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter") {
+      handleSaveEdit(e as any);
+    } else if (e.key === "Escape") {
+      handleCancelEdit();
+    }
+  };
+
   return (
     <SidebarGroup>
       <SidebarGroupLabel>HISTORY</SidebarGroupLabel>
@@ -224,18 +276,59 @@ export const ChatSidebarSessionsGroupContent = ({
           {sessions &&
             sessions.map((item) => (
               <SidebarMenuItem key={item.id}>
-                <SidebarMenuButton
-                  asChild
-                  onClick={() => onSessionClick(item.id)}
+                <div
                   className={cn(
-                    "inline-block truncate max-w-xs cursor-pointer transition-all duration-200 ease-in-out",
+                    "group flex items-center justify-between w-full p-2 rounded-md cursor-pointer transition-all duration-200 ease-in-out",
                     sessionId === item.id
                       ? "border-l-[3px] border-teal-500 bg-teal-50/50"
                       : "hover:bg-gray-50 border-l-[3px] border-transparent"
                   )}
+                  onClick={() => !editingSessionId && onSessionClick(item.id)}
                 >
-                  <span>{item.title}</span>
-                </SidebarMenuButton>
+                  {editingSessionId === item.id ? (
+                    <form
+                      onSubmit={handleSaveEdit}
+                      className="flex items-center gap-2 flex-1"
+                    >
+                      <input
+                        type="text"
+                        value={editingTitle}
+                        onChange={(e) => setEditingTitle(e.target.value)}
+                        onKeyDown={handleKeyDown}
+                        className="flex-1 px-2 py-1 text-sm border rounded focus:outline-none focus:ring-2 focus:ring-teal-500"
+                        autoFocus
+                        onClick={(e) => e.stopPropagation()}
+                      />
+                      <button
+                        type="submit"
+                        disabled={updateSession.isPending}
+                        className="p-1 hover:bg-gray-200 rounded"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <Check className="w-3 h-3 text-green-600" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleCancelEdit}
+                        className="p-1 hover:bg-gray-200 rounded"
+                      >
+                        <X className="w-3 h-3 text-gray-600" />
+                      </button>
+                    </form>
+                  ) : (
+                    <>
+                      <span className="flex-1 truncate text-sm">
+                        {item.title}
+                      </span>
+                      <button
+                        onClick={(e) => handleStartEdit(item, e)}
+                        className="opacity-0 group-hover:opacity-100 p-1 hover:bg-gray-200 rounded transition-opacity"
+                      >
+                        <Edit className="w-3 h-3 text-gray-600" />
+                      </button>
+                    </>
+                  )}
+                </div>
               </SidebarMenuItem>
             ))}
         </SidebarMenu>
