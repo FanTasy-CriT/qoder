@@ -9,14 +9,15 @@ type ComponentList =
   | "ChatLoading"
   | "ToolCallIndicatorBadge"
   | "FunctionToolCallAccordion"
-  | "Paragraph";
+  | "Paragraph"
+  | "SaveArtifactDropdown";
 
 export interface IComponent {
   type: ComponentList;
   data: {
     id: string;
-    embeddedView?: IComponent;
-    items?: Array<IComponent>;
+    embeddedView?: IComponent | null;
+    items?: Array<IComponent> | null;
     [key: string]: unknown;
   };
 }

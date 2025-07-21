@@ -3,6 +3,7 @@ import { ChatBubble } from "@/features/chat/components/chat-bubble";
 import { ChatLoading } from "@/features/chat/components/chat-loading";
 import { ToolCallIndicatorBadge } from "@/features/chat/components/tool-call-indicator-badge";
 import { FunctionToolCallAccordion } from "@/features/chat/components/function-tool-call-accordion";
+import { SaveArtifactDropdown } from "@/features/chat/components/save-artifact-dropdown";
 import { Paragraph } from "@/features/chat/components/paragraph";
 
 // Default container
@@ -13,6 +14,7 @@ export const Components = {
   ChatBubble,
   ChatLoading,
   Paragraph,
+  SaveArtifactDropdown,
   ToolCallIndicatorBadge,
   FunctionToolCallAccordion,
 };
