@@ -26,8 +26,8 @@ export type EventDataType =
   // | "tool_output"
   | "handoff"
   | "error"
-  | "file_search_call"
-  | "web_search_call"
+  // | "file_search_call"
+  // | "web_search_call"
   | "function_call"
   | "function_call_output";
 
@@ -82,7 +82,7 @@ export type AgentResponseFunctionCallEvent = {
   id: string;
   arguments: string;
   call_id: string;
-  name: string;
+  name: "web_search" | "save_artifact" | "search_artifacts";
   status: "completed";
   // tool_call: {
   //   id: string;
@@ -90,14 +90,61 @@ export type AgentResponseFunctionCallEvent = {
   //   args: Record<string, unknown>;
 };
 
+export type AgentResponseFunctionCallName =
+  | "web_search"
+  | "save_artifact"
+  | "search_artifacts";
+
+export type AgentResponseFunctionCallEventSearchArtifactsArguments = {
+  query: string;
+};
+
+export type AgentResponseFunctionCallEventSaveArtifactsArguments = {
+  artifact_type: string;
+  title: string;
+  body: string;
+};
+
+export type AgentResponseFunctionCallEventWebSearchArguments = {
+  search_term: string;
+  num_results: number;
+  country: string;
+  language: string;
+};
+
 export type AgentResponseFunctionCallOutputEvent = {
   type: "function_call_output";
-  tool: {
-    id: string;
-    call_id: string;
-    raw_output: string;
-    output: string;
+  output: string;
+  call_id: string;
+};
+
+export type AgentResponseFunctionCallSaveArtifactOutput = {
+  id: string;
+};
+
+export type AgentResponseFunctionCallSearchArtifactOutput = {
+  id: string;
+  title: string;
+  body: string;
+  type: string;
+};
+
+export type AgentResponseFunctionCallWebSearchOutput = {
+  total_results: number;
+  search_metadata: {
+    country: string;
+    language: string;
+    num_results: number;
+    processing_time: number;
+    query: string;
   };
+  results: {
+    title: string;
+    url: string;
+    description: string;
+    domain: string;
+    position: number;
+  }[];
 };
 
 export type AgentResponseFileSearchCallEvent = {

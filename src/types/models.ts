@@ -90,11 +90,11 @@ export type MessageOutputBase = {
   [key: string]: unknown;
 };
 
+// TODO: Rename to Message
 export type MessageOutputType =
   | "message"
-  | "file_search_call"
-  | "web_search_call"
-  | "function_call";
+  | "function_call"
+  | "function_call_output";
 
 export type MessageOutputWebSearchCallType = {
   type: "web_search_call";
@@ -110,6 +110,23 @@ export type MessageOutputFunctionCallType = {
   call_id: string;
   status: "completed";
 } & MessageOutputBase;
+
+// VERIFIED as of 07/20/2025
+export type MessageOutputFunctionCallWebSearch = {
+  arguments: string;
+  call_id: string;
+  name: "web_search";
+  type: "function_call";
+  id: string;
+  status: "completed";
+};
+
+// VERIFIED as of 07/20/2025
+export type MessageOutputFunctionCallOutput = {
+  call_id: string;
+  output: string;
+  type: "function_call_output";
+};
 
 export type MessageOutputFileSearchCallType = {
   type: "file_search_call";
