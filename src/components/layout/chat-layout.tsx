@@ -12,6 +12,8 @@ import {
   ChevronsUpDown,
   BotMessageSquare,
   Brain,
+  User,
+  LogOut,
 } from "lucide-react";
 
 import { CreateAccountModal } from "@/features/chat/components/create-account-modal";
@@ -247,6 +249,7 @@ export const ChatSidebarSessionsGroupContent = ({
 
 const ChatSidebarUserDropdown = () => {
   const { user, logout } = useAuth();
+  const navigate = useNavigate();
 
   // Get subscription status for Pro badge
   const { data: subscriptionData } = useQuery({
@@ -322,7 +325,21 @@ const ChatSidebarUserDropdown = () => {
             </SidebarMenuButton>
           </DropdownMenuTrigger>
           <DropdownMenuContent className="dropdown-content-width-full">
-            <DropdownMenuItem onClick={logout}>Sign Out</DropdownMenuItem>
+            <DropdownMenuItem
+              onClick={() => navigate("/profile")}
+              className="flex items-center gap-2"
+            >
+              <User className="h-4 w-4" />
+              View Profile
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              onClick={logout}
+              className="flex items-center gap-2"
+            >
+              <LogOut className="h-4 w-4" />
+              Sign Out
+            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </SidebarMenuItem>
