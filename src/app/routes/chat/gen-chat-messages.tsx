@@ -127,6 +127,7 @@ export const GenChat = () => {
               handleBuildMessage={handleBuildMessage}
               handleShowTools={handleSetShowTools}
               showTools={showTools}
+              sessionId={sessionId}
             />
           </div>
         </div>

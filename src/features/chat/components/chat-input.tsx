@@ -5,7 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { useWebSocketConnection } from "@/hooks/use-ws";
+import { useSessionWebSocket } from "@/hooks/use-ws";
 import type { Message } from "@/types/models";
 import { SUPPORTED_FILE_EXTENSIONS } from "@/utils/vars";
 
@@ -35,7 +35,7 @@ export const ChatInput = ({
   accountId: string;
   onSendMessage: (data: ChatInputType, files?: File[]) => void;
 }) => {
-  const { sendJsonMessage, lastJsonMessage } = useWebSocketConnection();
+  const { sendJsonMessage, lastJsonMessage } = useSessionWebSocket(sessionId);
   const [isStreaming, setIsStreaming] = useState(false);
 
   useEffect(() => {

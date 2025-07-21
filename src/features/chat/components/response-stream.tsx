@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import { useWebSocketConnection } from "@/hooks/use-ws";
+import { useSessionWebSocket } from "@/hooks/use-ws";
 
 import { createPage } from "@/utils/dynamic-rendering/service";
 import type {
@@ -22,6 +22,7 @@ export const ResponseStream = ({
   showTools,
   handleShowTools,
   handleBuildMessage,
+  sessionId,
 }: {
   showTools: boolean;
   handleShowTools: (value: boolean) => void;
@@ -29,8 +30,9 @@ export const ResponseStream = ({
     type: "message" | "tool_call",
     data: BuildMessageSchema
   ) => void;
+  sessionId: string;
 }) => {
-  const { lastJsonMessage } = useWebSocketConnection();
+  const { lastJsonMessage } = useSessionWebSocket(sessionId);
   const [curEvent, setCurEvent] = useState<BaseEventResponse | null>(null);
 
   // const queryClient = useQueryClient();

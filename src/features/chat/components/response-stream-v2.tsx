@@ -1,5 +1,5 @@
 import { useComponent } from "@/hooks/use-component";
-import { useWebSocketConnection } from "@/hooks/use-ws";
+import { useSessionWebSocket } from "@/hooks/use-ws";
 import type { Event } from "@/types/chat-types/ws";
 import { buildMessageSchemaFromEvent } from "@/utils/build-message-schema";
 import { createPage } from "@/utils/dynamic-rendering/service";
@@ -17,8 +17,8 @@ const getGroupKey = (e: Event) => {
   return null;
 };
 
-const useStreamingBatcher = (queryKey: unknown[]) => {
-  const { lastJsonMessage } = useWebSocketConnection();
+const useStreamingBatcher = (queryKey: unknown[], sessionId: string) => {
+  const { lastJsonMessage } = useSessionWebSocket(sessionId);
 
   const { currentComponent, onCurrentComponentChange } = useComponent();
 
@@ -158,10 +158,10 @@ export const ResponseStreamV2 = ({
   //   // eslint-disable-next-line react-hooks/exhaustive-deps
   // }, [lastJsonMessage]);
 
-  const { currentComponent } = useStreamingBatcher([
-    "messages",
-    { account_id: accountId, session_id: sessionId },
-  ]);
+  const { currentComponent } = useStreamingBatcher(
+    ["messages", { account_id: accountId, session_id: sessionId }],
+    sessionId
+  );
 
   return <>{currentComponent && createPage(currentComponent)}</>;
 };
