@@ -42,15 +42,29 @@ export const ProfileSetupForm = ({
   const [processingState, setProcessingState] =
     useState<ProcessingState>("idle");
   const [linkedinSummary, setLinkedinSummary] = useState<string | null>(null);
+  const [pendingFormValues, setPendingFormValues] =
+    useState<UpdateProfileData | null>(null);
 
   const updateProfileMutation = useUpdateProfile({
     mutationConfig: {
       onSuccess: () => {
-        onSuccess();
+        // Clear pending form values
+        setPendingFormValues(null);
+
+        // If we came from LinkedIn processing, show summary for 3 seconds then redirect
+        if (processingState === "showing-summary") {
+          setTimeout(() => {
+            onSuccess();
+          }, 3000);
+        } else {
+          // Normal flow, redirect immediately
+          onSuccess();
+        }
       },
       onError: (error) => {
         const errMessage = resolveAxiosError(error);
         setErrorMessage(errMessage);
+        setPendingFormValues(null);
       },
     },
   });
@@ -60,15 +74,25 @@ export const ProfileSetupForm = ({
       onSuccess: (data: LinkedinSummarizerResponse) => {
         setLinkedinSummary(data.data.summary);
         setProcessingState("showing-summary");
-        // Show summary for 3 seconds then redirect
-        setTimeout(() => {
-          onSuccess();
-        }, 3000);
+
+        // Now also update the profile with the form data (including LinkedIn URL)
+        if (pendingFormValues && registrationTokens) {
+          updateProfileMutation.mutate({
+            ...pendingFormValues,
+            access_token: registrationTokens.access_token,
+          });
+        } else {
+          // If no pending form values, just proceed
+          setTimeout(() => {
+            onSuccess();
+          }, 3000);
+        }
       },
       onError: (error) => {
         const errMessage = resolveAxiosError(error);
         setErrorMessage(errMessage);
         setProcessingState("idle");
+        setPendingFormValues(null);
       },
     },
   });
@@ -80,6 +104,9 @@ export const ProfileSetupForm = ({
 
     // Check if LinkedIn URL is provided
     if (formValues.linkedin_url && formValues.linkedin_url.trim()) {
+      // Store form values for later profile update
+      setPendingFormValues(formValues);
+
       // Determine the name to send
       let name = formValues.nickname;
       if (formValues.first_name || formValues.last_name) {
