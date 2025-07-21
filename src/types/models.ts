@@ -26,6 +26,7 @@ export type Artifact = {
   title: string;
   is_parent: boolean;
   body: string;
+  origin_type: "User" | "llm";
 
   user_id: string | null;
   organization_id: string | null;
