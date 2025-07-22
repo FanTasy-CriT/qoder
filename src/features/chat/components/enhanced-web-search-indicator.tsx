@@ -8,27 +8,21 @@ interface EnhancedWebSearchIndicatorProps {
   searchTerm?: string;
   isSearching: boolean;
   results?: WebSearchOutputResults[];
-  totalResults?: number;
-  hasMoreSearches?: boolean; // New prop to indicate more searches are coming
 }
 
 export const EnhancedWebSearchIndicator = ({
   searchTerm,
   isSearching,
   results = [],
-  totalResults = 0,
-  hasMoreSearches = false,
 }: EnhancedWebSearchIndicatorProps) => {
   const [showAll, setShowAll] = useState(false);
   const [showCheckmark, setShowCheckmark] = useState(false);
-  const [justCompleted, setJustCompleted] = useState(false);
   const wasSearchingRef = useRef(isSearching);
 
   // Track when search transitions from searching to completed
   useEffect(() => {
     if (wasSearchingRef.current && !isSearching && results.length > 0) {
       // Search just completed
-      setJustCompleted(true);
       setShowCheckmark(true);
 
       // After 2 seconds, hide checkmark
