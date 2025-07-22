@@ -10,7 +10,8 @@ type ComponentList =
   | "ToolCallIndicatorBadge"
   | "FunctionToolCallAccordion"
   | "Paragraph"
-  | "SaveArtifactDropdown";
+  | "SaveArtifactDropdown"
+  | "EnhancedWebSearchIndicator";
 
 export interface IComponent {
   type: ComponentList;

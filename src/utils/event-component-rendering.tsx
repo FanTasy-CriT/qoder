@@ -17,6 +17,7 @@ import type {
   FunctionCall,
   FunctionCallOutput,
   WebSearchOutput,
+  WebSearchArguments,
 } from "@/types/chat-types/common";
 
 type EventComponentRendering = {
@@ -240,10 +241,36 @@ export const eventComponentRender = ({
       case "function_call": {
         const data = event.data as FunctionCall;
         if (data.name === "web_search") {
+          const args = JSON5.parse(data.arguments) as WebSearchArguments;
+
+          // If we already have a web search component with results, show "loading more"
+          if (
+            curComponent &&
+            curComponent.type === "EnhancedWebSearchIndicator" &&
+            Array.isArray(curComponent.data.results) &&
+            curComponent.data.results.length > 0
+          ) {
+            return {
+              type: "EnhancedWebSearchIndicator",
+              data: {
+                ...curComponent.data,
+                searchTerm: args.search_term,
+                isSearching: true,
+                hasMoreSearches: true,
+                id: uuid(),
+              },
+            };
+          }
+
+          // Otherwise, show initial loading state
           return {
-            type: "ToolCallIndicatorBadge",
+            type: "EnhancedWebSearchIndicator",
             data: {
-              text: "Searching the web...",
+              searchTerm: args.search_term,
+              isSearching: true,
+              results: [],
+              totalResults: 0,
+              hasMoreSearches: false,
               id: uuid(),
             },
           };
@@ -276,11 +303,44 @@ export const eventComponentRender = ({
 
         if (prevData.name === "web_search") {
           const output = JSON5.parse(data.output) as WebSearchOutput;
+          const args = JSON5.parse(prevData.arguments) as WebSearchArguments;
+
+          // If we already have a web search component with results, merge the new results
+          if (
+            curComponent &&
+            curComponent.type === "EnhancedWebSearchIndicator" &&
+            Array.isArray(curComponent.data.results)
+          ) {
+            const currentTotal =
+              typeof curComponent.data.totalResults === "number"
+                ? curComponent.data.totalResults
+                : 0;
+            return {
+              type: "EnhancedWebSearchIndicator",
+              data: {
+                ...curComponent.data,
+                searchTerm: args.search_term,
+                isSearching: false,
+                results: [
+                  ...curComponent.data.results,
+                  ...(output.results || []),
+                ],
+                totalResults: currentTotal + (output.total_results || 0),
+                hasMoreSearches: false,
+                id: uuid(),
+              },
+            };
+          }
+
+          // Otherwise, show initial results
           return {
-            type: "ToolCallIndicatorBadge",
+            type: "EnhancedWebSearchIndicator",
             data: {
-              ...props,
-              text: `Found ${output.total_results} results from the web.`,
+              searchTerm: args.search_term,
+              isSearching: false,
+              results: output.results || [],
+              totalResults: output.total_results || 0,
+              hasMoreSearches: false,
               id: uuid(),
             },
           };
