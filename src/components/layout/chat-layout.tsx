@@ -21,6 +21,7 @@ import {
 
 import { CreateAccountModal } from "@/features/chat/components/create-account-modal";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+
 import {
   SidebarProvider,
   SidebarTrigger,
@@ -406,7 +407,7 @@ export const ChatSidebarSessionsGroupContent = ({
                           <button
                             type="submit"
                             disabled={updateSession.isPending}
-                            className="p-1 hover:bg-gray-200 rounded"
+                            className="p-1 cursor-pointer hover:bg-gray-200 rounded"
                             onClick={(e) => e.stopPropagation()}
                           >
                             <Check className="w-3 h-3 text-green-600" />
@@ -414,7 +415,7 @@ export const ChatSidebarSessionsGroupContent = ({
                           <button
                             type="button"
                             onClick={handleCancelEdit}
-                            className="p-1 hover:bg-gray-200 rounded"
+                            className="p-1 cursor-pointer hover:bg-gray-200 rounded"
                           >
                             <X className="w-3 h-3 text-gray-600" />
                           </button>
@@ -428,14 +429,14 @@ export const ChatSidebarSessionsGroupContent = ({
                         <div className="flex items-center gap-0.5 opacity-0 group-hover/session:opacity-100 transition-opacity">
                           <button
                             onClick={(e) => handleStartEdit(item, e)}
-                            className="p-1 hover:bg-gray-200 rounded"
+                            className="p-1 cursor-pointer hover:bg-gray-200 rounded"
                             title="Edit session"
                           >
                             <Pen className="w-3 h-3 text-gray-600" />
                           </button>
                           <button
                             onClick={(e) => handleStartDelete(item, e)}
-                            className="p-1 hover:bg-gray-200 rounded"
+                            className="p-1 cursor-pointer hover:bg-gray-200 rounded"
                             title="Delete session"
                           >
                             <Trash2 className="w-3 h-3 text-red-600" />
