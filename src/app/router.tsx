@@ -16,7 +16,6 @@ import { loader as chatMessagesLoader } from "@/features/chat/loaders/chat-messa
 
 import { ProtectedRoute } from "@/components/auth/protected-route";
 import { ChatLayout } from "@/components/layout/chat-layout";
-import { GenChat } from "./routes/chat/gen-chat-messages";
 import { ProfilePage } from "./routes/profile/profile";
 
 const createAppRouter = (queryClient: QueryClient) =>
@@ -58,14 +57,6 @@ const createAppRouter = (queryClient: QueryClient) =>
             </ChatBody>
           ),
           loader: chatMessagesLoader(queryClient),
-        },
-        {
-          path: "/a/:accountId/g",
-          element: (
-            <ChatBody>
-              <GenChat />
-            </ChatBody>
-          ),
         },
       ],
     },
