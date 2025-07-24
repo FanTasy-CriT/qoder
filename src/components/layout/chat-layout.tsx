@@ -423,9 +423,14 @@ export const ChatSidebarSessionsGroupContent = ({
                       </form>
                     ) : (
                       <>
-                        <span className="flex-1 truncate text-sm">
-                          {item.title}
-                        </span>
+                        <div className="flex flex-col gap-0.5">
+                          <span className="flex-1 truncate text-sm">
+                            {item.title}
+                          </span>
+                          <span className="text-xs text-gray-500">
+                            {item.assistant?.name}
+                          </span>
+                        </div>
                         <div className="flex items-center gap-0.5 opacity-0 group-hover/session:opacity-100 transition-opacity">
                           <button
                             onClick={(e) => handleStartEdit(item, e)}

@@ -224,4 +224,5 @@ export type Session = {
   organization_id: string;
   assistant_id: string;
   account_id: string;
+  assistant: Assistant | null;
 };
