@@ -30,7 +30,7 @@ const useStreamingBatcher = (queryKey: unknown[], sessionId: string) => {
   // the groupKey of that batch
   const currentKeyRef = useRef<"FUNCTION" | "TOKEN" | "MESSAGE" | null>(null);
   const prevEventRef = useRef<Event | null>(null);
-
+  
   const flush = () => {
     const batch = batchRef.current;
     if (batch.length) {
