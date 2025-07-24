@@ -11,7 +11,7 @@ import { z } from "zod";
 export const updateProfileInput = z.object({
   first_name: z.string().optional(),
   last_name: z.string().optional(),
-  nickname: z.string().min(1, "Nickname is required"),
+  nickname: z.string().optional(),
   linkedin_url: z
     .string()
     .url("Please enter a valid LinkedIn URL")

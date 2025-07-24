@@ -1,10 +1,10 @@
 import JSON5 from "json5";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect, useRef } from "react";
 import type {
   AgentResponseFunctionCallEventWebSearchArguments,
   AgentResponseFunctionCallWebSearchOutput,
 } from "@/types/api";
-import { Search } from "lucide-react";
+import { Search, CheckCircle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Globe } from "lucide-react";
 import type { ListMessagesResponse } from "../api/list-messages";
@@ -19,6 +19,53 @@ export const WebSearchToolCallContent = ({
 }: {
   queries: ListMessagesResponse[];
 }) => {
+  const [showCheckmark, setShowCheckmark] = useState(false);
+  const [isInitialMount, setIsInitialMount] = useState(true);
+  const timerRef = useRef<NodeJS.Timeout | null>(null);
+
+  // Better detection: only show checkmark if component mounts empty first, then gets results
+  useEffect(() => {
+    if (isInitialMount) {
+      setIsInitialMount(false);
+      // If we mount with results immediately, it's loading existing chat - no animation
+      if (queries.length > 0) {
+        return;
+      }
+    } else {
+      // After initial mount, if we get results, it's a fresh search completion
+      if (queries.length > 0 && !showCheckmark) {
+        setShowCheckmark(true);
+
+        // Clear any existing timer
+        if (timerRef.current) {
+          clearTimeout(timerRef.current);
+        }
+
+        // After 2 seconds, hide checkmark
+        timerRef.current = setTimeout(() => {
+          setShowCheckmark(false);
+          timerRef.current = null;
+        }, 2000);
+      }
+    }
+
+    // Cleanup timer on unmount
+    return () => {
+      if (timerRef.current) {
+        clearTimeout(timerRef.current);
+        timerRef.current = null;
+      }
+    };
+  }, [queries.length, isInitialMount, showCheckmark]);
+
+  // Determine which icon to show
+  const getIcon = () => {
+    if (showCheckmark) {
+      return CheckCircle;
+    }
+    return Globe;
+  };
+
   const Queries = () => {
     return (
       <div className="ml-3">
@@ -98,10 +145,24 @@ export const WebSearchToolCallContent = ({
   };
 
   return (
-    <ToolCallAccordion title="Searched the Web" icon={Globe}>
+    <ToolCallAccordion title="Searched the Web" icon={getIcon()}>
       <div className="ml-2 border-l border-gray-600/50">
         <Queries />
         <QueryResponse />
+        {/* Subtle green styling only for the icon */}
+        {showCheckmark && (
+          <style>{`
+            .lucide-check-circle {
+              color: #22c55e !important;
+              animation: subtle-check 0.5s ease-out;
+            }
+            @keyframes subtle-check {
+              0% { transform: scale(0.8); opacity: 0; }
+              50% { transform: scale(1.1); }
+              100% { transform: scale(1); opacity: 1; }
+            }
+          `}</style>
+        )}
       </div>
     </ToolCallAccordion>
   );
