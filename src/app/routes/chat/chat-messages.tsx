@@ -126,7 +126,15 @@ export const Chat = () => {
     // );
 
     queryClient.setQueryData<Message[]>(
-      ["messages", { account_id: accountId, session_id: sessionId }],
+      [
+        "organization",
+        organizationId,
+        "account",
+        accountId,
+        "session",
+        sessionId,
+        "messages",
+      ],
       (old = []) => [
         ...old,
         // ...newMessages.toolCalls,
