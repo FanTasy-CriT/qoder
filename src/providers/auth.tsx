@@ -4,8 +4,6 @@ import { ACCESS_TOKEN_KEY, API_KEY } from "@/utils/vars";
 import { useUser } from "@/libs/auth";
 import type { AuthTokens } from "@/types/api";
 import type { User } from "@/types/models";
-import { useListAccounts } from "@/features/chat/api/list-accounts";
-import { useListSessions } from "@/features/chat/api/list-sessions";
 
 type AuthUserContext = {
   user: User | null;

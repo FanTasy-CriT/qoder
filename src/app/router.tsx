@@ -1,4 +1,4 @@
-import { createBrowserRouter, Outlet, RouterProvider } from "react-router";
+import { createBrowserRouter, RouterProvider } from "react-router";
 import { useMemo } from "react";
 import { QueryClient } from "@tanstack/react-query";
 import { ChatBody } from "./routes/chat/chat-body";

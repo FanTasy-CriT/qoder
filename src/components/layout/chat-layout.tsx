@@ -433,7 +433,6 @@ export const ChatSidebarSessionsGroupContent = ({
     title: string;
   } | null>(null);
 
-  const queryClient = useQueryClient();
   const { data: sessions } = useListOrganizationAccountSessions({
     queryParams: {
       query: {
@@ -683,11 +682,7 @@ export const ChatSidebarSessionsGroupContent = ({
   );
 };
 
-const ChatSidebarUserDropdown = ({
-  onOpenOrganizationMemories,
-}: {
-  onOpenOrganizationMemories: () => void;
-}) => {
+const ChatSidebarUserDropdown = () => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
@@ -1015,9 +1010,7 @@ export const ChatLayout = () => {
             />
           </SidebarContent>
           <SidebarFooter>
-            <ChatSidebarUserDropdown
-              onOpenOrganizationMemories={handleOpenOrganizationMemories}
-            />
+            <ChatSidebarUserDropdown />
           </SidebarFooter>
         </Sidebar>
         <SidebarInset className="bg-gray-50">
