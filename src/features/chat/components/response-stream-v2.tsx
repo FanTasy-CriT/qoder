@@ -30,7 +30,7 @@ const useStreamingBatcher = (queryKey: unknown[], sessionId: string) => {
   // the groupKey of that batch
   const currentKeyRef = useRef<"FUNCTION" | "TOKEN" | "MESSAGE" | null>(null);
   const prevEventRef = useRef<Event | null>(null);
-  
+
   const flush = () => {
     const batch = batchRef.current;
     if (batch.length) {
@@ -94,12 +94,14 @@ const useStreamingBatcher = (queryKey: unknown[], sessionId: string) => {
 export const ResponseStreamV2 = ({
   accountId,
   sessionId,
+  organizationId,
 }: // flush,
 // currentKeyRef,
 // handlePushMessageToBatch,
 {
   accountId: string;
   sessionId: string;
+  organizationId: string;
   // flush: (newMessage?: ReturnType<typeof buildMessageSchemaFromEvent>) => void;
   // currentKeyRef: React.RefObject<"FUNCTION" | "TOKEN" | "MESSAGE" | null>;
   // handlePushMessageToBatch: (
@@ -159,7 +161,15 @@ export const ResponseStreamV2 = ({
   // }, [lastJsonMessage]);
 
   const { currentComponent } = useStreamingBatcher(
-    ["messages", { account_id: accountId, session_id: sessionId }],
+    [
+      "organization",
+      organizationId,
+      "account",
+      accountId,
+      "session",
+      sessionId,
+      "messages",
+    ],
     sessionId
   );
 

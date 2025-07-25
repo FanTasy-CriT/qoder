@@ -24,7 +24,7 @@ import { ChatHistory } from "@/features/chat/components/chat-history";
 import { ChatBubble } from "@/features/chat/components/chat-bubble";
 
 export const Chat = () => {
-  const { accountId, sessionId } = useLoaderData() as Awaited<
+  const { accountId, sessionId, organizationId } = useLoaderData() as Awaited<
     ReturnType<ReturnType<typeof loader>>
   >;
   const [searchParams] = useSearchParams();
@@ -183,6 +183,7 @@ export const Chat = () => {
               <ResponseStreamV2
                 accountId={accountId}
                 sessionId={sessionId}
+                organizationId={organizationId}
                 // flush={flush}
                 // currentKeyRef={currentKeyRef}
                 // handlePushMessageToBatch={handlePushMessageToBatch}
