@@ -7,7 +7,7 @@ import type {
 import { Search, CheckCircle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Globe } from "lucide-react";
-import type { ListMessagesResponse } from "../api/list-messages";
+import type { ListOrganizationAccountSessionMessagesResponse } from "../api/list-organization-account-session-messages";
 import type {
   MessageOutputFunctionCallOutput,
   MessageOutputFunctionCallWebSearch,
@@ -17,7 +17,7 @@ import { ToolCallAccordion } from "./tool-call-accordion";
 export const WebSearchToolCallContent = ({
   queries,
 }: {
-  queries: ListMessagesResponse[];
+  queries: ListOrganizationAccountSessionMessagesResponse[];
 }) => {
   const [showCheckmark, setShowCheckmark] = useState(false);
   const [isInitialMount, setIsInitialMount] = useState(true);

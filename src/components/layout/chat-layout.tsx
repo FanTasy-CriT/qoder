@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Folder } from "lucide-react";
+import { Folder, GalleryVerticalEnd } from "lucide-react";
+import { getIcon } from "@/utils/vars";
 // FilesSidebar moved to features/files/files-sidebar.tsx
 import FilesSidebar from "@/features/files/files-sidebar";
 import { useQueryClient } from "@tanstack/react-query";
@@ -16,10 +17,11 @@ import {
   X,
   Pen,
   Trash2,
-  Building,
 } from "lucide-react";
 
 import { CreateAccountModal } from "@/features/chat/components/create-account-modal";
+import { CreateOrganizationDialog } from "@/features/chat/components/create-organization-dialog";
+import { AddUserDialog } from "@/features/chat/components/add-user-dialog";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 import {
@@ -36,6 +38,7 @@ import {
   SidebarMenuItem,
   SidebarMenuButton,
   SidebarFooter,
+  SidebarSeparator,
 } from "@/components/ui/sidebar";
 import {
   DropdownMenu,
@@ -60,10 +63,8 @@ import {
 import { FloatingChatWidget } from "../FloatingChatWidget";
 
 import { useAuth } from "@/hooks/use-auth";
-import { useAccount } from "@/features/chat/api/get-account";
-import { useListAccounts } from "@/features/chat/api/list-accounts";
 
-import { useListSessions } from "@/features/chat/api/list-sessions";
+import { useListOrganizationAccountSessions } from "@/features/chat/api/list-organization-account-sessions";
 import { useUpdateSession } from "@/features/chat/api/update-session";
 import { useDeleteSession } from "@/features/chat/api/delete-session";
 import { adjustSessionNameForRename } from "@/utils/generate-session-name";
@@ -74,11 +75,187 @@ import { GptModelSelectButton } from "@/features/chat/components/gpt-model-selec
 
 import type { Account, Base } from "@/types/models";
 import { cn } from "@/utils/cn";
-import { useListMessages } from "@/features/chat/api/list-messages";
+// import { useListMessages } from "@/features/chat/api/list-messages";
 import { EnhancedArtifactsDialog } from "@/features/chat/components/enhanced-artifacts-dialog";
 import { SubscriptionBanner } from "@/features/subscription/SubscriptionBanner";
 import { useQuery } from "@tanstack/react-query";
 import { getSubscriptionStatus } from "@/features/subscription/api/subscription";
+import { useListUserOrganizations } from "@/features/chat/api/list-user-organization";
+import { useGetUserOrganization } from "@/features/chat/api/get-user-organization";
+import { useListOrganizationAccounts } from "@/features/chat/api/list-organization-accounts";
+import { useGetOrganizationAccount } from "@/features/chat/api/get-organization-account";
+
+const ChatSidebarOrganization = ({
+  organizationId,
+}: {
+  organizationId: string;
+}) => {
+  const navigate = useNavigate();
+  const [selectedOrgId, setSelectedOrgId] = useState<string | null>(null);
+  const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
+  const [isAddUserDialogOpen, setIsAddUserDialogOpen] = useState(false);
+
+  const { data: organization } = useGetUserOrganization({
+    queryParams: { organizationId },
+  });
+
+  const { data: organizations } = useListUserOrganizations({});
+
+  const {
+    data: accounts,
+    isLoading: accountsLoading,
+    error: accountsError,
+  } = useListOrganizationAccounts({
+    queryParams: { organizationId: selectedOrgId! },
+    queryConfig: {
+      enabled: !!selectedOrgId,
+    },
+  });
+
+  // Log accounts query state
+  useEffect(() => {
+    if (selectedOrgId) {
+      console.log("Accounts query state:", {
+        selectedOrgId,
+        accountsLoading,
+        accountsError,
+        accounts,
+      });
+    }
+  }, [selectedOrgId, accountsLoading, accountsError, accounts]);
+
+  // Navigate when accounts are loaded
+  useEffect(() => {
+    console.log("Navigation effect triggered:", {
+      selectedOrgId,
+      accountsCount: accounts?.length,
+      accountsLoading,
+      accounts,
+    });
+
+    if (selectedOrgId && accounts && accounts.length > 0 && !accountsLoading) {
+      console.log("Navigating to:", `/o/${selectedOrgId}/a/${accounts[0].id}`);
+      navigate(`/o/${selectedOrgId}/a/${accounts[0].id}`);
+      setSelectedOrgId(null); // Reset selection
+    } else if (
+      selectedOrgId &&
+      accounts &&
+      accounts.length === 0 &&
+      !accountsLoading
+    ) {
+      console.log("No accounts found for organization:", selectedOrgId);
+    }
+  }, [selectedOrgId, accounts, accountsLoading, navigate]);
+
+  if (!organizations) return;
+
+  const handleClick = (orgId: string) => {
+    console.log("Organization clicked:", orgId);
+    setSelectedOrgId(orgId);
+  };
+
+  return (
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <SidebarMenuButton
+            size="lg"
+            className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground hover:cursor-pointer"
+          >
+            <div className="bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-8 items-center justify-center rounded-lg">
+              <GalleryVerticalEnd className="size-4" />
+            </div>
+            <div className="flex flex-col gap-0.5 leading-none">
+              <span className="font-medium">{organization?.name}</span>
+              <span className="text-xs text-muted-foreground">
+                {organization?.description || "No description provided."}
+              </span>
+            </div>
+            <ChevronsUpDown className="ml-auto" />
+          </SidebarMenuButton>
+        </DropdownMenuTrigger>
+
+        <DropdownMenuContent className="dropdown-content-width-full">
+          <DropdownMenuGroup>
+            {organizations.map((org) => (
+              <DropdownMenuItem
+                key={org.id}
+                onClick={() => handleClick(org.id)}
+              >
+                <div className="flex flex-col gap-0.5 leading-none py-2">
+                  <span className="font-medium">{org.name}</span>
+                  <span className="text-xs text-muted-foreground">
+                    {org.description || "No description provided."}
+                  </span>
+                </div>
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuGroup>
+          <DropdownMenuSeparator />
+          <DropdownMenuGroup>
+            <DropdownMenuItem
+              className="text-xs"
+              onClick={() => setIsAddUserDialogOpen(true)}
+            >
+              Add User to Organization
+              <DropdownMenuShortcut>
+                <MessageCircle />
+              </DropdownMenuShortcut>
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              className="text-xs"
+              onClick={() => setIsCreateDialogOpen(true)}
+            >
+              Create Organization
+              <DropdownMenuShortcut>
+                <MessageCircle />
+              </DropdownMenuShortcut>
+            </DropdownMenuItem>
+          </DropdownMenuGroup>
+        </DropdownMenuContent>
+      </DropdownMenu>
+
+      <CreateOrganizationDialog
+        isOpen={isCreateDialogOpen}
+        onClose={() => setIsCreateDialogOpen(false)}
+      />
+
+      <AddUserDialog
+        isOpen={isAddUserDialogOpen}
+        onClose={() => setIsAddUserDialogOpen(false)}
+        organizationId={organizationId!}
+      />
+    </>
+  );
+};
+
+const ChatSidebarOrganizationSection = () => {
+  const OrganizationMemoriesIcon = getIcon("organization_memories");
+  return (
+    <SidebarGroup>
+      <SidebarGroupLabel>ORGANIZATION</SidebarGroupLabel>
+      <SidebarGroupContent>
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton className="cursor-pointer w-full flex items-center gap-2">
+              <OrganizationMemoriesIcon className="w-4 h-4" />
+              <span>Memories</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              // onClick={onOpenWorkspaceFiles}
+              className="cursor-pointer w-full flex items-center gap-2"
+            >
+              <Folder className="w-4 h-4" />
+              <span>Files</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarGroupContent>
+    </SidebarGroup>
+  );
+};
 
 const ChatSidebarWorkspaceSection = ({
   onOpenWorkspaceMemories,
@@ -117,15 +294,17 @@ const ChatSidebarWorkspaceSection = ({
 };
 
 const ChatSidebarGeneralGroupContent = ({
+  organizationId,
   accountId,
 }: {
+  organizationId: string;
   accountId: string;
 }) => {
   const sidebarItems = [
     {
       title: "New Chat",
       icon: MessageCircle,
-      url: `/a/${accountId}`,
+      url: `/o/${organizationId}/a/${accountId}`,
     },
   ];
 
@@ -150,7 +329,7 @@ const ChatSidebarGeneralGroupContent = ({
   );
 };
 
-const ChatSidebarHeader = ({
+const ChatSidebarWorkspace = ({
   onAccountClick,
   onShowNewCreateAccountModal,
   onCreateAccount,
@@ -159,18 +338,19 @@ const ChatSidebarHeader = ({
   onShowNewCreateAccountModal: (value: boolean) => void;
   onCreateAccount: () => void;
 }) => {
-  const { accountId } = useParams();
+  const { accountId, organizationId } = useParams();
 
-  const { data: accountsList } = useListAccounts({
+  const { data: accountsList } = useListOrganizationAccounts({
     queryParams: {
-      query: {
-        is_general_assistant_account: false,
-      },
+      organizationId: organizationId!,
     },
   });
 
-  const { data: account } = useAccount({
-    queryParams: { accountId: accountId! },
+  const { data: account } = useGetOrganizationAccount({
+    queryParams: {
+      organizationId: organizationId!,
+      accountId: accountId!,
+    },
   });
 
   if (accountsList?.length === 0) {
@@ -235,7 +415,7 @@ export const ChatSidebarSessionsGroupContent = ({
 }: {
   onSessionClick: (sessionId: string) => void;
 }) => {
-  const { sessionId, accountId } = useParams();
+  const { sessionId, accountId, organizationId } = useParams();
   const [editingSessionId, setEditingSessionId] = useState<string | null>(null);
   const [editingTitle, setEditingTitle] = useState("");
   const [deleteConfirmSession, setDeleteConfirmSession] = useState<{
@@ -244,25 +424,29 @@ export const ChatSidebarSessionsGroupContent = ({
   } | null>(null);
 
   const queryClient = useQueryClient();
-  const { data: sessions } = useListSessions({
+  const { data: sessions } = useListOrganizationAccountSessions({
     queryParams: {
       query: {
+        organization_id: organizationId!,
         account_id: accountId!,
       },
     },
     queryConfig: {
-      enabled: !!accountId,
+      enabled: !!accountId && !!organizationId,
     },
   });
 
-  const { data: messages } = useListMessages({
-    queryParams: {
-      query: {
-        account_id: accountId!,
-        session_id: sessionId!,
-      },
-    },
-  });
+  // const { data: messages } = useListMessages({
+  //   queryParams: {
+  //     query: {
+  //       account_id: accountId!,
+  //       session_id: sessionId!,
+  //     },
+  //   },
+  //   queryConfig: {
+  //     enabled: !!accountId && !!sessionId,
+  //   },
+  // });
 
   const updateSession = useUpdateSession({
     mutationConfig: {
@@ -294,19 +478,19 @@ export const ChatSidebarSessionsGroupContent = ({
     },
   });
 
-  useEffect(() => {
-    if (messages && messages?.length === 4) {
-      queryClient.invalidateQueries({
-        queryKey: [
-          "sessions",
-          {
-            account_id: accountId,
-          },
-        ],
-      });
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [messages]);
+  // useEffect(() => {
+  //   if (messages && messages?.length === 4) {
+  //     queryClient.invalidateQueries({
+  //       queryKey: [
+  //         "sessions",
+  //         {
+  //           account_id: accountId,
+  //         },
+  //       ],
+  //     });
+  //   }
+  //   // eslint-disable-next-line react-hooks/exhaustive-deps
+  // }, [messages]);
 
   const handleStartEdit = (item: any, e: React.MouseEvent) => {
     e.stopPropagation();
@@ -374,7 +558,7 @@ export const ChatSidebarSessionsGroupContent = ({
   return (
     <>
       <SidebarGroup>
-        <SidebarGroupLabel>HISTORY</SidebarGroupLabel>
+        <SidebarGroupLabel>SESSION HISTORY</SidebarGroupLabel>
         <SidebarGroupContent>
           <SidebarMenu>
             {sessions &&
@@ -578,15 +762,6 @@ const ChatSidebarUserDropdown = ({
               <User className="h-4 w-4" />
               View Profile
             </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              onClick={onOpenOrganizationMemories}
-              className="flex items-center gap-2"
-            >
-              <Building className="h-4 w-4" />
-              Organization Memories
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
             <DropdownMenuItem
               onClick={logout}
               className="flex items-center gap-2"
@@ -719,7 +894,7 @@ const Header = () => {
 export const ChatLayout = () => {
   const [isFilesSidebarOpen, setIsFilesSidebarOpen] = useState(false);
   const navigate = useNavigate();
-  const { accountId } = useParams();
+  const { organizationId, accountId } = useParams();
   const queryClient = useQueryClient();
 
   // Resizable sidebar
@@ -736,10 +911,10 @@ export const ChatLayout = () => {
     setShowCreateAccountModal(true);
   };
   const handleSessionClick = (sessionId: string) => {
-    navigate(`/a/${accountId!}/s/${sessionId}`);
+    navigate(`/o/${organizationId}/a/${accountId!}/s/${sessionId}`);
   };
   const handleAccountClick = (accountId: string) => {
-    navigate(`/a/${accountId}`);
+    navigate(`/o/${organizationId}/a/${accountId}`);
   };
 
   const [artifactsDialogMode, setArtifactsDialogMode] = useState<
@@ -778,9 +953,11 @@ export const ChatLayout = () => {
           const personalAccount = accounts.find(
             (acc: Account & Base) => acc.is_personal
           );
-          navigate(`/a/${personalAccount?.id || account.id}`);
+          navigate(
+            `/o/${organizationId}/a/${personalAccount?.id || account.id}`
+          );
         } else {
-          navigate(`/a/${account.id}`);
+          navigate(`/o/${organizationId}/a/${account.id}`);
         }
       }, 100);
     }
@@ -795,24 +972,31 @@ export const ChatLayout = () => {
         handleMouseDown={handleMouseDown}
       >
         <Sidebar>
-          <SidebarHeader>
-            <ChatSidebarHeader
+          <SidebarHeader />
+          <SidebarContent className="p-1">
+            <ChatSidebarOrganization organizationId={organizationId!} />
+            <ChatSidebarOrganizationSection
+            // onOpenWorkspaceMemories={handleOpenWorkspaceMemories}
+            // onOpenWorkspaceFiles={handleOpenWorkspaceFiles}
+            />
+            <SidebarSeparator />
+            <ChatSidebarWorkspace
               onShowNewCreateAccountModal={() => {}}
               onAccountClick={handleAccountClick}
               onCreateAccount={handleCreateAccount}
             />
-          </SidebarHeader>
-          <SidebarContent>
             <ChatSidebarWorkspaceSection
               onOpenWorkspaceMemories={handleOpenWorkspaceMemories}
               onOpenWorkspaceFiles={handleOpenWorkspaceFiles}
             />
-            <ChatSidebarGeneralGroupContent accountId={accountId!} />
-            <div className="mt-4 pt-3 border-t border-gray-200">
-              <ChatSidebarSessionsGroupContent
-                onSessionClick={handleSessionClick}
-              />
-            </div>
+            <ChatSidebarGeneralGroupContent
+              organizationId={organizationId!}
+              accountId={accountId!}
+            />
+
+            <ChatSidebarSessionsGroupContent
+              onSessionClick={handleSessionClick}
+            />
           </SidebarContent>
           <SidebarFooter>
             <ChatSidebarUserDropdown

@@ -19,11 +19,12 @@ import {
 import { Input } from "@/components/ui/input";
 import { cn } from "@/utils/cn";
 import { useState } from "react";
+import { useParams } from "react-router";
 import {
-  useCreateAccount,
-  createAccountInput,
-  type CreateAccountData,
-} from "../api/create-account";
+  useCreateOrganizationAccount,
+  createOrganizationAccountInput,
+  type CreateOrganizationAccountData,
+} from "../api/create-organization-account";
 import { resolveAxiosError } from "@/utils/resolve-error";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -41,25 +42,33 @@ export const CreateAccountModal = ({
   isForced = false,
 }: CreateAccountModalProps) => {
   const queryClient = useQueryClient();
+  const { organizationId } = useParams();
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const createAccountMutation = useCreateAccount({
+  const createAccountMutation = useCreateOrganizationAccount({
     mutationConfig: {
-      onSuccess: (data) => {
-        queryClient.invalidateQueries({ queryKey: ["accounts"] });
+      onSuccess: (data: any) => {
+        queryClient.invalidateQueries({ queryKey: ["organization"] });
         onSuccess?.(data);
         onClose();
         setErrorMessage(null);
       },
-      onError: (error) => {
+      onError: (error: any) => {
         const errMessage = resolveAxiosError(error);
         setErrorMessage(errMessage);
       },
     },
   });
 
-  const handleSubmit = (values: CreateAccountData) => {
-    createAccountMutation.mutate(values);
+  const handleSubmit = (values: CreateOrganizationAccountData) => {
+    createAccountMutation.mutate({
+      data: values,
+      params: {
+        query: {
+          organizationId: organizationId!,
+        },
+      },
+    });
   };
 
   const handleClose = () => {
@@ -92,7 +101,7 @@ export const CreateAccountModal = ({
 
         <Form
           onSubmit={handleSubmit}
-          schema={createAccountInput}
+          schema={createOrganizationAccountInput}
           options={{
             defaultValues: {
               name: "",

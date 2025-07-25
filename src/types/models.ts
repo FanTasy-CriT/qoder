@@ -39,6 +39,16 @@ export type Artifact = {
   is_organization_scoped?: boolean;
 };
 
+export type Organization = {
+  name: string;
+  description: string;
+  domain: string | null;
+  is_personal: boolean;
+  updated_at: string;
+  owner_id: string;
+  member_count: number;
+};
+
 export type ToolType = "internal" | "external";
 
 export type AssistantTool = {

@@ -1,4 +1,4 @@
-import { createBrowserRouter, RouterProvider } from "react-router";
+import { createBrowserRouter, Outlet, RouterProvider } from "react-router";
 import { useMemo } from "react";
 import { QueryClient } from "@tanstack/react-query";
 import { ChatBody } from "./routes/chat/chat-body";
@@ -34,33 +34,6 @@ const createAppRouter = (queryClient: QueryClient) =>
       ),
     },
     {
-      path: "/a/:accountId",
-      element: (
-        <ProtectedRoute>
-          <ChatLayout />
-        </ProtectedRoute>
-      ),
-      children: [
-        {
-          path: "/a/:accountId",
-          element: (
-            <ChatBody>
-              <NewChatV2 />
-            </ChatBody>
-          ),
-        },
-        {
-          path: "/a/:accountId/s/:sessionId",
-          element: (
-            <ChatBody>
-              <Chat />
-            </ChatBody>
-          ),
-          loader: chatMessagesLoader(queryClient),
-        },
-      ],
-    },
-    {
       path: "/subscription/success",
       element: <SubscriptionSuccess />,
     },
@@ -76,6 +49,77 @@ const createAppRouter = (queryClient: QueryClient) =>
         </ProtectedRoute>
       ),
     },
+    {
+      path: "/o/:organizationId",
+
+      element: (
+        <ProtectedRoute>
+          <ChatLayout />
+        </ProtectedRoute>
+      ),
+      children: [
+        {
+          path: "/o/:organizationId/a/:accountId",
+          element: (
+            <ChatBody>
+              <NewChatV2 />
+            </ChatBody>
+          ),
+        },
+        {
+          path: "/o/:organizationId/a/:accountId/s/:sessionId",
+          element: (
+            <ChatBody>
+              <Chat />
+            </ChatBody>
+          ),
+          loader: chatMessagesLoader(queryClient),
+        },
+      ],
+    },
+    // {
+    //   path: "/a/:accountId",
+    //   element: (
+    //     <ProtectedRoute>
+    //       <ChatLayout />
+    //     </ProtectedRoute>
+    //   ),
+    //   children: [
+    //     {
+    //       path: "/a/:accountId",
+    //       element: (
+    //         <ChatBody>
+    //           <NewChatV2 />
+    //         </ChatBody>
+    //       ),
+    //     },
+    //     {
+    //       path: "/a/:accountId/s/:sessionId",
+    //       element: (
+    //         <ChatBody>
+    //           <Chat />
+    //         </ChatBody>
+    //       ),
+    //       loader: chatMessagesLoader(queryClient),
+    //     },
+    //   ],
+    // },
+    // {
+    //   path: "/subscription/success",
+    //   element: <SubscriptionSuccess />,
+    // },
+    // {
+    //   path: "/subscription/cancel",
+    //   element: <SubscriptionCancel />,
+    // },
+    // {
+    //   path: "/profile",
+    //   element: (
+    //     <ProtectedRoute>
+    //       <ProfilePage />
+    //     </ProtectedRoute>
+    //   ),
+    // },
   ]);
 
 export const AppRouter = ({ queryClient }: { queryClient: QueryClient }) => {

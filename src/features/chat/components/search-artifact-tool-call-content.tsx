@@ -1,6 +1,6 @@
 import JSON5 from "json5";
 import { SearchIcon } from "lucide-react";
-import type { ListMessagesResponse } from "../api/list-messages";
+import type { ListOrganizationAccountSessionMessagesResponse } from "../api/list-organization-account-session-messages";
 import type {
   FunctionCall,
   FunctionCallOutput,
@@ -13,7 +13,7 @@ import { ToolCallAccordion } from "./tool-call-accordion";
 export const SearchArtifactToolCallContent = ({
   queries,
 }: {
-  queries: ListMessagesResponse[];
+  queries: ListOrganizationAccountSessionMessagesResponse[];
 }) => {
   const [title, setTitle] = useState("Searched in Memories");
 

@@ -1,5 +1,5 @@
 import React from "react";
-import type { ListMessagesResponse } from "../api/list-messages";
+import type { ListOrganizationAccountSessionMessagesResponse } from "../api/list-organization-account-session-messages";
 import type {
   FunctionCall,
   SaveArtifactArguments,
@@ -12,7 +12,7 @@ import { Save } from "lucide-react";
 export const SaveArtifactToolCallContent = ({
   queries,
 }: {
-  queries: ListMessagesResponse[];
+  queries: ListOrganizationAccountSessionMessagesResponse[];
 }) => {
   const ArtifactFunctionCall = () => {
     return (
