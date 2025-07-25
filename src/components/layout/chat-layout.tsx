@@ -232,8 +232,10 @@ const ChatSidebarOrganization = ({
 
 const ChatSidebarOrganizationSection = ({
   onOpenOrganizationFiles,
+  onOpenOrganizationMemories,
 }: {
   onOpenOrganizationFiles?: () => void;
+  onOpenOrganizationMemories?: () => void;
 }) => {
   const OrganizationMemoriesIcon = getIcon("organization_memories");
   return (
@@ -242,7 +244,10 @@ const ChatSidebarOrganizationSection = ({
       <SidebarGroupContent>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton className="cursor-pointer w-full flex items-center gap-2">
+            <SidebarMenuButton
+              onClick={onOpenOrganizationMemories}
+              className="cursor-pointer w-full flex items-center gap-2"
+            >
               <OrganizationMemoriesIcon className="w-4 h-4" />
               <span>Memories</span>
             </SidebarMenuButton>
@@ -988,6 +993,7 @@ export const ChatLayout = () => {
             <ChatSidebarOrganization organizationId={organizationId!} />
             <ChatSidebarOrganizationSection
               onOpenOrganizationFiles={handleOpenOrganizationFiles}
+              onOpenOrganizationMemories={handleOpenOrganizationMemories}
             />
             <SidebarSeparator />
             <ChatSidebarWorkspace
