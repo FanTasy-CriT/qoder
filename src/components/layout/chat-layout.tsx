@@ -4,6 +4,7 @@ import { Folder, GalleryVerticalEnd } from "lucide-react";
 import { getIcon } from "@/utils/vars";
 // FilesSidebar moved to features/files/files-sidebar.tsx
 import FilesSidebar from "@/features/files/files-sidebar";
+import OrganizationFilesSidebar from "@/features/files/organization-files-sidebar";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useParams, NavLink, Outlet } from "react-router";
 import {
@@ -229,7 +230,11 @@ const ChatSidebarOrganization = ({
   );
 };
 
-const ChatSidebarOrganizationSection = () => {
+const ChatSidebarOrganizationSection = ({
+  onOpenOrganizationFiles,
+}: {
+  onOpenOrganizationFiles?: () => void;
+}) => {
   const OrganizationMemoriesIcon = getIcon("organization_memories");
   return (
     <SidebarGroup>
@@ -244,7 +249,7 @@ const ChatSidebarOrganizationSection = () => {
           </SidebarMenuItem>
           <SidebarMenuItem>
             <SidebarMenuButton
-              // onClick={onOpenWorkspaceFiles}
+              onClick={onOpenOrganizationFiles}
               className="cursor-pointer w-full flex items-center gap-2"
             >
               <Folder className="w-4 h-4" />
@@ -893,6 +898,8 @@ const Header = () => {
 
 export const ChatLayout = () => {
   const [isFilesSidebarOpen, setIsFilesSidebarOpen] = useState(false);
+  const [isOrganizationFilesSidebarOpen, setIsOrganizationFilesSidebarOpen] =
+    useState(false);
   const navigate = useNavigate();
   const { organizationId, accountId } = useParams();
   const queryClient = useQueryClient();
@@ -936,6 +943,10 @@ export const ChatLayout = () => {
   const handleOpenWorkspaceFiles = () => {
     setIsFilesSidebarOpen(true);
   };
+
+  const handleOpenOrganizationFiles = () => {
+    setIsOrganizationFilesSidebarOpen(true);
+  };
   const handleAccountCreated = (account: Account & Base) => {
     // If this is a personal account, navigate directly to it
     if (account.is_personal) {
@@ -976,8 +987,7 @@ export const ChatLayout = () => {
           <SidebarContent className="p-1">
             <ChatSidebarOrganization organizationId={organizationId!} />
             <ChatSidebarOrganizationSection
-            // onOpenWorkspaceMemories={handleOpenWorkspaceMemories}
-            // onOpenWorkspaceFiles={handleOpenWorkspaceFiles}
+              onOpenOrganizationFiles={handleOpenOrganizationFiles}
             />
             <SidebarSeparator />
             <ChatSidebarWorkspace
@@ -1014,6 +1024,10 @@ export const ChatLayout = () => {
         <FilesSidebar
           isOpen={isFilesSidebarOpen}
           onClose={() => setIsFilesSidebarOpen(false)}
+        />
+        <OrganizationFilesSidebar
+          isOpen={isOrganizationFilesSidebarOpen}
+          onClose={() => setIsOrganizationFilesSidebarOpen(false)}
         />
       </SidebarProvider>
       <CreateAccountModal

@@ -15,9 +15,11 @@ import { SUPPORTED_FILE_EXTENSIONS } from "@/utils/vars";
 const FilesSidebar = ({
   isOpen,
   onClose,
+  scope = "workspace",
 }: {
   isOpen: boolean;
   onClose: () => void;
+  scope?: "workspace" | "organization";
 }) => {
   const { accountId } = useParams();
   const [search, setSearch] = useState("");
@@ -181,7 +183,11 @@ const FilesSidebar = ({
         <div className="flex items-center justify-between px-4 py-3 border-b">
           <div className="flex items-center gap-2">
             <Folder className="w-5 h-5 text-blue-600" />
-            <span className="font-semibold text-lg">Files</span>
+            <span className="font-semibold text-lg">
+              {scope === "organization"
+                ? "Organization Files"
+                : "Workspace Files"}
+            </span>
             {files.length > 0 && (
               <span className="text-sm text-gray-500 bg-gray-100 px-2 py-1 rounded-full">
                 {files.length}
