@@ -28,11 +28,13 @@ export const ChatInput = ({
   onSendMessage,
   sessionId,
   accountId,
+  organizationId,
 }: {
   className?: string;
   placeholder?: string;
   sessionId: string;
   accountId: string;
+  organizationId: string;
   onSendMessage: (data: ChatInputType, files?: File[]) => void;
 }) => {
   const { sendJsonMessage, lastJsonMessage } = useSessionWebSocket(sessionId);
@@ -53,8 +55,13 @@ export const ChatInput = ({
   const queryClient = useQueryClient();
 
   const messages = queryClient.getQueryData<Message[]>([
+    "organization",
+    organizationId,
+    "account",
+    accountId,
+    "session",
+    sessionId,
     "messages",
-    { account_id: accountId, session_id: sessionId },
   ]);
 
   // ref to ensure we only send once

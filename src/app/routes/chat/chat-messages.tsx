@@ -206,6 +206,7 @@ export const Chat = () => {
               onSendMessage={handleSendMessage}
               sessionId={isTemporarySession ? "temp" : sessionId}
               accountId={accountId}
+              organizationId={organizationId}
             />
             <p className="text-sm text-muted-foreground mt-1">
               JourneyAI can make mistakes. Please check important information.
