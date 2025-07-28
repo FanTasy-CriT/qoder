@@ -25,14 +25,14 @@ const createAppRouter = (queryClient: QueryClient) =>
       element: <AuthPage />,
       errorElement: <ErrorPage />,
     },
-    {
-      path: "/setup",
-      element: (
-        <ProtectedRoute>
-          <ChatLayout />
-        </ProtectedRoute>
-      ),
-    },
+    // {
+    //   path: "/setup",
+    //   element: (
+    //     <ProtectedRoute>
+    //       <ChatLayout />
+    //     </ProtectedRoute>
+    //   ),
+    // },
     {
       path: "/subscription/success",
       element: <SubscriptionSuccess />,

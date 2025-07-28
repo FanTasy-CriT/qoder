@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Folder, GalleryVerticalEnd } from "lucide-react";
-import { getIcon } from "@/utils/vars";
+import { Folder } from "lucide-react";
+import { getIcon, ICONS } from "@/utils/vars";
 // FilesSidebar moved to features/files/files-sidebar.tsx
 import FilesSidebar from "@/features/files/files-sidebar";
 import OrganizationFilesSidebar from "@/features/files/organization-files-sidebar";
@@ -155,6 +155,9 @@ const ChatSidebarOrganization = ({
     setSelectedOrgId(orgId);
   };
 
+  const OrganizationIcon = getIcon("organization");
+  const AddUserToOrganizationIcon = getIcon("add_user_to_organization");
+  const CreateOrganizationIcon = getIcon("create_organization");
   return (
     <>
       <DropdownMenu>
@@ -164,7 +167,7 @@ const ChatSidebarOrganization = ({
             className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground hover:cursor-pointer"
           >
             <div className="bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-8 items-center justify-center rounded-lg">
-              <GalleryVerticalEnd className="size-4" />
+              <OrganizationIcon className="size-4" />
             </div>
             <div className="flex flex-col gap-0.5 leading-none">
               <span className="font-medium">{organization?.name}</span>
@@ -200,7 +203,7 @@ const ChatSidebarOrganization = ({
             >
               Add User to Organization
               <DropdownMenuShortcut>
-                <MessageCircle />
+                <AddUserToOrganizationIcon />
               </DropdownMenuShortcut>
             </DropdownMenuItem>
             <DropdownMenuItem
@@ -209,7 +212,7 @@ const ChatSidebarOrganization = ({
             >
               Create Organization
               <DropdownMenuShortcut>
-                <MessageCircle />
+                <CreateOrganizationIcon />
               </DropdownMenuShortcut>
             </DropdownMenuItem>
           </DropdownMenuGroup>
@@ -238,6 +241,8 @@ const ChatSidebarOrganizationSection = ({
   onOpenOrganizationMemories?: () => void;
 }) => {
   const OrganizationMemoriesIcon = getIcon("organization_memories");
+  const OrganizationFilesIcon = getIcon("organization_files");
+
   return (
     <SidebarGroup>
       <SidebarGroupLabel>ORGANIZATION</SidebarGroupLabel>
@@ -257,7 +262,7 @@ const ChatSidebarOrganizationSection = ({
               onClick={onOpenOrganizationFiles}
               className="cursor-pointer w-full flex items-center gap-2"
             >
-              <Folder className="w-4 h-4" />
+              <OrganizationFilesIcon className="w-4 h-4" />
               <span>Files</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
@@ -274,6 +279,8 @@ const ChatSidebarWorkspaceSection = ({
   onOpenWorkspaceMemories: () => void;
   onOpenWorkspaceFiles: () => void;
 }) => {
+  const WorkspaceMemoriesIcon = getIcon("workspace_memories");
+  const WorkspaceFilesIcon = getIcon("workspace_files");
   return (
     <SidebarGroup>
       <SidebarGroupLabel>WORKSPACE</SidebarGroupLabel>
@@ -284,7 +291,7 @@ const ChatSidebarWorkspaceSection = ({
               onClick={onOpenWorkspaceMemories}
               className="cursor-pointer w-full flex items-center gap-2"
             >
-              <Brain className="w-4 h-4" />
+              <WorkspaceMemoriesIcon className="w-4 h-4" />
               <span>Memories</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
@@ -293,7 +300,7 @@ const ChatSidebarWorkspaceSection = ({
               onClick={onOpenWorkspaceFiles}
               className="cursor-pointer w-full flex items-center gap-2"
             >
-              <Folder className="w-4 h-4" />
+              <WorkspaceFilesIcon className="w-4 h-4" />
               <span>Files</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
@@ -313,7 +320,7 @@ const ChatSidebarGeneralGroupContent = ({
   const sidebarItems = [
     {
       title: "New Chat",
-      icon: MessageCircle,
+      icon: ICONS["new_chat"],
       url: `/o/${organizationId}/a/${accountId}`,
     },
   ];
@@ -730,6 +737,9 @@ const ChatSidebarUserDropdown = () => {
 
   const isProUser = subscriptionData?.status === "active";
 
+  const ProfileIcon = getIcon("profile");
+  const SignOutIcon = getIcon("sign_out");
+
   return (
     <SidebarMenu>
       <SidebarMenuItem>
@@ -764,14 +774,14 @@ const ChatSidebarUserDropdown = () => {
               onClick={() => navigate("/profile")}
               className="flex items-center gap-2"
             >
-              <User className="h-4 w-4" />
+              <ProfileIcon className="h-4 w-4" />
               View Profile
             </DropdownMenuItem>
             <DropdownMenuItem
               onClick={logout}
               className="flex items-center gap-2"
             >
-              <LogOut className="h-4 w-4" />
+              <SignOutIcon className="h-4 w-4" />
               Sign Out
             </DropdownMenuItem>
           </DropdownMenuContent>

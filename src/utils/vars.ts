@@ -1,15 +1,22 @@
 import type { EventDataType } from "@/types/api";
 import {
+  BetweenHorizonalStart,
   Brain,
   BrainCircuit,
+  CircleUserRound,
   FileSearch2,
+  Folder,
   Folders,
+  GalleryVertical,
   GalleryVerticalEnd,
   Globe,
-  Layers,
+  LogOut,
+  MessageCircle,
+  MessageCirclePlus,
   Save,
   Search,
   StretchHorizontal,
+  UserPlus,
 } from "lucide-react";
 
 export const ACCESS_TOKEN_KEY = "journey_ai_access_token";
@@ -100,10 +107,16 @@ export const COMPONENT_RENDER_DEFAULT_PROPS: Record<
 export const ICONS = {
   organization: GalleryVerticalEnd,
   organization_files: Folders,
-  workspace: Layers,
+  workspace: GalleryVertical,
   account: StretchHorizontal,
   workspace_memories: Brain,
+  workspace_files: Folder,
+  new_chat: MessageCircle,
   organization_memories: BrainCircuit,
+  add_user_to_organization: UserPlus,
+  create_organization: BetweenHorizonalStart,
+  profile: CircleUserRound,
+  sign_out: LogOut,
 };
 
 // Utility function to get an icon component from the ICONS map
