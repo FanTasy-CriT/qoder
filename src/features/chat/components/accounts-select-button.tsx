@@ -1,5 +1,5 @@
 import { getIcon } from "@/utils/vars";
-import { ChevronsUpDown, GalleryVerticalEnd } from "lucide-react";
+import { ChevronsUpDown } from "lucide-react";
 
 export const AccountSelectButton = ({
   accountName,

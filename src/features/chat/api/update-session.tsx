@@ -1,7 +1,7 @@
 import { api } from "@/libs/axios";
 import type { Session, Base } from "@/types/models";
 
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { z } from "zod";
 
 export const updateSessionInput = z.object({
@@ -49,8 +49,6 @@ type UseUpdateSessionMutationConfig = {
 export const useUpdateSession = ({
   mutationConfig,
 }: UseUpdateSessionMutationConfig) => {
-  const queryClient = useQueryClient();
-
   const { onSuccess, ...restConfig } = mutationConfig || {};
 
   return useMutation<Session & Base, Error, UpdateSessionMutationVariables>({

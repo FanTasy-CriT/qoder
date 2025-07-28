@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Folder } from "lucide-react";
 import { getIcon, ICONS } from "@/utils/vars";
 // FilesSidebar moved to features/files/files-sidebar.tsx
 import FilesSidebar from "@/features/files/files-sidebar";
@@ -9,11 +8,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useParams, NavLink, Outlet } from "react-router";
 import {
   CirclePlus,
-  MessageCircle,
   ChevronsUpDown,
-  Brain,
-  User,
-  LogOut,
   Check,
   X,
   Pen,
