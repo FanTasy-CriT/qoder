@@ -440,6 +440,9 @@ export const ChatSidebarSessionsGroupContent = ({
     title: string;
   } | null>(null);
 
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+
   const { data: sessions } = useListOrganizationAccountSessions({
     queryParams: {
       query: {
@@ -470,6 +473,15 @@ export const ChatSidebarSessionsGroupContent = ({
         toast.success("Chat renamed successfully");
         setEditingSessionId(null);
         setEditingTitle("");
+        queryClient.invalidateQueries({
+          queryKey: [
+            "organization",
+            organizationId,
+            "account",
+            accountId,
+            "sessions",
+          ],
+        });
       },
       onError: () => {
         toast.error("Failed to rename chat");
@@ -484,9 +496,19 @@ export const ChatSidebarSessionsGroupContent = ({
         setDeleteConfirmSession(null);
 
         // If the deleted session is the currently active session, navigate to the workspace home
-        if (sessionId === variables.sessionId) {
-          window.location.href = `/a/${accountId}`;
+        if (sessionId === variables.query.session_id) {
+          navigate(`/o/${organizationId}/a/${accountId}`);
         }
+
+        queryClient.invalidateQueries({
+          queryKey: [
+            "organization",
+            organizationId,
+            "account",
+            accountId,
+            "sessions",
+          ],
+        });
       },
       onError: () => {
         toast.error("Failed to delete chat");
@@ -526,7 +548,11 @@ export const ChatSidebarSessionsGroupContent = ({
       );
 
       updateSession.mutate({
-        sessionId: editingSessionId,
+        query: {
+          organization_id: organizationId!,
+          account_id: accountId!,
+          session_id: editingSessionId,
+        },
         data: { title: adjustedTitle },
       });
 
@@ -563,7 +589,13 @@ export const ChatSidebarSessionsGroupContent = ({
 
   const handleConfirmDelete = () => {
     if (deleteConfirmSession) {
-      deleteSession.mutate({ sessionId: deleteConfirmSession.id });
+      deleteSession.mutate({
+        query: {
+          organization_id: organizationId!,
+          account_id: accountId!,
+          session_id: deleteConfirmSession.id,
+        },
+      });
     }
   };
 

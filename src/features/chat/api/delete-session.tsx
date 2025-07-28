@@ -1,12 +1,28 @@
 import { api } from "@/libs/axios";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
-export type DeleteSessionMutationVariables = {
-  sessionId: string;
+type DeleteSessionQuery = {
+  organization_id: string;
+  account_id: string;
+  session_id: string;
 };
 
-export const deleteSessionApi = (sessionId: string): Promise<void> =>
-  api.delete(`/session/${sessionId}`);
+export type DeleteSessionMutationVariables = {
+  query: DeleteSessionQuery;
+};
+
+export const deleteSessionApi = ({
+  query,
+}: DeleteSessionMutationVariables): Promise<void> =>
+  api.delete(`/session/org-sessions/:sessionId`, {
+    urlParams: {
+      ":sessionId": query.session_id,
+    },
+    params: {
+      organization_id: query.organization_id,
+      account_id: query.account_id,
+    },
+  });
 
 type UseDeleteSessionMutationConfig = {
   mutationConfig?: {
@@ -22,19 +38,13 @@ type UseDeleteSessionMutationConfig = {
 export const useDeleteSession = ({
   mutationConfig,
 }: UseDeleteSessionMutationConfig = {}) => {
-  const queryClient = useQueryClient();
+  // const queryClient = useQueryClient();
 
   const { onSuccess, ...restConfig } = mutationConfig || {};
 
   return useMutation<void, Error, DeleteSessionMutationVariables>({
-    mutationFn: ({ sessionId }) => deleteSessionApi(sessionId),
+    mutationFn: ({ query }) => deleteSessionApi({ query }),
     onSuccess: (...args) => {
-      queryClient.invalidateQueries({
-        queryKey: ["sessions"],
-      });
-      queryClient.invalidateQueries({
-        queryKey: ["session"],
-      });
       onSuccess?.(...args);
     },
     ...restConfig,

@@ -11,15 +11,29 @@ export const updateSessionInput = z.object({
 
 export type UpdateSessionData = z.infer<typeof updateSessionInput>;
 
+export type UpdateSessionQuery = {
+  organization_id: string;
+  account_id: string;
+  session_id: string;
+};
 export type UpdateSessionMutationVariables = {
-  sessionId: string;
+  query: UpdateSessionQuery;
   data: UpdateSessionData;
 };
 
-export const updateSessionApi = (
-  sessionId: string,
-  data: UpdateSessionData
-): Promise<Session & Base> => api.patch(`/session/${sessionId}`, data);
+export const updateSessionApi = ({
+  query,
+  data,
+}: UpdateSessionMutationVariables): Promise<Session & Base> =>
+  api.patch(`/session/org-sessions/:sessionId`, data, {
+    urlParams: {
+      ":sessionId": query.session_id,
+    },
+    params: {
+      organization_id: query.organization_id,
+      account_id: query.account_id,
+    },
+  });
 
 type UseUpdateSessionMutationConfig = {
   mutationConfig?: {
@@ -40,14 +54,8 @@ export const useUpdateSession = ({
   const { onSuccess, ...restConfig } = mutationConfig || {};
 
   return useMutation<Session & Base, Error, UpdateSessionMutationVariables>({
-    mutationFn: ({ sessionId, data }) => updateSessionApi(sessionId, data),
+    mutationFn: ({ query, data }) => updateSessionApi({ query, data }),
     onSuccess: (...args) => {
-      queryClient.invalidateQueries({
-        queryKey: ["sessions"],
-      });
-      queryClient.invalidateQueries({
-        queryKey: ["session"],
-      });
       onSuccess?.(...args);
     },
     ...restConfig,
