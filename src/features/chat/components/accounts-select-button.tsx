@@ -13,11 +13,11 @@ export const AccountSelectButton = ({
   const WorkspaceIcon = getIcon("workspace");
   return (
     <>
-      <div className="bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-8 items-center justify-center rounded-lg">
+      <div className="flex aspect-square size-8 items-center justify-center rounded-lg">
         {icon ? (
           <img src={icon} className="size-4" />
         ) : (
-          <WorkspaceIcon className="size-4" />
+          <WorkspaceIcon className="size-4" color="#0d9488" />
         )}
       </div>
       <div className="flex flex-col gap-0.5 leading-none">

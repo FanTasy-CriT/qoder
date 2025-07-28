@@ -161,8 +161,8 @@ const ChatSidebarOrganization = ({
             size="lg"
             className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground hover:cursor-pointer"
           >
-            <div className="bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-8 items-center justify-center rounded-lg">
-              <OrganizationIcon className="size-4" />
+            <div className="bg-[#0d9488] flex aspect-square size-8 items-center justify-center rounded-lg">
+              <OrganizationIcon className="size-4" color="white" />
             </div>
             <div className="flex flex-col gap-0.5 leading-none">
               <span className="font-medium">{organization?.name}</span>
@@ -381,7 +381,7 @@ const ChatSidebarWorkspace = ({
       <DropdownMenuTrigger asChild>
         <SidebarMenuButton
           size="lg"
-          className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+          className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground hover:cursor-pointer"
         >
           <AccountSelectButton
             accountName={account?.name || ""}
