@@ -605,9 +605,9 @@ export const ChatSidebarSessionsGroupContent = ({
 
   return (
     <>
-      <SidebarGroup>
+      <SidebarGroup className="flex-1 min-h-0">
         <SidebarGroupLabel>SESSION HISTORY</SidebarGroupLabel>
-        <SidebarGroupContent>
+        <SidebarGroupContent className="overflow-y-auto flex-1 min-h-0">
           <SidebarMenu>
             {sessions &&
               sessions.map((item) => (
@@ -1026,7 +1026,7 @@ export const ChatLayout = () => {
       >
         <Sidebar>
           <SidebarHeader />
-          <SidebarContent className="p-1">
+          <SidebarContent className="p-1 overflow-x-hidden flex flex-col">
             <ChatSidebarOrganization organizationId={organizationId!} />
             <ChatSidebarOrganizationSection
               onOpenOrganizationFiles={handleOpenOrganizationFiles}
