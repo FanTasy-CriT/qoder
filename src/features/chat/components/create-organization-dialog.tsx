@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useCreateOrganization } from "@/features/chat/api/create-organization";
+import { useNavigate } from "react-router";
 
 interface CreateOrganizationDialogProps {
   isOpen: boolean;
@@ -23,6 +24,7 @@ export const CreateOrganizationDialog = ({
   isOpen,
   onClose,
 }: CreateOrganizationDialogProps) => {
+  const navigate = useNavigate();
   const [formData, setFormData] = useState({
     organizationName: "",
     organizationDescription: "",
@@ -35,7 +37,8 @@ export const CreateOrganizationDialog = ({
       onSuccess: (data) => {
         toast.success("Organization created successfully!");
         console.log("Organization created:", data);
-        handleCancel(); // Reset form and close dialog
+        onClose(); // Reset form and close dialog
+        navigate(`/o/${data.organization.id}/a/${data.account.id}`);
       },
       onError: (error) => {
         toast.error("Failed to create organization. Please try again.");

@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/libs/axios";
 import { type MutationConfig } from "@/libs/react-query";
-import type { Base, Organization } from "@/types/models";
+import type { Account, Base, Organization } from "@/types/models";
 
 type CreateOrganizationData = {
   name: string;
@@ -10,7 +10,10 @@ type CreateOrganizationData = {
   account_description: string | null;
 };
 
-export type CreateOrganizationResponse = Organization & Base;
+export type CreateOrganizationResponse = {
+  organization: Organization & Base;
+  account: Account & Base;
+};
 
 export const createOrganizationApi = (
   data: CreateOrganizationData
