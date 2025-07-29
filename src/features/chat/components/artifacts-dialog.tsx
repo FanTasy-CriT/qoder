@@ -26,6 +26,8 @@ import { useEffect, useState } from "react";
 import { useDeleteArtifact } from "../api/delete-artifact";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { useParams } from "react-router";
+
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -49,6 +51,7 @@ const CopyToWorkspaceArtifactDialog = ({
   accountId: string;
   artifact: Artifact & { id: string };
 }) => {
+  const { organizationId } = useParams();
   const [selectedWorkspace, setSelectedWorkspace] = useState<
     null | (Account & { id: string })
   >(null);
@@ -93,6 +96,7 @@ const CopyToWorkspaceArtifactDialog = ({
         ...artifact,
         account_id: selectedWorkspace.id,
         origin_type: "User",
+        organization_id: organizationId, // Always include organization_id
       });
     }
   };

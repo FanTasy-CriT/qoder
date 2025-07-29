@@ -138,11 +138,11 @@ export const ArtifactFormModal = ({
         ...data,
         origin_type: "User",
         is_parent: false,
+        organization_id: organizationId, // Always pass organization_id
       };
 
       if (isOrganizationScoped) {
         createData.is_organization_scoped = true;
-        createData.organization_id = organizationId;
       } else {
         createData.account_id = accountId;
       }
