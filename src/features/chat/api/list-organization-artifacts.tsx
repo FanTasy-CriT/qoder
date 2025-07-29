@@ -6,28 +6,42 @@ import type { Artifact } from "@/types/models";
 
 export type ListOrganizationArtifactsResponse = Artifact & { id: string };
 
-export const listOrganizationArtifacts = (): Promise<
-  ListOrganizationArtifactsResponse[]
-> => {
-  return api.get("/artifact/organization");
+type ListOrganizationArtifactsParams = {
+  organizationId: string;
 };
 
-export const listOrganizationArtifactsQueryOptions = () => {
+export const listOrganizationArtifacts = ({
+  organizationId,
+}: ListOrganizationArtifactsParams): Promise<
+  ListOrganizationArtifactsResponse[]
+> => {
+  return api.get("/artifact/organization/:organization_id", {
+    urlParams: {
+      ":organization_id": organizationId,
+    },
+  });
+};
+
+export const listOrganizationArtifactsQueryOptions = ({
+  organizationId,
+}: ListOrganizationArtifactsParams) => {
   return queryOptions({
-    queryKey: ["organization-artifacts"],
-    queryFn: () => listOrganizationArtifacts(),
+    queryKey: ["organization-artifacts", organizationId],
+    queryFn: () => listOrganizationArtifacts({ organizationId }),
   });
 };
 
 type UseListOrganizationArtifactsOptions = {
+  queryParams: ListOrganizationArtifactsParams;
   queryConfig?: QueryConfig<typeof listOrganizationArtifactsQueryOptions>;
 };
 
 export const useListOrganizationArtifacts = ({
+  queryParams,
   queryConfig,
-}: UseListOrganizationArtifactsOptions = {}) => {
+}: UseListOrganizationArtifactsOptions) => {
   return useQuery({
-    ...listOrganizationArtifactsQueryOptions(),
+    ...listOrganizationArtifactsQueryOptions(queryParams),
     ...queryConfig,
   });
 };

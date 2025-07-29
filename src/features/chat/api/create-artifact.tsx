@@ -15,6 +15,7 @@ export type CreateArtifactData = {
   assistant_id?: string | null;
   account_id?: string | null;
   is_organization_scoped?: boolean;
+  organization_id?: string | null;
 };
 
 export const createArtifactApi = (

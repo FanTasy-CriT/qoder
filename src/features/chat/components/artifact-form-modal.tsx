@@ -25,6 +25,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import type { Artifact } from "@/types/models";
 import { useEffect } from "react";
+import { useParams } from "react-router";
 
 const artifactFormSchema = z.object({
   type: z.string().min(1, "Type is required"),
@@ -66,6 +67,7 @@ export const ArtifactFormModal = ({
   mode,
   isOrganizationScoped = false,
 }: ArtifactFormModalProps) => {
+  const { organizationId } = useParams();
   const queryClient = useQueryClient();
 
   const {
@@ -140,6 +142,7 @@ export const ArtifactFormModal = ({
 
       if (isOrganizationScoped) {
         createData.is_organization_scoped = true;
+        createData.organization_id = organizationId;
       } else {
         createData.account_id = accountId;
       }

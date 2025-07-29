@@ -29,6 +29,7 @@ import { toast } from "sonner";
 import { ArtifactFormModal } from "./artifact-form-modal";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { useParams } from "react-router";
 
 const DeleteArtifactDialog = ({
   artifactId,
@@ -171,6 +172,7 @@ export const EnhancedArtifactsDialog = ({
   defaultTab = "workspace",
   mode = "both",
 }: EnhancedArtifactsDialogProps) => {
+  const { organizationId } = useParams();
   const [searchQuery, setSearchQuery] = useState("");
   const [formModalOpen, setFormModalOpen] = useState(false);
   const [editingArtifact, setEditingArtifact] = useState<
@@ -196,8 +198,14 @@ export const EnhancedArtifactsDialog = ({
 
   // Organization artifacts
   const organizationArtifacts = useListOrganizationArtifacts({
+    queryParams: {
+      organizationId: organizationId!,
+    },
     queryConfig: {
-      enabled: isOpen && (mode === "both" || mode === "organization-only"),
+      enabled:
+        !!organizationId &&
+        isOpen &&
+        (mode === "both" || mode === "organization-only"),
     },
   });
 
