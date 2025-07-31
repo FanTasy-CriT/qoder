@@ -1,5 +1,5 @@
 /* eslint-disable react-hooks/exhaustive-deps */
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLoaderData, useSearchParams } from "react-router";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -35,7 +35,7 @@ export const Chat = () => {
   const { onClearContainer } = useComponent();
   const [newUserMessage, setNewUserMessage] = useState<string | null>(null);
   const [newUserFiles, setNewUserFiles] = useState<File[] | null>(null);
-
+  const messagesEndRef = useRef<HTMLDivElement>(null);
   // For temporary sessions, show fake initial message immediately
   const showFakeInitialMessage = isTemporarySession;
 
@@ -192,11 +192,17 @@ export const Chat = () => {
                 accountId={accountId}
                 sessionId={sessionId}
                 organizationId={organizationId}
+                handleScrollToBottom={() => {
+                  messagesEndRef.current?.scrollIntoView({
+                    behavior: "smooth",
+                  });
+                }}
                 // flush={flush}
                 // currentKeyRef={currentKeyRef}
                 // handlePushMessageToBatch={handlePushMessageToBatch}
               />
             )}
+            <div ref={messagesEndRef} />
           </div>
         </div>
 

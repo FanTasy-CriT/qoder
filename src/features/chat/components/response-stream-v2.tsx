@@ -5,7 +5,7 @@ import { buildMessageSchemaFromEvent } from "@/utils/build-message-schema";
 import { createPage } from "@/utils/dynamic-rendering/service";
 import { eventComponentRender } from "@/utils/event-component-rendering";
 import { useQueryClient } from "@tanstack/react-query";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const getGroupKey = (e: Event) => {
   // We only care about agent responses
@@ -17,7 +17,12 @@ const getGroupKey = (e: Event) => {
   return null;
 };
 
-const useStreamingBatcher = (queryKey: unknown[], sessionId: string) => {
+const useStreamingBatcher = (
+  queryKey: unknown[],
+  sessionId: string,
+  handleScrollToBottom: () => void,
+  handleSetContainerHeight: (height: string) => void
+) => {
   const { lastJsonMessage } = useSessionWebSocket(sessionId);
 
   const { currentComponent, onCurrentComponentChange } = useComponent();
@@ -47,15 +52,26 @@ const useStreamingBatcher = (queryKey: unknown[], sessionId: string) => {
   useEffect(() => {
     const ev = lastJsonMessage as Event | null;
     if (!ev) return;
-    console.log(ev);
+
     const k = getGroupKey(ev);
     if (currentKeyRef.current && currentKeyRef.current !== k) {
       // kind changed → flush old batch first
       flush();
     }
 
+    if (ev.event === "processing_session") {
+      handleScrollToBottom();
+      handleSetContainerHeight("h-[10vh]");
+    }
+
+    if (ev.data?.type === "agent_switch") {
+      handleScrollToBottom();
+      handleSetContainerHeight("h-[10vh]");
+    }
+
     if (ev.data?.type === "done") {
       flush();
+      handleSetContainerHeight("h-[10vh]");
       return;
     }
 
@@ -95,6 +111,7 @@ export const ResponseStreamV2 = ({
   accountId,
   sessionId,
   organizationId,
+  handleScrollToBottom,
 }: // flush,
 // currentKeyRef,
 // handlePushMessageToBatch,
@@ -102,6 +119,7 @@ export const ResponseStreamV2 = ({
   accountId: string;
   sessionId: string;
   organizationId: string;
+  handleScrollToBottom: () => void;
   // flush: (newMessage?: ReturnType<typeof buildMessageSchemaFromEvent>) => void;
   // currentKeyRef: React.RefObject<"FUNCTION" | "TOKEN" | "MESSAGE" | null>;
   // handlePushMessageToBatch: (
@@ -160,6 +178,10 @@ export const ResponseStreamV2 = ({
   //   // eslint-disable-next-line react-hooks/exhaustive-deps
   // }, [lastJsonMessage]);
 
+  const [containerHeight, setContainerHeight] = useState("");
+  const handleSetContainerHeight = (height: string) => {
+    setContainerHeight(height);
+  };
   const { currentComponent } = useStreamingBatcher(
     [
       "organization",
@@ -170,8 +192,14 @@ export const ResponseStreamV2 = ({
       sessionId,
       "messages",
     ],
-    sessionId
+    sessionId,
+    handleScrollToBottom,
+    handleSetContainerHeight
   );
 
-  return <>{currentComponent && createPage(currentComponent)}</>;
+  return (
+    <div className={`${containerHeight} transition-all duration-300`}>
+      {createPage(currentComponent)}
+    </div>
+  );
 };
