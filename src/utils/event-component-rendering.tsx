@@ -219,6 +219,7 @@ export const eventComponentRender = ({
   if (event.event === "agent_response") {
     switch (data.type) {
       case "agent_switch": {
+        console.log("rendering agent_switch");
         return {
           type: "ChatLoading",
           data: {
@@ -228,6 +229,7 @@ export const eventComponentRender = ({
       }
       case "token": {
         const data = event as AgentResponseToken;
+        console.log("rendering token");
         return {
           type: "ChatBubble",
           data: {
@@ -240,6 +242,7 @@ export const eventComponentRender = ({
       }
       case "function_call": {
         const data = event.data as FunctionCall;
+        console.log("rendering function_call");
         if (data.name === "web_search") {
           const args = JSON5.parse(data.arguments) as WebSearchArguments;
 
@@ -254,6 +257,7 @@ export const eventComponentRender = ({
               type: "EnhancedWebSearchIndicator",
               data: {
                 ...curComponent.data,
+                title: "Searching the web...",
                 searchTerm: args.search_term,
                 isSearching: true,
                 hasMoreSearches: true,
@@ -276,6 +280,7 @@ export const eventComponentRender = ({
           };
         }
         if (data.name === "search_artifacts") {
+          console.log("rendering search_artifacts");
           return {
             type: "ToolCallIndicatorBadge",
             data: {
@@ -285,6 +290,7 @@ export const eventComponentRender = ({
           };
         }
         if (data.name === "save_artifact") {
+          console.log("rendering save_artifact");
           return {
             type: "ToolCallIndicatorBadge",
             data: {
@@ -296,12 +302,14 @@ export const eventComponentRender = ({
         break;
       }
       case "function_call_output": {
+        console.log("rendering function_call_output");
         if (prevEvent?.data.type !== "function_call") return null;
         const prevData = prevEvent.data as FunctionCall;
         const data = event.data as FunctionCallOutput;
         const props = defaultProps[prevData.name];
 
         if (prevData.name === "web_search") {
+          console.log("specifically the web_search output");
           const output = JSON5.parse(data.output) as WebSearchOutput;
           const args = JSON5.parse(prevData.arguments) as WebSearchArguments;
 
@@ -320,7 +328,8 @@ export const eventComponentRender = ({
               data: {
                 ...curComponent.data,
                 searchTerm: args.search_term,
-                isSearching: false,
+                title: "Searching the web...",
+                isSearching: true,
                 results: [
                   ...curComponent.data.results,
                   ...(output.results || []),
@@ -346,6 +355,7 @@ export const eventComponentRender = ({
           };
         }
         if (prevData.name === "save_artifact") {
+          console.log("specifically the save_artifact output");
           // const output = JSON5.parse(data.output) as SaveArtifactOutput;
           return {
             type: "ToolCallIndicatorBadge",
@@ -357,6 +367,7 @@ export const eventComponentRender = ({
           };
         }
         if (prevData.name === "search_artifacts") {
+          console.log("specifically the search_artifacts output");
           // const output = JSON5.parse(data.output) as SearchArtifactOutput;
           return {
             type: "ToolCallIndicatorBadge",
@@ -370,9 +381,11 @@ export const eventComponentRender = ({
         return null;
       }
       case "done": {
+        console.log("rendering done");
         return curComponent;
       }
     }
   }
+  console.log({ msg: "rendering none", event });
   return null;
 };
