@@ -168,7 +168,7 @@ export const ResponseStreamV2 = ({
     // if tokens are done, we need to create a new chat bubble component
     // to push to the container
     if (currentKeyRef.current === "TOKEN") {
-      console.log("Push tokens to container");
+      // console.log("Push tokens to container");
       const newChatBubble: IComponent = {
         type: "ChatBubble",
         data: {
@@ -190,10 +190,10 @@ export const ResponseStreamV2 = ({
 
     if (currentKeyRef.current === "FUNCTION") {
       if (currentComponent !== null) {
-        console.log("Set isSearching to false");
+        // console.log("Set isSearching to false");
         currentComponent.data.isSearching = false;
         currentComponent.data.hasMoreSearches = true;
-        currentComponent.data.title = "Searched the web!";
+        currentComponent.data.title = "Searched the Web";
       }
     }
 
@@ -206,10 +206,10 @@ export const ResponseStreamV2 = ({
     if (!event) return;
 
     if (
-      event.event === "processing_session" ||
-      event.data.type === "agent_switch"
+      event.event === "processing_session"
+      // event.data.type === "agent_switch"
     ) {
-      handleScrollToBottom();
+      // handleScrollToBottom();
       setContainerHeight("h-[50vh]");
     }
 
@@ -241,9 +241,9 @@ export const ResponseStreamV2 = ({
       event: event,
       prevEvent: prevEventRef.current,
     });
-    if (currentKeyRef.current === "FUNCTION") {
-      console.log({ newComponent });
-    }
+    // if (currentKeyRef.current === "FUNCTION") {
+    //   console.log({ newComponent });
+    // }
     onCurrentComponentChange(newComponent);
 
     // agent_switch event changed
@@ -263,6 +263,10 @@ export const ResponseStreamV2 = ({
     if (!message) return;
     handlePushMessageToBatch(message);
   }, [lastJsonMessage]);
+
+  useEffect(() => {
+    handleScrollToBottom();
+  }, [containerHeight]);
 
   const memoizedContainerPage = useMemo(
     () => createPage(container),
