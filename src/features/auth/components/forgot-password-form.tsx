@@ -6,6 +6,7 @@ import {
   Mail,
   Lock,
   CheckCircle,
+  KeyRound,
 } from "lucide-react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -18,6 +19,7 @@ import {
   FormLabel,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { CodeInput } from "@/components/ui/code-input";
 import { Form } from "@/components/ui/react-hook-form-wrapper";
 import { resolveAxiosError } from "@/utils/resolve-error";
 
@@ -47,7 +49,9 @@ export const ForgotPasswordForm = ({
   const requestResetMutation = useRequestPasswordReset({
     mutationConfig: {
       onSuccess: (data) => {
-        setSuccessMessage(data.message || "Password reset email sent!");
+        setSuccessMessage(
+          data.message || "Check your email for a 6-digit reset code"
+        );
         setErrorMessage(null);
         setStep("reset");
       },
@@ -63,8 +67,8 @@ export const ForgotPasswordForm = ({
     mutationConfig: {
       onSuccess: (data) => {
         setSuccessMessage(
-          data.message + ". Going back to login." ||
-            "Password reset successfully! Going back to login."
+          data.message + " Please log in." ||
+            "Password reset successful! Please log in."
         );
         setErrorMessage(null);
         setIsResetSuccessful(true);
@@ -88,13 +92,16 @@ export const ForgotPasswordForm = ({
     requestResetMutation.mutate(formValues);
   };
 
-  const handleResetSubmit = (formValues: { new_password: string }) => {
+  const handleResetSubmit = (formValues: {
+    reset_code: string;
+    new_password: string;
+  }) => {
     setErrorMessage(null);
     setSuccessMessage(null);
 
     const resetData: ResetForgottenPasswordData = {
       email,
-      reset_token: "temporary-token", // Arbitrary value as requested
+      reset_code: formValues.reset_code,
       new_password: formValues.new_password,
     };
 
@@ -197,7 +204,7 @@ export const ForgotPasswordForm = ({
     );
   }
 
-  // Step 2: New password input
+  // Step 2: Code and password input
   return (
     <>
       {errorMessage && (
@@ -214,136 +221,185 @@ export const ForgotPasswordForm = ({
       )}
       <div className="mb-6">
         <h3 className="text-lg font-semibold text-gray-900 mb-2">
-          Set new password
+          Reset your password
         </h3>
         <p className="text-sm text-gray-600">
-          Enter your new password for{" "}
-          <span className="font-medium">{email}</span>
+          Enter the 6-digit code sent to{" "}
+          <span className="font-medium">{email}</span> and your new password.
         </p>
       </div>
       <Form
         key="password-reset-form"
         onSubmit={handleResetSubmit}
         schema={z.object({
+          reset_code: z
+            .string()
+            .regex(/^\d{6}$/, "Please enter a valid 6-digit code."),
           new_password: z
             .string()
             .min(8, "Password must be at least 8 characters long."),
         })}
         options={{
           defaultValues: {
+            reset_code: "",
             new_password: "",
           },
         }}
       >
-        {({ control }) => (
-          <div className="space-y-6">
-            <FormField
-              control={control}
-              name="new_password"
-              render={({ field, fieldState: { error } }) => (
-                <FormItem>
-                  <FormLabel className="text-sm font-medium text-gray-700">
-                    New Password
-                  </FormLabel>
-                  <FormControl>
-                    <div className="relative">
-                      <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
-                      <Input
-                        type={showNewPassword ? "text" : "password"}
-                        placeholder="Enter your new password"
-                        className="pl-10 pr-10 h-12 border-gray-300 focus:border-gray-400 focus:ring-gray-400"
-                        endIcon={
-                          showNewPassword ? (
-                            <EyeClosed
-                              className={`text-gray-400 ${
-                                isResetSuccessful
-                                  ? "cursor-not-allowed"
-                                  : "hover:text-gray-600 cursor-pointer"
-                              }`}
-                              onClick={() =>
-                                !isResetSuccessful && setShowNewPassword(false)
-                              }
-                            />
-                          ) : (
-                            <EyeIcon
-                              className={`text-gray-400 ${
-                                isResetSuccessful
-                                  ? "cursor-not-allowed"
-                                  : "hover:text-gray-600 cursor-pointer"
-                              }`}
-                              onClick={() =>
-                                !isResetSuccessful && setShowNewPassword(true)
-                              }
-                            />
-                          )
-                        }
-                        {...field}
+        {({ control, setValue, watch }) => {
+          const codeValue = watch("reset_code") || "";
+
+          return (
+            <div className="space-y-6">
+              <FormField
+                control={control}
+                name="reset_code"
+                render={({ fieldState: { error } }) => (
+                  <FormItem>
+                    <FormLabel className="text-sm font-medium text-gray-700">
+                      <div className="flex items-center gap-2">
+                        <KeyRound className="h-4 w-4" />
+                        Verification Code
+                      </div>
+                    </FormLabel>
+                    <FormControl>
+                      <CodeInput
+                        value={codeValue}
+                        onChange={(value) => setValue("reset_code", value)}
                         disabled={
                           isResetSuccessful || resetPasswordMutation.isPending
                         }
+                        className="mt-2"
                       />
-                    </div>
-                  </FormControl>
-                  {error?.message && (
-                    <FormDescription className="text-red-500 text-sm">
-                      {error.message}
-                    </FormDescription>
-                  )}
-                </FormItem>
-              )}
-            />
+                    </FormControl>
+                    {error?.message && (
+                      <FormDescription className="text-red-500 text-sm text-center">
+                        {error.message}
+                      </FormDescription>
+                    )}
+                  </FormItem>
+                )}
+              />
 
-            <Button
-              type="submit"
-              disabled={isResetSuccessful || resetPasswordMutation.isPending}
-              className="w-full h-12 bg-gray-900 hover:bg-gray-800 text-white font-semibold text-base"
-            >
-              {resetPasswordMutation.isPending ? (
-                <div className="flex items-center">
-                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                  Resetting Password...
-                </div>
-              ) : isResetSuccessful ? (
-                "Password Reset Successfully"
-              ) : (
-                "Reset Password"
-              )}
-            </Button>
+              <FormField
+                control={control}
+                name="new_password"
+                render={({ field, fieldState: { error } }) => (
+                  <FormItem>
+                    <FormLabel className="text-sm font-medium text-gray-700">
+                      New Password
+                    </FormLabel>
+                    <FormControl>
+                      <div className="relative">
+                        <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+                        <Input
+                          type={showNewPassword ? "text" : "password"}
+                          placeholder="Enter your new password"
+                          className="pl-10 pr-10 h-12 border-gray-300 focus:border-gray-400 focus:ring-gray-400"
+                          endIcon={
+                            showNewPassword ? (
+                              <EyeClosed
+                                className={`text-gray-400 ${
+                                  isResetSuccessful
+                                    ? "cursor-not-allowed"
+                                    : "hover:text-gray-600 cursor-pointer"
+                                }`}
+                                onClick={() =>
+                                  !isResetSuccessful &&
+                                  setShowNewPassword(false)
+                                }
+                              />
+                            ) : (
+                              <EyeIcon
+                                className={`text-gray-400 ${
+                                  isResetSuccessful
+                                    ? "cursor-not-allowed"
+                                    : "hover:text-gray-600 cursor-pointer"
+                                }`}
+                                onClick={() =>
+                                  !isResetSuccessful && setShowNewPassword(true)
+                                }
+                              />
+                            )
+                          }
+                          {...field}
+                          disabled={
+                            isResetSuccessful || resetPasswordMutation.isPending
+                          }
+                        />
+                      </div>
+                    </FormControl>
+                    {error?.message && (
+                      <FormDescription className="text-red-500 text-sm">
+                        {error.message}
+                      </FormDescription>
+                    )}
+                  </FormItem>
+                )}
+              />
 
-            <div className="text-center space-x-4">
-              <button
-                type="button"
-                onClick={() => {
-                  setStep("email");
-                  setErrorMessage(null);
-                  setSuccessMessage(null);
-                  setIsResetSuccessful(false);
-                }}
-                disabled={isResetSuccessful}
-                className={`text-sm underline ${
-                  isResetSuccessful
-                    ? "text-gray-400 cursor-not-allowed"
-                    : "text-gray-600 hover:text-gray-800"
-                }`}
+              <Button
+                type="submit"
+                disabled={
+                  isResetSuccessful ||
+                  resetPasswordMutation.isPending ||
+                  codeValue.length !== 6
+                }
+                className="w-full h-12 bg-gray-900 hover:bg-gray-800 text-white font-semibold text-base"
               >
-                Back to Email
-              </button>
-              <span className="text-gray-300">|</span>
-              <button
-                type="button"
-                onClick={onBackToLogin}
-                disabled={isResetSuccessful}
-                className={`text-sm underline ${
-                  isResetSuccessful
-                    ? "text-gray-400 cursor-not-allowed"
-                    : "text-gray-600 hover:text-gray-800"
-                }`}
-              >
-                Back to Login
-              </button>
+                {resetPasswordMutation.isPending ? (
+                  <div className="flex items-center">
+                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                    Resetting Password...
+                  </div>
+                ) : isResetSuccessful ? (
+                  "Password Reset Successfully"
+                ) : (
+                  "Reset Password"
+                )}
+              </Button>
+
+              <div className="text-center space-x-4">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setStep("email");
+                    setErrorMessage(null);
+                    setSuccessMessage(null);
+                    setIsResetSuccessful(false);
+                  }}
+                  disabled={isResetSuccessful}
+                  className={`text-sm underline ${
+                    isResetSuccessful
+                      ? "text-gray-400 cursor-not-allowed"
+                      : "text-gray-600 hover:text-gray-800"
+                  }`}
+                >
+                  Back to Email
+                </button>
+                <span className="text-gray-300">|</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setErrorMessage(null);
+                    setSuccessMessage(null);
+                    requestResetMutation.mutate({ email });
+                  }}
+                  disabled={requestResetMutation.isPending || isResetSuccessful}
+                  className={`text-sm underline ${
+                    requestResetMutation.isPending || isResetSuccessful
+                      ? "text-gray-400 cursor-not-allowed"
+                      : "text-gray-600 hover:text-gray-800"
+                  }`}
+                >
+                  {requestResetMutation.isPending
+                    ? "Sending..."
+                    : "Resend Code"}
+                </button>
+              </div>
             </div>
-          </div>
-        )}
+          );
+        }}
       </Form>
     </>
   );
