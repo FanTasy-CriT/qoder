@@ -51,6 +51,11 @@ export function SubscriptionSuccess() {
         <p className="mb-2 text-lg">
           Your current plan: <b>{data?.plan || "Unknown"}</b>
         </p>
+        {data?.plan_type && (
+          <p className="mb-2 text-lg">
+            Billing: <b>{data.plan_type} billing</b>
+          </p>
+        )}
         <p className="mb-6 text-green-700">
           Status: <b>{data?.status || "Unknown"}</b>
         </p>

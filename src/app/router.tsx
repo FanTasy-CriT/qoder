@@ -11,6 +11,7 @@ import {
   SubscriptionSuccess,
   SubscriptionCancel,
 } from "../features/subscription/SubscriptionResultPages";
+import { PricingPage } from "../features/subscription/PricingPage";
 
 import { loader as chatMessagesLoader } from "@/features/chat/loaders/chat-messages-loader";
 
@@ -68,6 +69,14 @@ const createAppRouter = (queryClient: QueryClient) =>
           ),
         },
       ],
+    },
+    {
+      path: "/pricing",
+      element: (
+        <ProtectedRoute>
+          <PricingPage />
+        </ProtectedRoute>
+      ),
     },
     {
       path: "/subscription/success",
