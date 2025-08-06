@@ -1,8 +1,8 @@
-import axios from "axios";
+import { createCheckoutSession } from "./subscription";
 
 const API_BASE_URL = import.meta.env.VITE_BASE_URL;
 
-export async function startStripeCheckout() {
+export async function startStripeCheckout(planType: "monthly" | "yearly" = "monthly") {
   // Get the access token from localStorage (or useAuth if in a React component)
   const token = localStorage.getItem("journey_ai_access_token");
   if (!API_BASE_URL) {
@@ -11,14 +11,16 @@ export async function startStripeCheckout() {
   if (!token) {
     throw new Error("No access token found. Please log in.");
   }
-  const { checkout_url } = await axios
-    .post(
-      `${API_BASE_URL}/subscription/create-checkout-session`,
-      {},
-      {
-        headers: { Authorization: `Bearer ${token}` },
-      }
-    )
-    .then((res) => res.data);
-  window.location.href = checkout_url;
+  
+  try {
+    const session = await createCheckoutSession(planType);
+    if (session.error) {
+      throw new Error(session.error);
+    }
+    window.location.href = session.checkout_url;
+  } catch (error) {
+    console.error('Failed to start checkout:', error);
+    // Add user-friendly error handling
+    throw new Error('Failed to start checkout. Please try again.');
+  }
 }
