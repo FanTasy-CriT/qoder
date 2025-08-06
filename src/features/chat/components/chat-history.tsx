@@ -148,6 +148,14 @@ export const ChatHistory = ({
     }
   }, [messages, groupedMessages]);
 
+  useEffect(() => {
+    if (messages?.length) {
+      if (messages[messages.length - 1].sender === "user") {
+        messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+      }
+    }
+  }, [messages]);
+
   if (!messages) return;
 
   return (
