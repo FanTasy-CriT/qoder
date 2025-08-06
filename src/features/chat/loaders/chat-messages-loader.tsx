@@ -1,10 +1,11 @@
 import { QueryClient } from "@tanstack/react-query";
 import type { LoaderFunctionArgs } from "react-router";
-import { listMessagesQueryOptions } from "../api/list-messages";
+import { listOrganizationAccountSessionMessagesQueryOptions } from "../api/list-organization-account-session-messages";
 
 export const loader =
   (queryClient: QueryClient) =>
   async ({ params, request }: LoaderFunctionArgs) => {
+    const organizationId = params.organizationId as string;
     const accountId = params.accountId as string;
     const sessionId = params.sessionId as string;
 
@@ -16,14 +17,15 @@ export const loader =
     // Only fetch messages for real sessions, not temporary ones
     if (!isTemporary) {
       await queryClient.ensureQueryData(
-        listMessagesQueryOptions({
+        listOrganizationAccountSessionMessagesQueryOptions({
           query: {
-            account_id: accountId,
-            session_id: sessionId,
+            organizationId: organizationId,
+            accountId: accountId,
+            sessionId: sessionId,
           },
         })
       );
     }
 
-    return { accountId, sessionId };
+    return { organizationId, accountId, sessionId };
   };

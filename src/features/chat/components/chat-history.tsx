@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef } from "react";
+import { useParams } from "react-router";
 import { MessageComponentRender } from "@/utils/message-component-render";
 
 import {
-  useListMessages,
-  type ListMessagesResponse,
-} from "../api/list-messages";
+  useListOrganizationAccountSessionMessages,
+  type ListOrganizationAccountSessionMessagesResponse,
+} from "../api/list-organization-account-session-messages";
 
 import { WebSearchToolCallContent } from "./web-search-tool-call-content";
 import type {
@@ -24,12 +25,14 @@ export type Bucket<T> = {
   items: T[];
 };
 
-function groupToolCalls(messages?: ListMessagesResponse[]) {
+function groupToolCalls(
+  messages?: ListOrganizationAccountSessionMessagesResponse[]
+) {
   if (!messages) return [];
 
   // Output
-  const out: Bucket<ListMessagesResponse>[] = [];
-  let buffer: ListMessagesResponse[] = [];
+  const out: Bucket<ListOrganizationAccountSessionMessagesResponse>[] = [];
+  let buffer: ListOrganizationAccountSessionMessagesResponse[] = [];
   let bufferType: FunctionCallNames | null = null;
 
   const flushBuffer = () => {
@@ -94,7 +97,7 @@ const SearchGroupComponent = ({
   items,
 }: {
   type: "web_search" | "save_artifact" | "search_artifacts" | null;
-  items: ListMessagesResponse[];
+  items: ListOrganizationAccountSessionMessagesResponse[];
 }) => {
   if (type === "web_search") {
     return <WebSearchToolCallContent queries={items} />;
@@ -116,13 +119,15 @@ export const ChatHistory = ({
   accountId: string;
   sessionId: string;
 }) => {
-  // Fetch past messages from database
+  const { organizationId } = useParams();
 
-  const { data: messages } = useListMessages({
+  // Fetch past messages from database
+  const { data: messages } = useListOrganizationAccountSessionMessages({
     queryParams: {
       query: {
-        account_id: accountId,
-        session_id: sessionId,
+        organizationId: organizationId!,
+        accountId: accountId,
+        sessionId: sessionId,
       },
     },
   });
@@ -142,6 +147,14 @@ export const ChatHistory = ({
       hasInitiallyScrolled.current = true;
     }
   }, [messages, groupedMessages]);
+
+  useEffect(() => {
+    if (messages?.length) {
+      if (messages[messages.length - 1].sender === "user") {
+        messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+      }
+    }
+  }, [messages]);
 
   if (!messages) return;
 

@@ -7,7 +7,7 @@ export type ComponentContextType = {
   webSearchContainer: IComponent;
   onCurrentComponentChange: (component: IComponent | null) => void;
   onToolCallComponentChange: (component: IComponent) => void;
-  onAddCurrentComponentToContainer: () => void;
+  onAddCurrentComponentToContainer: (component: IComponent | null) => void;
   onClearContainer: () => void;
 };
 
@@ -75,18 +75,32 @@ export const ComponentProvider = ({
       onCurrentComponentChange: (component: IComponent | null) => {
         setCurrentComponent(component);
       },
-      onAddCurrentComponentToContainer: () => {
-        setContainer((prev) => {
-          if (!currentComponent) return prev;
-          return {
-            ...prev,
-            data: {
-              ...prev.data,
-              items: [...(prev.data.items || []), currentComponent],
-            },
-          };
-        });
-        setCurrentComponent(null);
+      onAddCurrentComponentToContainer: (component: IComponent | null) => {
+        if (component) {
+          setContainer((prev) => {
+            return {
+              ...prev,
+              data: {
+                ...prev.data,
+                items: [...(prev.data.items || []), component],
+              },
+            };
+          });
+
+          return;
+        } else {
+          if (!currentComponent) return;
+          setContainer((prev) => {
+            return {
+              ...prev,
+              data: {
+                ...prev.data,
+                items: [...(prev.data.items || []), currentComponent],
+              },
+            };
+          });
+          setCurrentComponent(null);
+        }
       },
       onClearContainer: () => {
         setContainer((prev) => {

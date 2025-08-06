@@ -4,15 +4,13 @@ import { ACCESS_TOKEN_KEY, API_KEY } from "@/utils/vars";
 import { useUser } from "@/libs/auth";
 import type { AuthTokens } from "@/types/api";
 import type { User } from "@/types/models";
-import { useListAccounts } from "@/features/chat/api/list-accounts";
-import { useListSessions } from "@/features/chat/api/list-sessions";
 
 type AuthUserContext = {
   user: User | null;
   accessToken: string | null;
   apiKey: string | null;
-  accountId: string | null;
-  sessionId: string | null;
+  // accountId: string | null;
+  // sessionId: string | null;
   authState: "loading" | "authenticated" | "unauthenticated";
   handleSetAuthTokens: (tokens: AuthTokens | null) => void;
   handleSaveAuthTokens: (tokens: AuthTokens | null) => void;
@@ -116,51 +114,51 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     queryClient.clear();
 
     // Clear general assistant state
-    setAccountId(null);
-    setSessionId(null);
+    // setAccountId(null);
+    // setSessionId(null);
   };
 
-  // general assistant details
-  const [sessionId, setSessionId] = useState<string | null>(null);
+  // // general assistant details
+  // const [sessionId, setSessionId] = useState<string | null>(null);
 
-  const [accountId, setAccountId] = useState<string | null>(null);
+  // const [accountId, setAccountId] = useState<string | null>(null);
 
-  const accountData = useListAccounts({
-    queryParams: {
-      query: {
-        is_general_assistant_account: true,
-      },
-    },
-  });
+  // const accountData = useListAccounts({
+  //   queryParams: {
+  //     query: {
+  //       is_general_assistant_account: true,
+  //     },
+  //   },
+  // });
 
-  useEffect(() => {
-    if (accountData.isFetching) return;
-    if (accountData.data && accountData.data.length > 0) {
-      setAccountId(accountData.data[0].id);
-      // localStorage.setItem(GA_ACCOUNT_ID, accountData.data[0].id);
-    }
-  }, [accountData]);
+  // useEffect(() => {
+  //   if (accountData.isFetching) return;
+  //   if (accountData.data && accountData.data.length > 0) {
+  //     setAccountId(accountData.data[0].id);
+  //     // localStorage.setItem(GA_ACCOUNT_ID, accountData.data[0].id);
+  //   }
+  // }, [accountData]);
 
-  const sessionData = useListSessions({
-    queryParams: {
-      query: {
-        account_id: accountId!,
-      },
-    },
-    queryConfig: {
-      enabled: !!accountId,
-    },
-  });
+  // const sessionData = useListSessions({
+  //   queryParams: {
+  //     query: {
+  //       account_id: accountId!,
+  //     },
+  //   },
+  //   queryConfig: {
+  //     enabled: !!accountId,
+  //   },
+  // });
 
-  useEffect(() => {
-    if (!accountId) return;
-    if (sessionData.isFetching) return;
-    if (!sessionData.data) return;
-    if (sessionData.data?.length > 0) {
-      setSessionId(sessionData.data[0].id);
-      // localStorage.setItem(GA_SESSION_ID, sessionData.data[0].id);
-    }
-  }, [accountId, sessionData]);
+  // useEffect(() => {
+  //   if (!accountId) return;
+  //   if (sessionData.isFetching) return;
+  //   if (!sessionData.data) return;
+  //   if (sessionData.data?.length > 0) {
+  //     setSessionId(sessionData.data[0].id);
+  //     // localStorage.setItem(GA_SESSION_ID, sessionData.data[0].id);
+  //   }
+  // }, [accountId, sessionData]);
 
   const authValues = useMemo(
     () => ({
@@ -168,8 +166,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       accessToken,
       apiKey,
       authState,
-      sessionId,
-      accountId,
+      // sessionId,
+      // accountId,
       handleSetAuthTokens,
       handleSaveAuthTokens,
       handleSetUser,
@@ -177,7 +175,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       isAuthenticated: !!user && !!accessToken && !!apiKey,
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [user, accessToken, apiKey, authState, accountId, sessionId]
+    [user, accessToken, apiKey, authState]
   );
 
   return (

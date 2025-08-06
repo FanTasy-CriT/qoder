@@ -16,11 +16,13 @@ import { useAuth } from "@/hooks/use-auth";
 import { resolveAxiosError } from "@/utils/resolve-error";
 
 import { useLogin, loginInput, type LoginData } from "../api/login";
+import { ForgotPasswordForm } from "./forgot-password-form";
 
 export const LoginForm = () => {
   const auth = useAuth();
   const [showPassword, setShowPassword] = useState(false);
   const [errorMessage, setErrorMessage] = useState<null | string>(null);
+  const [showForgotPassword, setShowForgotPassword] = useState(false);
 
   const loginMutation = useLogin({
     mutationConfig: {
@@ -42,6 +44,12 @@ export const LoginForm = () => {
     formData.append("password", formValues.password);
     loginMutation.mutate(formData);
   };
+
+  if (showForgotPassword) {
+    return (
+      <ForgotPasswordForm onBackToLogin={() => setShowForgotPassword(false)} />
+    );
+  }
 
   return (
     <>
@@ -147,6 +155,16 @@ export const LoginForm = () => {
                 "Sign In"
               )}
             </Button>
+
+            <div className="text-center">
+              <button
+                type="button"
+                onClick={() => setShowForgotPassword(true)}
+                className="text-sm text-gray-600 hover:text-gray-800 underline"
+              >
+                Forgot your password?
+              </button>
+            </div>
           </div>
         )}
       </Form>

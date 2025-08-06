@@ -1,5 +1,21 @@
 import type { EventDataType } from "@/types/api";
-import { FileSearch2, Globe, Save, Search } from "lucide-react";
+import {
+  BetweenHorizonalStart,
+  Brain,
+  CircleUserRound,
+  FileSearch2,
+  Folder,
+  Folders,
+  GalleryVertical,
+  GalleryVerticalEnd,
+  Globe,
+  LogOut,
+  MessageCircle,
+  Save,
+  Search,
+  StretchHorizontal,
+  UserPlus,
+} from "lucide-react";
 
 export const ACCESS_TOKEN_KEY = "journey_ai_access_token";
 export const API_KEY = "journey_ai_api_key";
@@ -83,4 +99,25 @@ export const COMPONENT_RENDER_DEFAULT_PROPS: Record<
   },
   handoff: {},
   error: {},
+};
+
+// Standard icons
+export const ICONS = {
+  organization: GalleryVerticalEnd,
+  organization_files: Folders,
+  workspace: GalleryVertical,
+  account: StretchHorizontal,
+  workspace_memories: Brain,
+  workspace_files: Folder,
+  new_chat: MessageCircle,
+  organization_memories: Brain,
+  add_user_to_organization: UserPlus,
+  create_organization: BetweenHorizonalStart,
+  profile: CircleUserRound,
+  sign_out: LogOut,
+};
+
+// Utility function to get an icon component from the ICONS map
+export const getIcon = (name: keyof typeof ICONS) => {
+  return ICONS[name];
 };

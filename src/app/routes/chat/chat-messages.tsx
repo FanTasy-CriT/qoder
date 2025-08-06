@@ -1,5 +1,5 @@
 /* eslint-disable react-hooks/exhaustive-deps */
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLoaderData, useSearchParams } from "react-router";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -11,10 +11,8 @@ import {
 import { ResponseStreamV2 } from "@/features/chat/components/response-stream-v2";
 import { loader } from "@/features/chat/loaders/chat-messages-loader";
 
-import type { Message } from "@/types/models";
-
 import {
-  buildMessageSchema,
+  buildMessageSchemaFromEvent,
   // buildMessageSchemaFromEvent,
   // type BuildMessageSchema,
 } from "@/utils/build-message-schema";
@@ -24,7 +22,7 @@ import { ChatHistory } from "@/features/chat/components/chat-history";
 import { ChatBubble } from "@/features/chat/components/chat-bubble";
 
 export const Chat = () => {
-  const { accountId, sessionId } = useLoaderData() as Awaited<
+  const { accountId, sessionId, organizationId } = useLoaderData() as Awaited<
     ReturnType<ReturnType<typeof loader>>
   >;
   const [searchParams] = useSearchParams();
@@ -35,7 +33,9 @@ export const Chat = () => {
   const { onClearContainer } = useComponent();
   const [newUserMessage, setNewUserMessage] = useState<string | null>(null);
   const [newUserFiles, setNewUserFiles] = useState<File[] | null>(null);
+  const [showCopyTextButton, setShowCopyTextButton] = useState(false);
 
+  const messagesEndRef = useRef<HTMLDivElement>(null);
   // For temporary sessions, show fake initial message immediately
   const showFakeInitialMessage = isTemporarySession;
 
@@ -49,74 +49,17 @@ export const Chat = () => {
     setExpanded(true);
   };
 
-  // i think this needs to be removed
-  // const [showTools, setShowTools] = useState<boolean>(false);
+  type StreamingMessage = ReturnType<typeof buildMessageSchemaFromEvent>;
+  const batchRef = useRef<StreamingMessage[]>([]);
 
-  // const handleSetShowTools = (value: boolean) => {
-  //   setShowTools(value);
-  // };
-
-  // const [newMessages, setNewMessages] = useState<{
-  //   toolCalls: (Message & { id: string })[];
-  //   messages: (Message & { id: string })[];
-  // }>({
-  //   toolCalls: [],
-  //   messages: [],
-  // });
-
-  // const handleBuildMessage = (
-  //   type: "message" | "tool_call",
-  //   data: BuildMessageSchema
-  // ) => {
-  //   setNewMessages((prev) => ({
-  //     messages:
-  //       type === "message"
-  //         ? [
-  //             ...prev.messages,
-  //             buildMessageSchema({
-  //               ...data,
-  //             }),
-  //           ]
-  //         : prev.messages,
-  //     toolCalls:
-  //       type === "tool_call"
-  //         ? [
-  //             ...prev.toolCalls,
-  //             buildMessageSchema({
-  //               ...data,
-  //             }),
-  //           ]
-  //         : prev.toolCalls,
-  //   }));
-  // };
-  // up to here
-
-  // type StreamingMessage = ReturnType<typeof buildMessageSchemaFromEvent>;
-  // const batchRef = useRef<StreamingMessage[]>([]);
-  // const currentKeyRef = useRef<"FUNCTION" | "TOKEN" | "MESSAGE" | null>(null);
-
-  // const flush = (newMessage?: StreamingMessage) => {
-  //   const batch = batchRef.current;
-  //   if (batch.length) {
-  //     if (batchRef.current === undefined) return;
-  //     queryClient.setQueryData<StreamingMessage[]>(
-  //       ["messages", { account_id: accountId, session_id: sessionId }],
-  //       (old = []) => [...old, ...batchRef.current, newMessage]
-  //     );
-  //     batchRef.current = [];
-  //     currentKeyRef.current = null;
-  //   }
-  // };
-
-  // const handlePushMessageToBatch = (message: StreamingMessage) => {
-  //   batchRef.current.push(message);
-  // };
+  const handlePushMessageToBatch = (message: StreamingMessage) => {
+    batchRef.current.push(message);
+  };
 
   useEffect(() => {
     if (!newUserMessage) return;
 
-    // setShowTools(false);
-
+    setShowCopyTextButton(false);
     // flush(
     //   buildMessageSchemaFromEvent({
     //     isUser: true,
@@ -125,25 +68,31 @@ export const Chat = () => {
     //   })
     // );
 
-    queryClient.setQueryData<Message[]>(
-      ["messages", { account_id: accountId, session_id: sessionId }],
+    queryClient.setQueryData<StreamingMessage[]>(
+      [
+        "organization",
+        organizationId,
+        "account",
+        accountId,
+        "session",
+        sessionId,
+        "messages",
+      ],
       (old = []) => [
         ...old,
+        ...batchRef.current,
         // ...newMessages.toolCalls,
         // ...newMessages.messages,
-        buildMessageSchema({
+        buildMessageSchemaFromEvent({
           isUser: true,
-          message: newUserMessage,
-          newAttachments: newUserFiles,
+          content: newUserMessage,
+          attachments: newUserFiles,
         }),
       ]
     );
 
     setNewUserMessage(null);
-    // setNewMessages(() => ({
-    //   toolCalls: [],
-    //   messages: [],
-    // }));
+    batchRef.current = [];
     onClearContainer();
     setExpanded(false);
   }, [newUserMessage]);
@@ -181,13 +130,23 @@ export const Chat = () => {
             {/* Render streaming response */}
             {!isTemporarySession && (
               <ResponseStreamV2
-                accountId={accountId}
-                sessionId={sessionId}
+                // accountId={accountId}
+                // sessionId={sessionId}
+                // organizationId={organizationId}
+                showCopyTextButton={showCopyTextButton}
+                handleScrollToBottom={() => {
+                  messagesEndRef.current?.scrollIntoView({
+                    behavior: "smooth",
+                  });
+                }}
+                handleShowCopyTextButton={() => setShowCopyTextButton(true)}
+                handlePushMessageToBatch={handlePushMessageToBatch}
                 // flush={flush}
                 // currentKeyRef={currentKeyRef}
                 // handlePushMessageToBatch={handlePushMessageToBatch}
               />
             )}
+            <div ref={messagesEndRef} />
           </div>
         </div>
 
@@ -197,6 +156,7 @@ export const Chat = () => {
               onSendMessage={handleSendMessage}
               sessionId={isTemporarySession ? "temp" : sessionId}
               accountId={accountId}
+              organizationId={organizationId}
             />
             <p className="text-sm text-muted-foreground mt-1">
               JourneyAI can make mistakes. Please check important information.

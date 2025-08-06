@@ -26,7 +26,7 @@ import {
 } from "@/features/chat/api/list-assistants";
 
 import { useListAssistantCategories } from "@/features/chat/api/list-assistant-categories";
-import { useCreateSession } from "@/features/chat/api/create-session";
+import { useCreateOrganizationAccountSession } from "@/features/chat/api/create-organization-account-session";
 import { useListSessions } from "@/features/chat/api/list-sessions";
 import { useFavoriteAssistant } from "@/features/chat/api/favorite-assistant";
 
@@ -170,7 +170,7 @@ export const AssistantCard = ({
 
 export const NewChatV2 = () => {
   const navigate = useNavigate();
-  const { accountId } = useParams();
+  const { organizationId, accountId } = useParams();
   const { user } = useAuth();
 
   const [selectedCategory, setSelectedCategory] = useState<
@@ -207,15 +207,17 @@ export const NewChatV2 = () => {
     },
   });
 
-  const createSession = useCreateSession({
+  const createSession = useCreateOrganizationAccountSession({
     mutationConfig: {
       onError: () => {
         setCreatingAssistantId(null);
       },
-      onSuccess: (data) => {
+      onSuccess: (data: any) => {
         setCreatingAssistantId(null);
         // Replace the current route with the real session ID
-        navigate(`/a/${accountId}/s/${data.id}`, { replace: true });
+        navigate(`/o/${organizationId}/a/${accountId}/s/${data.id}`, {
+          replace: true,
+        });
       },
     },
   });
@@ -231,7 +233,7 @@ export const NewChatV2 = () => {
 
     // Navigate immediately for instant feedback
     navigate(
-      `/a/${accountId}/s/${tempSessionId}?assistant_id=${assistantId}&temp=true`
+      `/o/${organizationId}/a/${accountId}/s/${tempSessionId}?assistant_id=${assistantId}&temp=true`
     );
 
     // Generate incremental session name
@@ -242,10 +244,17 @@ export const NewChatV2 = () => {
 
     // Create session in background
     createSession.mutate({
-      title: sessionTitle,
-      summary: "",
-      account_id: accountId!,
-      assistant_id: assistantId,
+      data: {
+        title: sessionTitle,
+        summary: "",
+        assistant_id: assistantId,
+      },
+      params: {
+        query: {
+          organizationId: organizationId!,
+          accountId: accountId!,
+        },
+      },
     });
   };
 

@@ -11,12 +11,12 @@ import {
   SubscriptionSuccess,
   SubscriptionCancel,
 } from "../features/subscription/SubscriptionResultPages";
+import { PricingPage } from "../features/subscription/PricingPage";
 
 import { loader as chatMessagesLoader } from "@/features/chat/loaders/chat-messages-loader";
 
 import { ProtectedRoute } from "@/components/auth/protected-route";
 import { ChatLayout } from "@/components/layout/chat-layout";
-import { GenChat } from "./routes/chat/gen-chat-messages";
 import { ProfilePage } from "./routes/profile/profile";
 
 const createAppRouter = (queryClient: QueryClient) =>
@@ -26,48 +26,21 @@ const createAppRouter = (queryClient: QueryClient) =>
       element: <AuthPage />,
       errorElement: <ErrorPage />,
     },
+    // {
+    //   path: "/setup",
+    //   element: (
+    //     <ProtectedRoute>
+    //       <ChatLayout />
+    //     </ProtectedRoute>
+    //   ),
+    // },
     {
-      path: "/setup",
+      path: "/pricing",
       element: (
         <ProtectedRoute>
-          <ChatLayout />
+          <PricingPage />
         </ProtectedRoute>
       ),
-    },
-    {
-      path: "/a/:accountId",
-      element: (
-        <ProtectedRoute>
-          <ChatLayout />
-        </ProtectedRoute>
-      ),
-      children: [
-        {
-          path: "/a/:accountId",
-          element: (
-            <ChatBody>
-              <NewChatV2 />
-            </ChatBody>
-          ),
-        },
-        {
-          path: "/a/:accountId/s/:sessionId",
-          element: (
-            <ChatBody>
-              <Chat />
-            </ChatBody>
-          ),
-          loader: chatMessagesLoader(queryClient),
-        },
-        {
-          path: "/a/:accountId/g",
-          element: (
-            <ChatBody>
-              <GenChat />
-            </ChatBody>
-          ),
-        },
-      ],
     },
     {
       path: "/subscription/success",
@@ -85,6 +58,77 @@ const createAppRouter = (queryClient: QueryClient) =>
         </ProtectedRoute>
       ),
     },
+    {
+      path: "/o/:organizationId",
+
+      element: (
+        <ProtectedRoute>
+          <ChatLayout />
+        </ProtectedRoute>
+      ),
+      children: [
+        {
+          path: "/o/:organizationId/a/:accountId",
+          element: (
+            <ChatBody>
+              <NewChatV2 />
+            </ChatBody>
+          ),
+        },
+        {
+          path: "/o/:organizationId/a/:accountId/s/:sessionId",
+          element: (
+            <ChatBody>
+              <Chat />
+            </ChatBody>
+          ),
+          loader: chatMessagesLoader(queryClient),
+        },
+      ],
+    },
+    // {
+    //   path: "/a/:accountId",
+    //   element: (
+    //     <ProtectedRoute>
+    //       <ChatLayout />
+    //     </ProtectedRoute>
+    //   ),
+    //   children: [
+    //     {
+    //       path: "/a/:accountId",
+    //       element: (
+    //         <ChatBody>
+    //           <NewChatV2 />
+    //         </ChatBody>
+    //       ),
+    //     },
+    //     {
+    //       path: "/a/:accountId/s/:sessionId",
+    //       element: (
+    //         <ChatBody>
+    //           <Chat />
+    //         </ChatBody>
+    //       ),
+    //       loader: chatMessagesLoader(queryClient),
+    //     },
+    //   ],
+    // },
+    // {
+    //   path: "/subscription/success",
+    //   element: <SubscriptionSuccess />,
+    // },
+    // {
+    //   path: "/subscription/cancel",
+    //   element: <SubscriptionCancel />,
+    // },
+    // {
+    //   path: "/profile",
+    //   element: (
+    //     <ProtectedRoute>
+    //       <ProfilePage />
+    //     </ProtectedRoute>
+    //   ),
+    // },
   ]);
 
 export const AppRouter = ({ queryClient }: { queryClient: QueryClient }) => {

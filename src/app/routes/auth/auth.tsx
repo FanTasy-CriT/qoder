@@ -1,70 +1,121 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { AuthDialog } from "@/features/auth/components/auth-dialog";
 import { useAuth } from "@/hooks/use-auth";
-import { useListAccounts } from "@/features/chat/api/list-accounts";
+
+import { useListUserOrganizations } from "@/features/chat/api/list-user-organization";
+import { useListOrganizationAccounts } from "@/features/chat/api/list-organization-accounts";
 
 export const AuthPage = () => {
   const navigate = useNavigate();
   const { isAuthenticated, authState } = useAuth();
+  const [selectedOrganizationId, setSelectedOrganizationId] = useState<
+    string | null
+  >(null);
+  const {
+    data: organizations,
+    isLoading: organizationsLoading,
+    error: organizationsError,
+  } = useListUserOrganizations({
+    queryConfig: {
+      enabled: isAuthenticated,
+    },
+  });
+
   const {
     data: accounts,
     isLoading: accountsLoading,
     error: accountsError,
-  } = useListAccounts({
+  } = useListOrganizationAccounts({
     queryParams: {
-      query: {
-        is_general_assistant_account: false,
-      },
+      organizationId: selectedOrganizationId!,
     },
     queryConfig: {
-      enabled: isAuthenticated,
+      enabled: selectedOrganizationId !== null,
       retry: 3, // Retry failed requests
     },
   });
 
   useEffect(() => {
-    console.log("AuthPage navigation effect triggered:", {
-      isAuthenticated,
-      accountsLoading,
-      accountsError: !!accountsError,
-      accountsCount: accounts?.length ?? 0,
-    });
-
     // Don't attempt navigation if we're not authenticated
     if (!isAuthenticated) {
       console.log("Skipping navigation: not authenticated");
       return;
     }
 
-    // Don't attempt navigation if accounts are still loading
-    if (accountsLoading) {
-      console.log("Skipping navigation: accounts still loading");
+    // Don't attempt navigation if organizations are still loading
+    if (organizationsLoading) {
+      console.log("Skipping navigation: organizations still loading");
       return;
     }
 
-    // Handle accounts loading error by showing dialog again
+    // Handle organizations loading error
+    if (organizationsError) {
+      console.error("Failed to load organization:", organizationsError);
+      return;
+    }
+
+    // Set selected organization ID when organizations are loaded
+    if (organizations && organizations.length > 0 && !selectedOrganizationId) {
+      console.log("searching for personal organization...");
+      const personalOrganization = organizations.find(
+        (organization) => organization.is_personal
+      );
+      if (personalOrganization) {
+        console.log(
+          "personal organization found, setting selected organization..."
+        );
+        setSelectedOrganizationId(personalOrganization.id);
+      } else {
+        console.log(
+          "no personal organization found, using first organization..."
+        );
+        setSelectedOrganizationId(organizations[0]?.id);
+      }
+    }
+  }, [
+    isAuthenticated,
+    authState,
+    organizations,
+    organizationsLoading,
+    organizationsError,
+    selectedOrganizationId,
+  ]);
+
+  useEffect(() => {
+    // Only proceed if we have a selected organization
+    if (!selectedOrganizationId) {
+      console.log("No selected organization, skipping accounts navigation...");
+      return;
+    }
+
+    // Wait for accounts to finish loading
+    if (accountsLoading) {
+      console.log("accounts still loading, waiting...");
+      return;
+    }
+
+    // Handle accounts loading error
     if (accountsError) {
       console.error("Failed to load accounts:", accountsError);
       return;
     }
 
-    // Now we can safely navigate based on accounts data
-    if (accounts?.length === 0) {
-      console.log("Navigating to /setup: no accounts found");
+    // Navigate based on accounts data
+    if (accounts && accounts.length > 0) {
+      console.log("accounts found, navigating to first account...");
+      navigate(`/o/${selectedOrganizationId}/a/${accounts[0].id}`);
+    } else if (accounts && accounts.length === 0) {
+      console.log("no accounts found, navigating to setup...");
       navigate("/setup");
-    } else if (accounts?.length && accounts.length > 0) {
-      // Find personal workspace first, fallback to first account if no personal workspace exists
-      const personalAccount = accounts.find((account) => account.is_personal);
-      const targetAccountId = personalAccount?.id || accounts[0].id;
-      console.log("Navigating to account:", {
-        targetAccountId,
-        isPersonal: !!personalAccount,
-        totalAccounts: accounts.length,
-      });
-      navigate(`/a/${targetAccountId}`);
     }
-  }, [isAuthenticated, accounts, accountsLoading, accountsError, navigate]);
+  }, [
+    selectedOrganizationId,
+    accountsLoading,
+    accounts,
+    accountsError,
+    navigate,
+  ]);
 
   // Show loading state while authentication is being determined
   if (authState === "loading") {
@@ -73,7 +124,7 @@ export const AuthPage = () => {
         <div className="text-center">
           <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-gray-900 mx-auto"></div>
           <p className="mt-4 text-gray-600 text-lg">
-            Setting up your workspace...
+            Setting up your organization...
           </p>
         </div>
       </div>
@@ -81,7 +132,20 @@ export const AuthPage = () => {
   }
 
   // Show loading state while accounts are being loaded for authenticated users
-  if (isAuthenticated && accountsLoading) {
+  if (isAuthenticated && organizationsLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-gray-900 mx-auto"></div>
+          <p className="mt-4 text-gray-600 text-lg">
+            Loading your organization...
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (isAuthenticated && organizations && accountsLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
         <div className="text-center">
@@ -93,7 +157,6 @@ export const AuthPage = () => {
       </div>
     );
   }
-
   return (
     <div className="">
       <AuthDialog
