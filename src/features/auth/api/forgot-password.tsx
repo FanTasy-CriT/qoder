@@ -40,10 +40,12 @@ export const useRequestPasswordReset = ({
   });
 };
 
-// Step 2: Reset password with token
+// Step 2: Reset password with 6-digit code
 export const resetForgottenPasswordInput = z.object({
   email: z.string().email("Please enter a valid email address."),
-  reset_token: z.string().min(1, "Reset token is required."),
+  reset_code: z
+    .string()
+    .regex(/^\d{6}$/, "Reset code must be exactly 6 digits."),
   new_password: z
     .string()
     .min(8, "Password must be at least 8 characters long."),
