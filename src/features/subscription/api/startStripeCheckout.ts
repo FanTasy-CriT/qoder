@@ -13,6 +13,7 @@ export async function startStripeCheckout(planType: "monthly" | "yearly" = "mont
   }
   
   try {
+    console.log(`Starting checkout for ${planType} plan`);
     const session = await createCheckoutSession(planType);
     if (session.error) {
       throw new Error(session.error);
