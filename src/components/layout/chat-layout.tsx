@@ -819,10 +819,16 @@ const ChatSidebarUserDropdown = () => {
 };
 
 const Header = () => {
-  const [selectedModel, setSelectedModel] = useState("gpt-4.1");
+  const [selectedModel, setSelectedModel] = useState("gpt-5");
   const [isOpen, setIsOpen] = useState(false);
 
   const modelOptions = [
+    {
+      value: "gpt-5",
+      label: "GPT-5",
+      description: "Latest and most advanced model",
+      badge: "NEW",
+    },
     {
       value: "gpt-4.1",
       label: "GPT-4.1",
@@ -892,7 +898,9 @@ const Header = () => {
                           {model.badge && (
                             <span
                               className={`px-2 py-0.5 text-[10px] font-bold rounded-full ${
-                                model.badge === "POPULAR"
+                                model.badge === "NEW"
+                                  ? "bg-yellow-100 text-yellow-700 border border-yellow-300"
+                                  : model.badge === "POPULAR"
                                   ? "bg-blue-100 text-blue-700"
                                   : model.badge === "FAST"
                                   ? "bg-green-100 text-green-700"

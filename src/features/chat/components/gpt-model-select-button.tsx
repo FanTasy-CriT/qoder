@@ -7,10 +7,12 @@ interface GptModelSelectButtonProps {
 }
 
 export const GptModelSelectButton = ({
-  selectedModel = "gpt-4.1",
+  selectedModel = "gpt-5",
 }: GptModelSelectButtonProps) => {
   const getDisplayName = (model: string) => {
     switch (model) {
+      case "gpt-5":
+        return "GPT-5";
       case "gpt-4o":
         return "GPT-4o";
       case "o3-mini":
