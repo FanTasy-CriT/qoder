@@ -225,7 +225,9 @@ export function PricingPage() {
         {/* Additional Information */}
         <div className="text-center mt-12">
           <p className="text-gray-600 mb-6">
-            All plans include a 7-day free trial
+            All plans include a 7-day free trial • Cancel anytime • No hidden fees
+            <br />
+            To cancel, e-mail us at <a href="mailto:info@meetjourney.ai" className="text-blue-600 hover:text-blue-800 underline">info@meetjourney.ai</a> and we'll process that manually.
           </p>
           
           <Button 
@@ -240,6 +242,7 @@ export function PricingPage() {
             variant="ghost"
             onClick={() => {/* Add contact/support link */}}
           >
+            Need help choosing? Contact us
           </Button>
         </div>
       </div>
