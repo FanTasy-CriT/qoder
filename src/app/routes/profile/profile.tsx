@@ -47,6 +47,7 @@ import {
   useUpdateProfile,
   updateProfileInput,
 } from "@/features/profile/api/profile";
+import { AccountSubscription } from "@/features/subscription/AccountSubscription";
 import type { UpdateProfileData } from "@/features/profile/api/profile";
 
 export const ProfilePage = () => {
@@ -196,7 +197,7 @@ export const ProfilePage = () => {
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="max-w-4xl mx-auto p-6">
-        {/* Header */}
+  {/* Header */}
         <div className="flex items-center justify-between mb-8">
           <div className="flex items-center gap-4">
             <Button
@@ -245,7 +246,6 @@ export const ProfilePage = () => {
             </div>
           )}
         </div>
-
         <Form {...form}>
           <form
             onSubmit={form.handleSubmit(onSubmit)}
@@ -713,6 +713,10 @@ export const ProfilePage = () => {
             </Card>
           </form>
         </Form>
+        {/* Subscription Section at the end of the page */}
+        <div className="mt-12">
+          <AccountSubscription />
+        </div>
       </div>
     </div>
   );

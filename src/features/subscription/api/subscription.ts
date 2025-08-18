@@ -28,7 +28,7 @@ export interface CheckoutRequest {
   plan_type: "monthly" | "yearly";
 }
 
-function getAuthHeaders() {
+export function getAuthHeaders() {
   const token = localStorage.getItem('journey_ai_access_token');
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
