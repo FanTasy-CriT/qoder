@@ -15,7 +15,7 @@ interface TimeLeft {
 
 export const SubscriptionBanner: React.FC = () => {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const [selectedPlan, setSelectedPlan] = useState<"monthly" | "yearly">("monthly");
   const [timeLeft, setTimeLeft] = useState<TimeLeft>({ days: 0, hours: 0, minutes: 0, seconds: 0 });
 
@@ -99,15 +99,15 @@ export const SubscriptionBanner: React.FC = () => {
           <span className="font-medium">
             {days > 0 ? (
               <>
-                {days} day{days !== 1 ? "s" : ""}, {hours} hour{hours !== 1 ? "s" : ""} left in trial
+                {days} day{days !== 1 ? "s" : ""}, {hours} hour{hours !== 1 ? "s" : ""} left 
               </>
             ) : hours > 0 ? (
               <>
-                {hours}h {minutes}m {seconds}s left in trial
+                {hours}h {minutes}m {seconds}s left 
               </>
             ) : (
               <>
-                {minutes}m {seconds}s left in trial
+                {minutes}m {seconds}s left 
               </>
             )}
             {isExpiringSoon && (
@@ -174,45 +174,49 @@ export const SubscriptionBanner: React.FC = () => {
 
   if (data?.status === "inactive" || data?.status === "none" || !data?.status) {
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-60">
-        <div className="bg-yellow-100 text-yellow-800 p-6 rounded shadow-lg text-center max-w-md">
+  <div className="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-sm bg-white/40">
+  <div className="bg-white text-gray-800 p-6 rounded shadow-lg text-center max-w-md border border-gray-200">
           <h2 className="text-xl font-bold mb-2">Subscription Required</h2>
           <p className="mb-4">
             Your subscription is inactive. Please subscribe to continue using
             the app.
           </p>
-          
           <div className="space-y-3">
             <div className="flex justify-center space-x-2">
               <button
-                className={`px-3 py-2 text-sm rounded transition-colors ${
-                  selectedPlan === "monthly" 
-                    ? "bg-yellow-600 text-white" 
-                    : "bg-white text-yellow-800 hover:bg-yellow-50"
+                className={`px-3 py-2 text-sm rounded transition-colors border ${
+                  selectedPlan === "monthly"
+                    ? "bg-gray-100 text-gray-900 border-gray-400"
+                    : "bg-white text-gray-800 border-gray-300 hover:bg-gray-50"
                 }`}
                 onClick={() => setSelectedPlan("monthly")}
               >
                 Monthly ($35/mo)
               </button>
               <button
-                className={`px-3 py-2 text-sm rounded transition-colors ${
-                  selectedPlan === "yearly" 
-                    ? "bg-yellow-600 text-white" 
-                    : "bg-white text-yellow-800 hover:bg-yellow-50"
+                className={`px-3 py-2 text-sm rounded transition-colors border ${
+                  selectedPlan === "yearly"
+                    ? "bg-gray-100 text-gray-900 border-gray-400"
+                    : "bg-white text-gray-800 border-gray-300 hover:bg-gray-50"
                 }`}
                 onClick={() => setSelectedPlan("yearly")}
               >
                 Yearly ($299/yr - Save $121)
               </button>
             </div>
-            
             <div className="space-y-2">
               <Button className="w-full" onClick={handleQuickSubscribe}>
                 Subscribe to Pro {selectedPlan === "yearly" ? "Yearly" : "Monthly"}
               </Button>
-              
               <Button variant="outline" className="w-full" onClick={handleUpgrade}>
                 View All Plans
+              </Button>
+              <Button
+                variant={null}
+                className="w-full mt-2  text-red-700 bg-red-50 shadow-none"
+                onClick={logout}
+              >
+                Log Out
               </Button>
             </div>
           </div>
