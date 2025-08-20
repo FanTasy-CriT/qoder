@@ -600,9 +600,9 @@ export const ChatSidebarSessionsGroupContent = ({
 
   return (
     <>
-      <SidebarGroup className="flex-1 min-h-0">
+      <SidebarGroup>
         <SidebarGroupLabel>SESSION HISTORY</SidebarGroupLabel>
-        <SidebarGroupContent className="overflow-y-auto flex-1 min-h-0">
+        <SidebarGroupContent>
           <SidebarMenu>
             {sessions &&
               sessions.map((item) => (
@@ -1029,7 +1029,7 @@ export const ChatLayout = () => {
       >
         <Sidebar>
           <SidebarHeader />
-          <SidebarContent className="p-1 overflow-x-hidden flex flex-col">
+          <SidebarContent className="p-1 overflow-x-hidden flex flex-col min-h-0">
             <ChatSidebarOrganization organizationId={organizationId!} />
             <ChatSidebarOrganizationSection
               onOpenOrganizationFiles={handleOpenOrganizationFiles}
@@ -1041,18 +1041,20 @@ export const ChatLayout = () => {
               onAccountClick={handleAccountClick}
               onCreateAccount={handleCreateAccount}
             />
-            <ChatSidebarWorkspaceSection
-              onOpenWorkspaceMemories={handleOpenWorkspaceMemories}
-              onOpenWorkspaceFiles={handleOpenWorkspaceFiles}
-            />
-            <ChatSidebarGeneralGroupContent
-              organizationId={organizationId!}
-              accountId={accountId!}
-            />
+            <div className="flex flex-col flex-1 min-h-0 overflow-y-auto">
+              <ChatSidebarWorkspaceSection
+                onOpenWorkspaceMemories={handleOpenWorkspaceMemories}
+                onOpenWorkspaceFiles={handleOpenWorkspaceFiles}
+              />
+              <ChatSidebarGeneralGroupContent
+                organizationId={organizationId!}
+                accountId={accountId!}
+              />
 
-            <ChatSidebarSessionsGroupContent
-              onSessionClick={handleSessionClick}
-            />
+              <ChatSidebarSessionsGroupContent
+                onSessionClick={handleSessionClick}
+              />
+            </div>
           </SidebarContent>
           <SidebarFooter>
             <ChatSidebarUserDropdown />
