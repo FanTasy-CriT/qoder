@@ -1041,7 +1041,7 @@ export const ChatLayout = () => {
               onAccountClick={handleAccountClick}
               onCreateAccount={handleCreateAccount}
             />
-            <div className="flex flex-col flex-1 min-h-0 overflow-y-auto">
+            <div className="flex flex-col flex-1 min-h-0 overflow-y-auto hide-scrollbar">
               <ChatSidebarWorkspaceSection
                 onOpenWorkspaceMemories={handleOpenWorkspaceMemories}
                 onOpenWorkspaceFiles={handleOpenWorkspaceFiles}
