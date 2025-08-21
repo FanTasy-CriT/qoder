@@ -1,4 +1,4 @@
-import { Paperclip, Send } from "lucide-react";
+import { Paperclip, Send, Square } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -188,6 +188,15 @@ export const ChatInput = ({
     onSendMessage(data, files);
   };
 
+  const handleStopGenerating = () => {
+    // Send stop_stream event to backend
+    sendJsonMessage({
+      event: "stop_stream",
+      data: { session_id: sessionId },
+    });
+    console.log("Stop stream event sent for session:", sessionId);
+  };
+
   const getAcceptedFileTypes = () => {
     return DEBUG_DISABLE_IMAGES
       ? ".pdf,.doc,.docx,.txt"
@@ -231,12 +240,16 @@ export const ChatInput = ({
       <textarea
         className="w-full border-none px-4 pt-3 pb-0! mb-10! placeholder:text-muted-foreground focus-visible:ring-0 focus:outline-none resize-none"
         placeholder={
-          isTemporarySession ? "Starting session..." : "Ask Journey AI"
+          isTemporarySession 
+            ? "Starting session..." 
+            : isStreaming 
+            ? "AI is responding..." 
+            : "Ask Journey AI"
         }
         rows={1}
         value={inputValue}
         onChange={(e) => setInputValue(e.target.value)}
-        disabled={isTemporarySession}
+        disabled={isTemporarySession || isStreaming}
         onKeyDown={(e) => {
           if (e.key === "Enter" && !e.shiftKey) {
             if (!inputValue?.trim() || isStreaming || isTemporarySession)
@@ -258,7 +271,8 @@ export const ChatInput = ({
             size="sm"
             variant="ghost"
             onClick={handleClick}
-            className="h-8 w-8 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 p-0"
+            disabled={isStreaming || isTemporarySession}
+            className="h-8 w-8 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 p-0 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <input
               ref={fileInputRef}
@@ -274,17 +288,30 @@ export const ChatInput = ({
         </div>
 
         <div className="flex items-center">
-          <Button
-            type="submit"
-            size="sm"
-            variant="secondary"
-            onClick={() => handleSendMessage({ content: inputValue })}
-            disabled={!inputValue?.trim() || isStreaming || isTemporarySession}
-            className="h-8 w-8 rounded-lg bg-gray-900 hover:bg-gray-800 disabled:bg-gray-300 p-0"
-          >
-            <Send size={16} className="text-white" />
-            <span className="sr-only">Send message</span>
-          </Button>
+          {isStreaming ? (
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={handleStopGenerating}
+              className="h-8 w-8 rounded-lg text-gray-600 hover:text-gray-800 border-gray-300 hover:border-gray-400 p-0"
+            >
+              <Square size={16} />
+              <span className="sr-only">Stop generating</span>
+            </Button>
+          ) : (
+            <Button
+              type="submit"
+              size="sm"
+              variant="secondary"
+              onClick={() => handleSendMessage({ content: inputValue })}
+              disabled={!inputValue?.trim() || isStreaming || isTemporarySession}
+              className="h-8 w-8 rounded-lg bg-gray-900 hover:bg-gray-800 disabled:bg-gray-300 p-0"
+            >
+              <Send size={16} className="text-white" />
+              <span className="sr-only">Send message</span>
+            </Button>
+          )}
         </div>
       </div>
     </div>
