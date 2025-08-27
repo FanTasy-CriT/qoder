@@ -1,5 +1,6 @@
 import React from "react";
 import { Button } from "@/components/ui/button";
+import { ContactSupportButton } from "@/features/contact";
 
 interface Props {
   children: React.ReactNode;
@@ -55,6 +56,12 @@ const DefaultErrorFallback: React.FC<ErrorFallbackProps> = ({
         >
           Refresh Page
         </Button>
+        <ContactSupportButton 
+          variant="outline" 
+          className="w-full"
+        >
+          Contact Support
+        </ContactSupportButton>
       </div>
       {error && (
         <details className="mt-4 text-left">

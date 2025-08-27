@@ -59,6 +59,8 @@ import {
 import { FloatingChatWidget } from "../FloatingChatWidget";
 
 import { useAuth } from "@/hooks/use-auth";
+import { ContactSupportMenuItem } from "@/features/contact";
+import { ContactFormFloating } from "@/features/contact";
 
 import { useListOrganizationAccountSessions } from "@/features/chat/api/list-organization-account-sessions";
 import { useUpdateSession } from "@/features/chat/api/update-session";
@@ -804,6 +806,7 @@ const ChatSidebarUserDropdown = () => {
               <ProfileIcon className="h-4 w-4" />
               View Profile
             </DropdownMenuItem>
+            <ContactSupportMenuItem />
             <DropdownMenuItem
               onClick={logout}
               className="flex items-center gap-2"
@@ -1056,6 +1059,10 @@ export const ChatLayout = () => {
             <Outlet />
           </div>
           <FloatingChatWidget />
+          <ContactFormFloating 
+            position="bottom-right" 
+            offset={{ bottom: 24, right: 100 }} 
+          />
         </SidebarInset>
         <FilesSidebar
           isOpen={isFilesSidebarOpen}
