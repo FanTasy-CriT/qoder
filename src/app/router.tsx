@@ -1,5 +1,5 @@
-import React, { useMemo, useEffect } from 'react';
-import { createBrowserRouter, RouterProvider, useLocation, useNavigate, Outlet } from "react-router";
+import React, { useMemo } from 'react';
+import { createBrowserRouter, RouterProvider, Outlet } from "react-router";
 import { QueryClient } from "@tanstack/react-query";
 import { ChatBody } from "./routes/chat/chat-body";
 
@@ -19,13 +19,8 @@ import { ProtectedRoute } from "@/components/auth/protected-route";
 import { ChatLayout } from "@/components/layout/chat-layout";
 import { WebSocketProvider } from "@/providers/web-sockets";
 import { ProfilePage } from "./routes/profile/profile";
-import { useStreaming } from '@/providers/streaming';
 
 const RootLayout: React.FC<{ children?: React.ReactNode }> = ({ children }) => {
-  const { isStreaming } = useStreaming();
-  const location = useLocation();
-  const navigate = useNavigate();
-  const lastLocationRef = React.useRef(location);
 
   // Navigation-blocking logic removed as requested
 
