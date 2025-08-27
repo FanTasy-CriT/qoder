@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router";
+import { useConfirmNavigation } from "@/providers/streaming";
 import { useQueryClient } from "@tanstack/react-query";
 
 import { Button } from "@/components/ui/button";
@@ -171,6 +172,7 @@ export const AssistantCard = ({
 export const NewChatV2 = () => {
   const navigate = useNavigate();
   const { organizationId, accountId } = useParams();
+  const confirmNavigation = useConfirmNavigation();
   const { user } = useAuth();
 
   const [selectedCategory, setSelectedCategory] = useState<
@@ -214,10 +216,18 @@ export const NewChatV2 = () => {
       },
       onSuccess: (data: any) => {
         setCreatingAssistantId(null);
-        // Replace the current route with the real session ID
-        navigate(`/o/${organizationId}/a/${accountId}/s/${data.id}`, {
-          replace: true,
-        });
+        // Replace the current route with the real session ID (confirm if streaming)
+        (async () => {
+          const ok = await confirmNavigation();
+          if (ok) {
+            navigate(`/o/${organizationId}/a/${accountId}/s/${data.id}`, {
+              replace: true,
+            });
+          } else {
+            // If user cancelled, reset route to account page
+            navigate(`/o/${organizationId}/a/${accountId}`, { replace: true });
+          }
+        })();
       },
     },
   });
@@ -231,10 +241,15 @@ export const NewChatV2 = () => {
       .toString(36)
       .substr(2, 9)}`;
 
-    // Navigate immediately for instant feedback
-    navigate(
-      `/o/${organizationId}/a/${accountId}/s/${tempSessionId}?assistant_id=${assistantId}&temp=true`
-    );
+    // Navigate immediately for instant feedback, but confirm if streaming
+    (async () => {
+      const ok = await confirmNavigation();
+      if (ok) {
+        navigate(
+          `/o/${organizationId}/a/${accountId}/s/${tempSessionId}?assistant_id=${assistantId}&temp=true`
+        );
+      }
+    })();
 
     // Generate incremental session name
     const sessionTitle = generateIncrementalSessionName(

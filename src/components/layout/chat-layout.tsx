@@ -131,8 +131,10 @@ const ChatSidebarOrganization = ({
 
     if (selectedOrgId && accounts && accounts.length > 0 && !accountsLoading) {
       console.log("Navigating to:", `/o/${selectedOrgId}/a/${accounts[0].id}`);
-      navigate(`/o/${selectedOrgId}/a/${accounts[0].id}`);
-      setSelectedOrgId(null); // Reset selection
+      (async () => {
+  navigate(`/o/${selectedOrgId}/a/${accounts[0].id}`);
+  setSelectedOrgId(null); // Reset selection
+      })();
     } else if (
       selectedOrgId &&
       accounts &&
@@ -328,7 +330,9 @@ const ChatSidebarGeneralGroupContent = ({
           {sidebarItems.map((item) => (
             <SidebarMenuItem key={item.title} className="">
               <SidebarMenuButton asChild className="cursor-pointer">
-                <NavLink to={item.url}>
+                <NavLink
+                  to={item.url}
+                >
                   <item.icon />
                   <span>{item.title}</span>
                 </NavLink>
@@ -962,6 +966,7 @@ export const ChatLayout = () => {
   const handleCreateAccount = () => {
     setShowCreateAccountModal(true);
   };
+
   const handleSessionClick = (sessionId: string) => {
     navigate(`/o/${organizationId}/a/${accountId!}/s/${sessionId}`);
   };
@@ -1009,9 +1014,8 @@ export const ChatLayout = () => {
           const personalAccount = accounts.find(
             (acc: Account & Base) => acc.is_personal
           );
-          navigate(
-            `/o/${organizationId}/a/${personalAccount?.id || account.id}`
-          );
+          const target = `/o/${organizationId}/a/${personalAccount?.id || account.id}`;
+          navigate(target);
         } else {
           navigate(`/o/${organizationId}/a/${account.id}`);
         }

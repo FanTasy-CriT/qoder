@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router";
+import { useConfirmNavigation } from "@/providers/streaming";
 import { getSubscriptionStatus } from "./api/subscription";
 import { startStripeCheckout } from "./api/startStripeCheckout";
 import { Button } from "@/components/ui/button";
@@ -15,6 +16,7 @@ interface TimeLeft {
 
 export const SubscriptionBanner: React.FC = () => {
   const navigate = useNavigate();
+  const confirmNavigation = useConfirmNavigation();
   const { user, logout } = useAuth();
   const [selectedPlan, setSelectedPlan] = useState<"monthly" | "yearly">("monthly");
   const [timeLeft, setTimeLeft] = useState<TimeLeft>({ days: 0, hours: 0, minutes: 0, seconds: 0 });
@@ -61,7 +63,10 @@ export const SubscriptionBanner: React.FC = () => {
   }, [data?.trial_ends_at]);
 
   const handleUpgrade = () => {
-    navigate('/pricing');
+    (async () => {
+      const ok = await confirmNavigation();
+      if (ok) navigate('/pricing');
+    })();
   };
 
   const handleQuickSubscribe = async () => {
@@ -162,7 +167,12 @@ export const SubscriptionBanner: React.FC = () => {
                   ? "text-red-700 hover:text-red-800" 
                   : "text-blue-700 hover:text-blue-800"
               }`}
-              onClick={handleUpgrade}
+              onClick={() => {
+                (async () => {
+                  const ok = await confirmNavigation();
+                  if (ok) handleUpgrade();
+                })();
+              }}
             >
               View Plans
             </Button>

@@ -1,6 +1,7 @@
 import React from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router';
+import { useConfirmNavigation } from '@/providers/streaming';
 import { getSubscriptionStatus } from './api/subscription';
 import { cancelSubscription } from './api/cancelSubscription';
 import { Button } from '@/components/ui/button';
@@ -21,6 +22,7 @@ import {
 export function AccountSubscription() {
   console.log('AccountSubscription mounted');
   const navigate = useNavigate();
+  const confirmNavigation = useConfirmNavigation();
   const queryClient = useQueryClient();
   const { data: subscription, isLoading, error } = useQuery({
     queryKey: ["subscription-status"],
@@ -100,7 +102,12 @@ export function AccountSubscription() {
             <Button 
               variant="outline" 
               className="w-full"
-              onClick={() => navigate('/pricing')}
+              onClick={() => {
+                (async () => {
+                  const ok = await confirmNavigation();
+                  if (ok) navigate('/pricing');
+                })();
+              }}
             >
               Change Plan
             </Button>
@@ -184,7 +191,12 @@ export function AccountSubscription() {
           
           <Button 
             className="w-full"
-            onClick={() => navigate('/pricing')}
+            onClick={() => {
+              (async () => {
+                const ok = await confirmNavigation();
+                if (ok) navigate('/pricing');
+              })();
+            }}
           >
             Subscribe to Pro
           </Button>

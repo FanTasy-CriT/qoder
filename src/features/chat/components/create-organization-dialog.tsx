@@ -14,6 +14,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useCreateOrganization } from "@/features/chat/api/create-organization";
 import { useNavigate } from "react-router";
+import { useConfirmNavigation } from '@/providers/streaming';
 
 interface CreateOrganizationDialogProps {
   isOpen: boolean;
@@ -25,6 +26,7 @@ export const CreateOrganizationDialog = ({
   onClose,
 }: CreateOrganizationDialogProps) => {
   const navigate = useNavigate();
+  const confirmNavigation = useConfirmNavigation();
   const [formData, setFormData] = useState({
     organizationName: "",
     organizationDescription: "",
@@ -38,7 +40,10 @@ export const CreateOrganizationDialog = ({
         toast.success("Organization created successfully!");
         console.log("Organization created:", data);
         onClose(); // Reset form and close dialog
-        navigate(`/o/${data.organization.id}/a/${data.account.id}`);
+        (async () => {
+          const ok = await confirmNavigation();
+          if (ok) navigate(`/o/${data.organization.id}/a/${data.account.id}`);
+        })();
       },
       onError: (error) => {
         toast.error("Failed to create organization. Please try again.");

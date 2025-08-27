@@ -6,6 +6,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { useSessionWebSocket } from "@/hooks/use-ws";
+import { useStreaming } from '@/providers/streaming';
 import type { Message } from "@/types/models";
 import { SUPPORTED_FILE_EXTENSIONS } from "@/utils/vars";
 
@@ -38,7 +39,7 @@ export const ChatInput = ({
   onSendMessage: (data: ChatInputType, files?: File[]) => void;
 }) => {
   const { sendJsonMessage, lastJsonMessage } = useSessionWebSocket(sessionId);
-  const [isStreaming, setIsStreaming] = useState(false);
+  const { isStreaming, setIsStreaming } = useStreaming();
 
   useEffect(() => {
     const event = lastJsonMessage as BaseEventResponse;
