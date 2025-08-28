@@ -18,6 +18,7 @@ import {
 import { CreateAccountModal } from "@/features/chat/components/create-account-modal";
 import { CreateOrganizationDialog } from "@/features/chat/components/create-organization-dialog";
 import { AddUserDialog } from "@/features/chat/components/add-user-dialog";
+import { RenameOrganizationDialog } from "@/features/chat/components/rename-organization-dialog";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 import {
@@ -71,7 +72,7 @@ import { AccountSelectButton } from "@/features/chat/components/accounts-select-
 import { AccountDropdownMenuItem } from "@/features/chat/components/account-dropdown-menu-item";
 import { GptModelSelectButton } from "@/features/chat/components/gpt-model-select-button";
 
-import type { Account, Base } from "@/types/models";
+import type { Account, Base, Session } from "@/types/models";
 import { cn } from "@/utils/cn";
 // import { useListMessages } from "@/features/chat/api/list-messages";
 import { EnhancedArtifactsDialog } from "@/features/chat/components/enhanced-artifacts-dialog";
@@ -92,6 +93,7 @@ const ChatSidebarOrganization = ({
   const [selectedOrgId, setSelectedOrgId] = useState<string | null>(null);
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [isAddUserDialogOpen, setIsAddUserDialogOpen] = useState(false);
+  const [isRenameDialogOpen, setIsRenameDialogOpen] = useState(false);
 
   const { data: organization } = useGetUserOrganization({
     queryParams: { organizationId },
@@ -196,6 +198,15 @@ const ChatSidebarOrganization = ({
           <DropdownMenuGroup>
             <DropdownMenuItem
               className="text-xs"
+              onClick={() => setIsRenameDialogOpen(true)}
+            >
+              Rename Organization
+              <DropdownMenuShortcut>
+                <Pen />
+              </DropdownMenuShortcut>
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              className="text-xs"
               onClick={() => setIsAddUserDialogOpen(true)}
             >
               Add User to Organization
@@ -224,6 +235,12 @@ const ChatSidebarOrganization = ({
       <AddUserDialog
         isOpen={isAddUserDialogOpen}
         onClose={() => setIsAddUserDialogOpen(false)}
+        organizationId={organizationId!}
+      />
+
+      <RenameOrganizationDialog
+        isOpen={isRenameDialogOpen}
+        onClose={() => setIsRenameDialogOpen(false)}
         organizationId={organizationId!}
       />
     </>
@@ -527,13 +544,13 @@ export const ChatSidebarSessionsGroupContent = ({
   //   // eslint-disable-next-line react-hooks/exhaustive-deps
   // }, [messages]);
 
-  const handleStartEdit = (item: any, e: React.MouseEvent) => {
+  const handleStartEdit = (item: Session & Base, e: React.MouseEvent) => {
     e.stopPropagation();
     setEditingSessionId(item.id);
     setEditingTitle(item.title);
   };
 
-  const handleSaveEdit = (e: React.FormEvent) => {
+  const handleSaveEdit = (e: React.FormEvent | React.KeyboardEvent) => {
     e.preventDefault();
     e.stopPropagation();
     if (editingSessionId && editingTitle.trim()) {
@@ -570,7 +587,7 @@ export const ChatSidebarSessionsGroupContent = ({
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Enter") {
-      handleSaveEdit(e as any);
+      handleSaveEdit(e);
     } else if (e.key === "Escape") {
       handleCancelEdit();
     }
