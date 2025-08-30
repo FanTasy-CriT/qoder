@@ -159,6 +159,9 @@ const ChatSidebarOrganization = ({
   const OrganizationIcon = getIcon("organization");
   const AddUserToOrganizationIcon = getIcon("add_user_to_organization");
   const CreateOrganizationIcon = getIcon("create_organization");
+  // Helper to close rename dialog from child
+  const handleRenameDialogClose = () => setIsRenameDialogOpen(false);
+
   return (
     <>
       <DropdownMenu>
@@ -242,7 +245,7 @@ const ChatSidebarOrganization = ({
 
       <RenameOrganizationDialog
         isOpen={isRenameDialogOpen}
-        onClose={() => setIsRenameDialogOpen(false)}
+        onClose={handleRenameDialogClose}
         organizationId={organizationId!}
       />
     </>
