@@ -72,7 +72,7 @@ export function ContactFormFloating({
     setIsMinimized(false);
   };
 
-  const handleSuccess = (response: ContactSupportResponse) => {
+  const handleSuccess = (_response: ContactSupportResponse) => {
     // Keep the widget open but show success state
   };
 
