@@ -337,7 +337,7 @@ export const NewChatV2 = () => {
             <div className="flex justify-end mb-2">
               {/* Default to favorites toggle - Top right */}
               <div className="flex items-center gap-2 bg-white px-3 py-2 rounded-lg shadow-sm">
-                <span className="text-sm text-gray-700 whitespace-nowrap">Favorites only</span>
+                <span className="text-sm text-gray-700 whitespace-nowrap">Default to Favorites</span>
                 <button
                   onClick={toggleDefaultToFavorites}
                   className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors focus:outline-none ${
