@@ -334,8 +334,7 @@ export const NewChatV2 = () => {
         <div className="max-w-4xl mx-auto text-center">
           {/* Welcome Section */}
           <div className="mb-8">
-            <div className="flex justify-between items-start mb-4">
-              <h1 className="text-5xl font-mabry-pro-bold">Hi! I'm Journey AI</h1>
+            <div className="flex justify-end mb-2">
               {/* Default to favorites toggle - Top right */}
               <div className="flex items-center gap-2 bg-white px-3 py-2 rounded-lg shadow-sm">
                 <span className="text-sm text-gray-700 whitespace-nowrap">Favorites only</span>
@@ -354,6 +353,7 @@ export const NewChatV2 = () => {
                 </button>
               </div>
             </div>
+            <h1 className="text-5xl font-mabry-pro-bold text-center mb-4">Hi! I'm Journey AI</h1>
             <p className="text-2xl font-mabry-pro-regular text-gray-600 max-w-3xl mx-auto">
               Your AI-powered assistant for automating sales tasks, enriching
               leads, and optimizing customer success.
