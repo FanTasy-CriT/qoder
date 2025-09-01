@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router";
 import { useConfirmNavigation } from "@/providers/streaming";
 import { useQueryClient } from "@tanstack/react-query";
@@ -36,6 +36,7 @@ import { capitalize } from "@/utils/capitalize";
 import { generateIncrementalSessionName } from "@/utils/generate-session-name";
 
 import { useAuth } from "@/hooks/use-auth";
+import { useUpdateProfile } from "@/features/profile/api/profile";
 
 const CustomTabsTrigger = ({
   value,
@@ -172,8 +173,17 @@ export const AssistantCard = ({
 export const NewChatV2 = () => {
   const navigate = useNavigate();
   const { organizationId, accountId } = useParams();
-  const confirmNavigation = useConfirmNavigation();
   const { user } = useAuth();
+  const queryClient = useQueryClient();
+  const { mutate: updateProfile } = useUpdateProfile();
+
+  // Initialize default to favorites from user profile or default to false
+  const [defaultToFavorites, setDefaultToFavorites] = useState<boolean>(() => {
+    if (user?.profile?.preferences?.defaultToFavorites !== undefined) {
+      return user.profile.preferences.defaultToFavorites as boolean;
+    }
+    return false; // Default to false for old accounts
+  });
 
   const [selectedCategory, setSelectedCategory] = useState<
     string | "all" | "favorites"
@@ -183,6 +193,51 @@ export const NewChatV2 = () => {
   const [creatingAssistantId, setCreatingAssistantId] = useState<string | null>(
     null
   );
+
+  // Set initial category based on default to favorites preference
+  useEffect(() => {
+    if (defaultToFavorites) {
+      setSelectedCategory("favorites");
+    }
+  }, [defaultToFavorites]);
+
+  // Update the default to favorites preference in user profile
+  const toggleDefaultToFavorites = () => {
+    const newDefault = !defaultToFavorites;
+    setDefaultToFavorites(newDefault);
+    
+    // Update user profile with the new preference
+    updateProfile({
+      preferences: {
+        ...(user?.profile?.preferences || {}),
+        defaultToFavorites: newDefault,
+      },
+    }, {
+      onSuccess: () => {
+        // Update local state and selected category
+        if (newDefault) {
+          setSelectedCategory("favorites");
+        } else {
+          setSelectedCategory("all");
+        }
+        
+        // Update the user data in the query cache
+        queryClient.setQueryData(["user"], (oldUser: any) => {
+          if (!oldUser) return oldUser;
+          return {
+            ...oldUser,
+            profile: {
+              ...oldUser.profile,
+              preferences: {
+                ...(oldUser.profile?.preferences || {}),
+                defaultToFavorites: newDefault,
+              },
+            },
+          };
+        });
+      },
+    });
+  };
 
   const { data: categories } = useListAssistantCategories({});
   const { data: assistants, isLoading } = useListAssistants({
@@ -279,9 +334,26 @@ export const NewChatV2 = () => {
         <div className="max-w-4xl mx-auto text-center">
           {/* Welcome Section */}
           <div className="mb-8">
-            <h1 className="text-5xl font-mabry-pro-bold mb-4">
-              Hi! I'm Journey AI
-            </h1>
+            <div className="flex justify-between items-start mb-4">
+              <h1 className="text-5xl font-mabry-pro-bold">Hi! I'm Journey AI</h1>
+              {/* Default to favorites toggle - Top right */}
+              <div className="flex items-center gap-2 bg-white px-3 py-2 rounded-lg shadow-sm">
+                <span className="text-sm text-gray-700 whitespace-nowrap">Favorites only</span>
+                <button
+                  onClick={toggleDefaultToFavorites}
+                  className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors focus:outline-none ${
+                    defaultToFavorites ? 'bg-blue-600' : 'bg-gray-300'
+                  }`}
+                  aria-label={defaultToFavorites ? "Show all assistants" : "Show favorite assistants only"}
+                >
+                  <span
+                    className={`inline-block h-3 w-3 transform rounded-full bg-white transition-transform ${
+                      defaultToFavorites ? 'translate-x-5' : 'translate-x-1'
+                    }`}
+                  />
+                </button>
+              </div>
+            </div>
             <p className="text-2xl font-mabry-pro-regular text-gray-600 max-w-3xl mx-auto">
               Your AI-powered assistant for automating sales tasks, enriching
               leads, and optimizing customer success.
@@ -291,7 +363,7 @@ export const NewChatV2 = () => {
           {/* Assistant Selection Tabs */}
           <div className="mb-8">
             <div className="flex w-full flex-col gap-6">
-              <Tabs defaultValue="all" className="w-full">
+              <Tabs value={selectedCategory} onValueChange={setSelectedCategory} className="w-full">
                 <TabsList className="w-full h-12">
                   <CustomTabsTrigger
                     value="all"
