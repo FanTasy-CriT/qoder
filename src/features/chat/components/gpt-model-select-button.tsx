@@ -27,11 +27,11 @@ export const GptModelSelectButton = ({
   return (
     <SidebarMenuButton
       size="lg"
-      className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground cursor-grab hover:cursor-grab hover:bg-gray-100 transition-colors duration-150"
+      className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground cursor-grab hover:cursor-grab hover:bg-gray-100 transition-colors duration-150 w-full sm:w-auto"
     >
       <div className="flex flex-col items-start">
-        <img src={journeyAILogoFull} width={110} className="mb-1" />
-        <span className="text-xs text-gray-700 font-medium">
+        <img src={journeyAILogoFull} width={110} className="mb-1 max-w-[110px] sm:max-w-none" />
+        <span className="text-xs text-gray-700 font-medium truncate max-w-[120px] sm:max-w-none">
           {getDisplayName(selectedModel)}
         </span>
       </div>

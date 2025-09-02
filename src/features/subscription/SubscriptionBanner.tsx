@@ -156,7 +156,7 @@ export const SubscriptionBanner: React.FC = () => {
               }`}
               onClick={handleQuickSubscribe}
             >
-              Subscribe to Pro {selectedPlan === "yearly" ? "Yearly" : "Monthly"}
+              Subscribe to Pro
             </Button>
             
             <Button
@@ -216,7 +216,7 @@ export const SubscriptionBanner: React.FC = () => {
             </div>
             <div className="space-y-2">
               <Button className="w-full" onClick={handleQuickSubscribe}>
-                Subscribe to Pro {selectedPlan === "yearly" ? "Yearly" : "Monthly"}
+                Subscribe to Pro
               </Button>
               <Button variant="outline" className="w-full" onClick={handleUpgrade}>
                 View All Plans

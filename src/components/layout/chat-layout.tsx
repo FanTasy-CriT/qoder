@@ -183,7 +183,7 @@ const ChatSidebarOrganization = ({
           </SidebarMenuButton>
         </DropdownMenuTrigger>
 
-        <DropdownMenuContent className="dropdown-content-width-full">
+        <DropdownMenuContent className="dropdown-content-width-full w-[calc(100vw-2rem)] sm:w-80 md:w-96 max-w-md mx-4">
           <DropdownMenuGroup>
             {organizations.map((org) => (
               <DropdownMenuItem
@@ -415,7 +415,7 @@ const ChatSidebarWorkspace = ({
           />
         </SidebarMenuButton>
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="dropdown-content-width-full">
+      <DropdownMenuContent className="dropdown-content-width-full w-[calc(100vw-2rem)] sm:w-80 md:w-96 max-w-md mx-4">
         <DropdownMenuGroup>
           {accountsList?.map((account) => (
             <AccountDropdownMenuItem
@@ -676,11 +676,11 @@ export const ChatSidebarSessionsGroupContent = ({
                       </form>
                     ) : (
                       <>
-                        <div className="flex flex-col gap-0.5">
+                        <div className="flex flex-col gap-0.5 min-w-0">
                           <span className="flex-1 truncate text-sm">
                             {item.title}
                           </span>
-                          <span className="text-xs text-gray-500">
+                          <span className="text-xs text-gray-500 truncate">
                             {item.assistant?.name}
                           </span>
                         </div>
@@ -822,7 +822,7 @@ const ChatSidebarUserDropdown = () => {
               <ChevronsUpDown className="ml-auto size-4" />
             </SidebarMenuButton>
           </DropdownMenuTrigger>
-          <DropdownMenuContent className="dropdown-content-width-full">
+          <DropdownMenuContent className="dropdown-content-width-full w-[calc(100vw-2rem)] sm:w-64 md:w-72 max-w-xs mx-4">
             <DropdownMenuItem
               onClick={() => navigate("/profile")}
               className="flex items-center gap-2"
@@ -888,8 +888,11 @@ const Header = () => {
   return (
     <>
       <header className="sticky top-0 flex justify-between h-16 shrink-0 items-center gap-2 px-4 z-40 bg-gray-50">
-        <div className="flex align-middle">
-          <SidebarTrigger />
+        <div className="flex items-center gap-2">
+          <SidebarTrigger className="md:hidden" />
+          <div className="hidden md:block">
+            <SidebarTrigger />
+          </div>
           <DropdownMenu open={isOpen} onOpenChange={handleOpenChange}>
             <DropdownMenuTrigger asChild>
               <div>
@@ -897,7 +900,7 @@ const Header = () => {
               </div>
             </DropdownMenuTrigger>
             <DropdownMenuContent
-              className="min-w-[280px] z-[100] bg-white border border-gray-200 shadow-xl rounded-lg p-2"
+              className="min-w-[280px] z-[100] bg-white border border-gray-200 shadow-xl rounded-lg p-2 max-w-[90vw] w-[calc(100vw-2rem)] sm:w-80"
               align="start"
               sideOffset={12}
             >
@@ -918,7 +921,7 @@ const Header = () => {
                   >
                     <div className="flex items-start justify-between w-full">
                       <div className="flex-1">
-                        <div className="flex items-center gap-2 mb-1">
+                        <div className="flex items-center gap-2 mb-1 flex-wrap">
                           <span className="font-medium text-gray-900 text-sm">
                             {model.label}
                           </span>

@@ -239,7 +239,7 @@ export const ChatInput = ({
       </div>
 
       <textarea
-        className="w-full border-none px-4 pt-3 pb-0! mb-10! placeholder:text-muted-foreground focus-visible:ring-0 focus:outline-none resize-none"
+        className="w-full border-none px-4 pt-3 pb-0! mb-10! placeholder:text-muted-foreground focus-visible:ring-0 focus:outline-none resize-none sm:text-sm text-base"
         placeholder={
           isTemporarySession 
             ? "Starting session..." 

@@ -20,9 +20,9 @@ export const AccountSelectButton = ({
           <WorkspaceIcon className="size-4" color="#0d9488" />
         )}
       </div>
-      <div className="flex flex-col gap-0.5 leading-none">
-        <span className="font-medium">{accountName}</span>
-        <span className="text-xs text-muted-foreground">
+      <div className="flex flex-col gap-0.5 leading-none min-w-0">
+        <span className="font-medium truncate max-w-[120px] sm:max-w-none">{accountName}</span>
+        <span className="text-xs text-muted-foreground truncate max-w-[120px] sm:max-w-none">
           {accountDescription}
         </span>
       </div>

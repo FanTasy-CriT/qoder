@@ -10,7 +10,6 @@ import {
   MessageSquare,
   ChevronUp,
 } from "lucide-react";
-import type { ContactSupportResponse } from "../types/contact";
 
 interface ContactFormFloatingProps {
   position?: "bottom-right" | "bottom-left";
@@ -72,7 +71,7 @@ export function ContactFormFloating({
     setIsMinimized(false);
   };
 
-  const handleSuccess = (_response: ContactSupportResponse) => {
+  const handleSuccess = () => {
     // Keep the widget open but show success state
   };
 
@@ -145,6 +144,15 @@ export function ContactFormFloating({
           .pulse-ring {
             animation: pulse-ring 2s cubic-bezier(0.455, 0.03, 0.515, 0.955) infinite;
           }
+          
+          @media (max-width: 640px) {
+            .contact-form-card {
+              width: calc(100vw - 2rem) !important;
+              max-width: calc(100vw - 2rem) !important;
+              height: 80vh !important;
+              max-height: 80vh !important;
+            }
+          }
         `}
       </style>
 
@@ -152,7 +160,7 @@ export function ContactFormFloating({
       {isOpen ? (
         <Card
           className={cn(
-            "w-[420px] h-[600px] shadow-2xl border-gray-200 flex flex-col overflow-hidden animate-float-in",
+            "w-[420px] h-[600px] shadow-2xl border-gray-200 flex flex-col overflow-hidden animate-float-in contact-form-card",
             "rounded-2xl bg-white"
           )}
         >

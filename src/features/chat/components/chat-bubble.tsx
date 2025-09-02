@@ -29,7 +29,7 @@ export const ChatBubble = memo(
       <div
         className={cn("flex w-full", isUser ? "justify-end" : "justify-start")}
       >
-        <div className="flex flex-col space-y-1 max-w-[80%]">
+        <div className="flex flex-col space-y-1 max-w-[80%] sm:max-w-[85%]">
           {/* Render attachments if they exist */}
           {attachments.length > 0 && (
             <div className="flex flex-col gap-2">
@@ -43,7 +43,7 @@ export const ChatBubble = memo(
                       src={`/api/files/${attachment.name}`} // Adjust this URL based on your backend
                       alt={attachment.name || "Attachment"}
                       aspectRatio="square"
-                      className="w-15 h-15"
+                      className="w-15 h-15 sm:w-20 sm:h-20"
                     />
                   ) : (
                     <FilePreview
