@@ -354,8 +354,8 @@ const JourneyAIBackgroundMockup = () => (
               </div>
 
               <div className="flex justify-end">
-                <div className="bg-gray-900 text-white rounded-2xl px-4 py-3 max-w-[70%]">
-                  <p className="text-sm">
+                <div className="bg-gray-700 text-white rounded-2xl px-3 py-2 max-w-[60%]">
+                  <p className="text-xs">
                     This looks great! Can you customize email 2 for enterprise
                     prospects specifically?
                   </p>
@@ -760,32 +760,32 @@ const AuthLeftPanel = ({ step }: { step: AuthSteps }) => {
 
   if (isProfileSetup) {
     return (
-      <div className="flex-1 bg-white/20 backdrop-blur-xl p-12 flex flex-col justify-center border-r border-white/30">
+      <div className="hidden lg:flex flex-1 bg-white/20 backdrop-blur-xl p-6 sm:p-12 flex-col justify-center border-r border-white/30">
         <div className="max-w-lg">
-          <div className="flex items-center space-x-3 mb-8">
-            <CheckCircle className="h-8 w-8 text-gray-600" />
-            <h2 className="text-3xl font-bold text-gray-900">Almost There!</h2>
+          <div className="flex items-center space-x-3 mb-6 sm:mb-8">
+            <CheckCircle className="h-6 w-6 sm:h-8 sm:w-8 text-gray-600" />
+            <h2 className="text-2xl sm:text-3xl font-bold text-gray-900">Almost There!</h2>
           </div>
-          <p className="text-gray-700 text-lg mb-10 leading-relaxed">
+          <p className="text-gray-700 text-base sm:text-lg mb-8 sm:mb-10 leading-relaxed">
             Just one more step to personalize your JourneyAI experience. Tell us
             how you'd like to be addressed.
           </p>
-          <div className="space-y-5">
-            <div className="flex items-center space-x-4">
-              <div className="w-3 h-3 bg-gray-600 rounded-full"></div>
-              <span className="text-gray-800 font-medium">
+          <div className="space-y-4 sm:space-y-5">
+            <div className="flex items-center space-x-3 sm:space-x-4">
+              <div className="w-2 h-2 sm:w-3 sm:h-3 bg-gray-600 rounded-full"></div>
+              <span className="text-gray-800 font-medium text-sm sm:text-base">
                 Account created successfully
               </span>
             </div>
-            <div className="flex items-center space-x-4">
-              <div className="w-3 h-3 bg-gray-500 rounded-full animate-pulse"></div>
-              <span className="text-gray-800 font-medium">
+            <div className="flex items-center space-x-3 sm:space-x-4">
+              <div className="w-2 h-2 sm:w-3 sm:h-3 bg-gray-500 rounded-full animate-pulse"></div>
+              <span className="text-gray-800 font-medium text-sm sm:text-base">
                 Setting up your profile...
               </span>
             </div>
-            <div className="flex items-center space-x-4">
-              <div className="w-3 h-3 bg-gray-400 rounded-full"></div>
-              <span className="text-gray-600">Ready to explore JourneyAI</span>
+            <div className="flex items-center space-x-3 sm:space-x-4">
+              <div className="w-2 h-2 sm:w-3 sm:h-3 bg-gray-400 rounded-full"></div>
+              <span className="text-gray-600 text-sm sm:text-base">Ready to explore JourneyAI</span>
             </div>
           </div>
         </div>
@@ -794,23 +794,23 @@ const AuthLeftPanel = ({ step }: { step: AuthSteps }) => {
   }
 
   return (
-    <div className="flex-1 bg-white/20 backdrop-blur-xl p-12 flex flex-col justify-center border-r border-white/30">
+    <div className="hidden lg:flex flex-1 bg-white/20 backdrop-blur-xl p-6 sm:p-12 flex-col justify-center border-r border-white/30">
       <div className="max-w-lg">
-        <Badge className="bg-white/50 text-gray-800 border-white/40 mb-8 w-fit backdrop-blur-sm">
+        <Badge className="bg-white/50 text-gray-800 border-white/40 mb-6 sm:mb-8 w-fit backdrop-blur-sm">
           <Sparkles className="h-3 w-3 mr-2" />
           Sales Assistant
         </Badge>
 
-        <h1 className="text-4xl font-bold mb-6 leading-tight text-gray-900">
+        <h1 className="text-3xl sm:text-4xl font-bold mb-5 sm:mb-6 leading-tight text-gray-900">
           AI Assistants for Sales Teams
         </h1>
 
-        <p className="text-gray-700 text-lg mb-10 leading-relaxed">
+        <p className="text-gray-700 text-base sm:text-lg mb-8 sm:mb-10 leading-relaxed">
           Specialized AI tools for every step of your sales process. Research
           prospects, craft personalized outreach, and find lookalike leads.
         </p>
 
-        <div className="space-y-4 mb-10">
+        <div className="space-y-3 sm:space-y-4 mb-8 sm:mb-10">
           <FeatureCard
             icon={Brain}
             title="Deep Prospect Intelligence"
@@ -829,15 +829,15 @@ const AuthLeftPanel = ({ step }: { step: AuthSteps }) => {
         </div>
 
         <div className="flex items-center text-gray-600 text-sm">
-          <div className="flex -space-x-2 mr-4">
-            <div className="w-7 h-7 bg-gray-100/80 rounded-full border-2 border-white flex items-center justify-center backdrop-blur-sm">
-              <div className="w-3 h-3 bg-gray-500 rounded-full"></div>
+          <div className="flex -space-x-2 mr-3 sm:mr-4">
+            <div className="w-6 h-6 sm:w-7 sm:h-7 bg-gray-100/80 rounded-full border-2 border-white flex items-center justify-center backdrop-blur-sm">
+              <div className="w-2 h-2 sm:w-3 sm:h-3 bg-gray-500 rounded-full"></div>
             </div>
-            <div className="w-7 h-7 bg-gray-100/80 rounded-full border-2 border-white flex items-center justify-center backdrop-blur-sm">
-              <div className="w-3 h-3 bg-gray-600 rounded-full"></div>
+            <div className="w-6 h-6 sm:w-7 sm:h-7 bg-gray-100/80 rounded-full border-2 border-white flex items-center justify-center backdrop-blur-sm">
+              <div className="w-2 h-2 sm:w-3 sm:h-3 bg-gray-600 rounded-full"></div>
             </div>
-            <div className="w-7 h-7 bg-gray-100/80 rounded-full border-2 border-white flex items-center justify-center backdrop-blur-sm">
-              <div className="w-3 h-3 bg-gray-700 rounded-full"></div>
+            <div className="w-6 h-6 sm:w-7 sm:h-7 bg-gray-100/80 rounded-full border-2 border-white flex items-center justify-center backdrop-blur-sm">
+              <div className="w-2 h-2 sm:w-3 sm:h-3 bg-gray-700 rounded-full"></div>
             </div>
           </div>
           <span>Built for sales professionals</span>
@@ -998,30 +998,30 @@ export const AuthDialog = ({ isOpen }: { isOpen: boolean }) => {
         <DialogPrimitive.Content
           className={cn(
             "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 fixed top-[50%] left-[50%] z-50 translate-x-[-50%] translate-y-[-50%] duration-200",
-            "!max-w-[95vw] !w-[95vw] sm:!max-w-[1400px] sm:!w-[1400px] h-[90vh] p-0 overflow-hidden rounded-xl border border-white/30 shadow-2xl bg-white/20 backdrop-blur-2xl"
+            "w-[95vw] max-w-[95vw] sm:!max-w-[1400px] sm:!w-[1400px] h-[90vh] sm:h-auto max-h-[90vh] p-0 overflow-hidden rounded-xl border border-white/30 shadow-2xl bg-white/20 backdrop-blur-2xl"
           )}
         >
           <div className="flex h-full w-full">
             <AuthLeftPanel step={currentStep} />
 
-            <div className="flex-1 flex flex-col justify-center p-12 bg-white/30 backdrop-blur-xl min-w-[500px]">
-              <div className="max-w-lg mx-auto w-full">
-                <div className="text-center mb-10">
+            <div className="flex-1 lg:flex-[2] flex flex-col justify-center p-6 sm:p-12 bg-white/30 backdrop-blur-xl min-w-[300px] sm:min-w-[500px]">
+              <div className="max-w-lg mx-auto w-full flex flex-col h-full">
+                <div className="text-center mb-8 sm:mb-10">
                   <img
                     src={journeyAILogoFull}
                     alt="Journey AI Logo"
-                    width={160}
-                    className="mx-auto mb-8"
+                    width={120}
+                    className="mx-auto mb-6 sm:mb-8"
                   />
-                  <DialogTitle className="text-3xl font-bold text-gray-900 mb-3">
+                  <DialogTitle className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2 sm:mb-3">
                     <RenderTitle step={currentStep} />
                   </DialogTitle>
-                  <DialogDescription className="text-gray-600 text-lg">
+                  <DialogDescription className="text-gray-600 text-base sm:text-lg">
                     <RenderSubtitle step={currentStep} />
                   </DialogDescription>
                 </div>
 
-                <div className="space-y-8">
+                <div className="space-y-6 sm:space-y-8 flex-grow flex flex-col justify-center">
                   <RenderForm
                     step={currentStep}
                     registrationTokens={registrationTokens}
@@ -1030,7 +1030,7 @@ export const AuthDialog = ({ isOpen }: { isOpen: boolean }) => {
                   />
                 </div>
 
-                <div className="mt-10">
+                <div className="mt-8 sm:mt-10">
                   <RenderButton
                     step={currentStep}
                     handleButtonClick={handleSetNextStep}
@@ -1039,20 +1039,20 @@ export const AuthDialog = ({ isOpen }: { isOpen: boolean }) => {
 
                 {(currentStep === "login" ||
                   currentStep === "registration") && (
-                  <div className="mt-10 pt-8 border-t border-gray-200">
-                    <div className="flex items-center justify-center space-x-6 text-sm text-gray-500">
+                  <div className="mt-8 sm:mt-10 pt-6 sm:pt-8 border-t border-gray-200">
+                    <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-6 text-sm text-gray-500">
                       <span className="flex items-center">
-                        <span className="mr-2">🔒</span>
+                        <span className="mr-1 sm:mr-2">🔒</span>
                         Secure & Private
                       </span>
-                      <span>•</span>
+                      <span className="hidden sm:inline">•</span>
                       <span className="flex items-center">
-                        <span className="mr-2">⚡</span>
+                        <span className="mr-1 sm:mr-2">⚡</span>
                         Instant Setup
                       </span>
-                      <span>•</span>
+                      <span className="hidden sm:inline">•</span>
                       <span className="flex items-center">
-                        <span className="mr-2">🎯</span>
+                        <span className="mr-1 sm:mr-2">🎯</span>
                         Personalized
                       </span>
                     </div>

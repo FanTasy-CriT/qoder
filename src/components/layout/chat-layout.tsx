@@ -171,7 +171,7 @@ const ChatSidebarOrganization = ({
             className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground hover:cursor-pointer"
           >
             <div className="bg-[#0d9488] flex aspect-square size-8 items-center justify-center rounded-lg">
-              <OrganizationIcon className="size-4" color="white" />
+              <OrganizationIcon className="size-4 sm:size-5" color="white" />
             </div>
             <div className="flex flex-col gap-0.5 leading-none">
               <span className="font-medium">{organization?.name}</span>
@@ -207,7 +207,7 @@ const ChatSidebarOrganization = ({
             >
               Rename Organization
               <DropdownMenuShortcut>
-                <Pen />
+                <Pen className="w-4 h-4 sm:w-5 sm:h-5" />
               </DropdownMenuShortcut>
             </DropdownMenuItem>
             <DropdownMenuItem
@@ -216,7 +216,7 @@ const ChatSidebarOrganization = ({
             >
               Add User to Organization
               <DropdownMenuShortcut>
-                <AddUserToOrganizationIcon />
+                <AddUserToOrganizationIcon className="w-4 h-4 sm:w-5 sm:h-5" />
               </DropdownMenuShortcut>
             </DropdownMenuItem>
             <DropdownMenuItem
@@ -225,7 +225,7 @@ const ChatSidebarOrganization = ({
             >
               Create Organization
               <DropdownMenuShortcut>
-                <CreateOrganizationIcon />
+                <CreateOrganizationIcon className="w-4 h-4 sm:w-5 sm:h-5" />
               </DropdownMenuShortcut>
             </DropdownMenuItem>
           </DropdownMenuGroup>
@@ -272,7 +272,7 @@ const ChatSidebarOrganizationSection = ({
               onClick={onOpenOrganizationMemories}
               className="cursor-pointer w-full flex items-center gap-2"
             >
-              <OrganizationMemoriesIcon className="w-4 h-4" />
+              <OrganizationMemoriesIcon className="w-4 h-4 sm:w-5 sm:h-5" />
               <span>Memories</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
@@ -281,7 +281,7 @@ const ChatSidebarOrganizationSection = ({
               onClick={onOpenOrganizationFiles}
               className="cursor-pointer w-full flex items-center gap-2"
             >
-              <OrganizationFilesIcon className="w-4 h-4" />
+              <OrganizationFilesIcon className="w-4 h-4 sm:w-5 sm:h-5" />
               <span>Files</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
@@ -310,7 +310,7 @@ const ChatSidebarWorkspaceSection = ({
               onClick={onOpenWorkspaceMemories}
               className="cursor-pointer w-full flex items-center gap-2"
             >
-              <WorkspaceMemoriesIcon className="w-4 h-4" />
+              <WorkspaceMemoriesIcon className="w-4 h-4 sm:w-5 sm:h-5" />
               <span>Memories</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
@@ -319,7 +319,7 @@ const ChatSidebarWorkspaceSection = ({
               onClick={onOpenWorkspaceFiles}
               className="cursor-pointer w-full flex items-center gap-2"
             >
-              <WorkspaceFilesIcon className="w-4 h-4" />
+              <WorkspaceFilesIcon className="w-4 h-4 sm:w-5 sm:h-5" />
               <span>Files</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
@@ -355,7 +355,7 @@ const ChatSidebarGeneralGroupContent = ({
                 <NavLink
                   to={item.url}
                 >
-                  <item.icon />
+                  <item.icon className="w-4 h-4 sm:w-5 sm:h-5" />
                   <span>{item.title}</span>
                 </NavLink>
               </SidebarMenuButton>
@@ -827,7 +827,7 @@ const ChatSidebarUserDropdown = () => {
               onClick={() => navigate("/profile")}
               className="flex items-center gap-2"
             >
-              <ProfileIcon className="h-4 w-4" />
+              <ProfileIcon className="h-4 w-4 sm:h-5 sm:w-5" />
               View Profile
             </DropdownMenuItem>
             <ContactSupportMenuItem />
@@ -835,7 +835,7 @@ const ChatSidebarUserDropdown = () => {
               onClick={logout}
               className="flex items-center gap-2"
             >
-              <SignOutIcon className="h-4 w-4" />
+              <SignOutIcon className="h-4 w-4 sm:h-5 sm:w-5" />
               Sign Out
             </DropdownMenuItem>
           </DropdownMenuContent>
@@ -900,7 +900,7 @@ const Header = () => {
               </div>
             </DropdownMenuTrigger>
             <DropdownMenuContent
-              className="min-w-[280px] z-[100] bg-white border border-gray-200 shadow-xl rounded-lg p-2 max-w-[90vw] w-[calc(100vw-2rem)] sm:w-80"
+              className="min-w-[200px] z-[100] bg-white border border-gray-200 shadow-xl rounded-lg p-2 max-w-[90vw] w-[calc(100vw-10rem)] sm:w-80"
               align="start"
               sideOffset={12}
             >

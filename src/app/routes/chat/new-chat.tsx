@@ -19,6 +19,8 @@ import {
   Calendar,
   Sparkles,
   Loader2,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 
 import {
@@ -50,11 +52,11 @@ const CustomTabsTrigger = ({
   return (
     <TabsTrigger
       value={value}
-      className="flex-1 h-10 text-base"
+      className="h-10 text-base whitespace-nowrap px-3 inline-flex items-center justify-center"
       onClick={onClick}
     >
       {icon}
-      {capitalize(value)}
+      <span className="truncate max-w-[160px]">{capitalize(value)}</span>
     </TabsTrigger>
   );
 };
@@ -176,6 +178,7 @@ export const NewChatV2 = () => {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const { mutate: updateProfile } = useUpdateProfile();
+  const confirmNavigation = useConfirmNavigation();
 
   // Initialize default to favorites from user profile or default to false
   const [defaultToFavorites, setDefaultToFavorites] = useState<boolean>(() => {
@@ -200,6 +203,66 @@ export const NewChatV2 = () => {
       setSelectedCategory("favorites");
     }
   }, [defaultToFavorites]);
+
+  // Handle scroll arrows visibility and functionality
+  useEffect(() => {
+    const scrollContainer = document.getElementById('scroll-container');
+    const tabsList = document.getElementById('tabs-list');
+    const scrollLeft = document.getElementById('scroll-left');
+    const scrollRight = document.getElementById('scroll-right');
+
+    if (!scrollContainer || !tabsList || !scrollLeft || !scrollRight) return;
+
+    const updateArrowsVisibility = () => {
+      const { scrollLeft: left, scrollWidth, clientWidth } = tabsList;
+      const scrollPosition = left + clientWidth;
+      
+      // Show/hide left arrow
+      if (left > 0) {
+        scrollLeft.classList.add('visible');
+      } else {
+        scrollLeft.classList.remove('visible');
+      }
+      
+      // Show/hide right arrow
+      if (scrollPosition < scrollWidth) {
+        scrollRight.classList.add('visible');
+      } else {
+        scrollRight.classList.remove('visible');
+      }
+    };
+
+    const scrollTabs = (direction: 'left' | 'right') => {
+      if (!tabsList) return;
+      
+      const scrollAmount = 200;
+      const newScrollPosition = tabsList.scrollLeft + (direction === 'left' ? -scrollAmount : scrollAmount);
+      
+      tabsList.scrollTo({
+        left: newScrollPosition,
+        behavior: 'smooth'
+      });
+    };
+
+    // Initial check
+    updateArrowsVisibility();
+
+    // Add event listeners
+    tabsList.addEventListener('scroll', updateArrowsVisibility);
+    window.addEventListener('resize', updateArrowsVisibility);
+    
+    // Add click handlers for arrows
+    scrollLeft.addEventListener('click', () => scrollTabs('left'));
+    scrollRight.addEventListener('click', () => scrollTabs('right'));
+
+    // Cleanup
+    return () => {
+      tabsList.removeEventListener('scroll', updateArrowsVisibility);
+      window.removeEventListener('resize', updateArrowsVisibility);
+      scrollLeft.removeEventListener('click', () => scrollTabs('left'));
+      scrollRight.removeEventListener('click', () => scrollTabs('right'));
+    };
+  }, []);
 
   // Update the default to favorites preference in user profile
   const toggleDefaultToFavorites = () => {
@@ -362,9 +425,57 @@ export const NewChatV2 = () => {
 
           {/* Assistant Selection Tabs */}
           <div className="mb-8">
-            <div className="flex w-full flex-col gap-6">
+            <style>
+              {`
+                .scrollbar-hide::-webkit-scrollbar {
+                  display: none;
+                }
+                .scrollbar-hide {
+                  -ms-overflow-style: none;
+                  scrollbar-width: none;
+                }
+                .scroll-arrow {
+                  position: absolute;
+                  top: 0;
+                  bottom: 0;
+                  width: 30px;
+                  background: rgba(255, 255, 255, 0.8);
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                  cursor: pointer;
+                  z-index: 10;
+                  opacity: 0;
+                  transition: opacity 0.2s ease;
+                }
+                .scroll-arrow.left {
+                  left: 0;
+                  border-radius: 0 4px 4px 0;
+                }
+                .scroll-arrow.right {
+                  right: 0;
+                  border-radius: 4px 0 0 4px;
+                }
+                .scroll-arrow.visible {
+                  opacity: 1;
+                }
+                .scroll-container:hover .scroll-arrow {
+                  opacity: 1;
+                }
+                .scroll-container:hover .scroll-arrow.visible {
+                  opacity: 1;
+                }
+              `}
+            </style>
+            <div className="flex w-full flex-col gap-6 relative scroll-container" id="scroll-container">
+              <div className="scroll-arrow left" id="scroll-left">
+                <ChevronLeft className="w-5 h-5 text-gray-600" />
+              </div>
+              <div className="scroll-arrow right" id="scroll-right">
+                <ChevronRight className="w-5 h-5 text-gray-600" />
+              </div>
               <Tabs value={selectedCategory} onValueChange={setSelectedCategory} className="w-full">
-                <TabsList className="w-full h-12">
+                <TabsList className="h-12 overflow-x-auto overflow-y-hidden scrollbar-hide relative whitespace-nowrap flex-nowrap w-full" id="tabs-list">
                   <CustomTabsTrigger
                     value="all"
                     onClick={() => setSelectedCategory("all")}

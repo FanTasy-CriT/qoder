@@ -147,10 +147,10 @@ export function ContactFormFloating({
           
           @media (max-width: 640px) {
             .contact-form-card {
-              width: calc(100vw - 2rem) !important;
-              max-width: calc(100vw - 2rem) !important;
-              height: 80vh !important;
-              max-height: 80vh !important;
+              width: calc(100vw - 4rem) !important;
+              max-width: calc(100vw - 8rem) !important;
+              height: 70vh !important;
+              max-height: 70vh !important;
             }
           }
         `}

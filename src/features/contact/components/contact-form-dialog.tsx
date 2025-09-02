@@ -214,7 +214,7 @@ export function ContactSupportMenuItem({
           className
         )}
       >
-        <Mail className="w-4 h-4 text-gray-500" />
+        <Mail className="w-4 h-4 sm:w-5 sm:h-5 text-gray-500" />
         Contact Support
       </button>
       

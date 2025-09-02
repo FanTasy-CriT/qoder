@@ -100,7 +100,7 @@ export const SubscriptionBanner: React.FC = () => {
           ? 'bg-red-50 text-red-700 border-red-200' 
           : 'bg-blue-50 text-blue-700 border-blue-100'
       }`}>
-        <div className="flex items-center justify-center space-x-4">
+        <div className="flex flex-col sm:flex-row items-center justify-center space-y-2 sm:space-y-0 sm:space-x-4">
           <span className="font-medium">
             {days > 0 ? (
               <>
@@ -116,14 +116,12 @@ export const SubscriptionBanner: React.FC = () => {
               </>
             )}
             {isExpiringSoon && (
-              <span className="ml-2 inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800">
-                ⚠️ Expiring Soon
+              <span className="ml-2 inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800">                
+              ⚠️ Expiring Soon
               </span>
             )}
           </span>
-          
-          <div className="flex items-center space-x-2">
-            <div className="flex bg-white rounded-md p-1 shadow-sm">
+          <div className="flex bg-white rounded-md p-1 shadow-sm">
               <button
                 className={`px-2 py-1 text-xs rounded transition-colors ${
                   selectedPlan === "monthly" 
@@ -142,9 +140,13 @@ export const SubscriptionBanner: React.FC = () => {
                 }`}
                 onClick={() => setSelectedPlan("yearly")}
               >
-                Yearly (Save $121)
+                <span>Yearly (Save $121)</span>
               </button>
+
+               
             </div>
+          <div className="flex items-center space-x-2">
+            
             
             <Button
               variant="link"
@@ -156,7 +158,7 @@ export const SubscriptionBanner: React.FC = () => {
               }`}
               onClick={handleQuickSubscribe}
             >
-              Subscribe to Pro
+              <span>Subscribe to Pro {selectedPlan === "yearly" ? "Yearly" : "Monthly"}</span>
             </Button>
             
             <Button
@@ -185,14 +187,14 @@ export const SubscriptionBanner: React.FC = () => {
   if (data?.status === "inactive" || data?.status === "none" || !data?.status) {
     return (
   <div className="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-sm bg-white/40">
-  <div className="bg-white text-gray-800 p-6 rounded shadow-lg text-center max-w-md border border-gray-200">
+  <div className="bg-white text-gray-800 p-6 rounded shadow-lg text-center max-w-md border border-gray-200 w-[calc(100vw-2rem)] sm:w-auto">
           <h2 className="text-xl font-bold mb-2">Subscription Required</h2>
           <p className="mb-4">
             Your subscription is inactive. Please subscribe to continue using
             the app.
           </p>
           <div className="space-y-3">
-            <div className="flex justify-center space-x-2">
+            <div className="flex flex-col sm:flex-row justify-center space-y-2 sm:space-y-0 sm:space-x-2">
               <button
                 className={`px-3 py-2 text-sm rounded transition-colors border ${
                   selectedPlan === "monthly"
@@ -216,7 +218,7 @@ export const SubscriptionBanner: React.FC = () => {
             </div>
             <div className="space-y-2">
               <Button className="w-full" onClick={handleQuickSubscribe}>
-                Subscribe to Pro
+                Subscribe to Pro {selectedPlan === "yearly" ? "Yearly" : "Monthly"}
               </Button>
               <Button variant="outline" className="w-full" onClick={handleUpgrade}>
                 View All Plans
