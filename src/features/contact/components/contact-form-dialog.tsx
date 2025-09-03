@@ -174,7 +174,7 @@ export function ContactSupportButton({
       >
         {children || (
           <>
-            <HelpCircle className="w-4 h-4" />
+            <HelpCircle className="w-4 h-4 sm:w-5 sm:h-5" />
             Contact Support
           </>
         )}

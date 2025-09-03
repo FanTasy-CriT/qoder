@@ -236,13 +236,13 @@ export function ContactFormFloating({
           <Button
             onClick={handleToggleWidget}
             className={cn(
-              "h-14 w-14 rounded-full shadow-lg hover:shadow-xl transition-all duration-200",
+              "h-12 w-12 sm:h-14 sm:w-14 rounded-full shadow-lg hover:shadow-xl transition-all duration-200",
               "bg-blue-600 hover:bg-blue-700 text-white border-0",
               "relative z-10"
             )}
             title="Contact Support"
           >
-            <HelpCircle className="w-6 h-6" />
+            <HelpCircle className="w-5 h-5 sm:w-6 sm:h-6" />
           </Button>
           
           {/* Notification badge */}
