@@ -44,10 +44,12 @@ const CustomTabsTrigger = ({
   value,
   onClick,
   icon,
+  isFirst,
 }: {
   value: string;
   onClick: () => void;
   icon?: React.ReactNode;
+  isFirst?: boolean;
 }) => {
   return (
     <TabsTrigger
@@ -211,56 +213,113 @@ export const NewChatV2 = () => {
     const scrollLeft = document.getElementById('scroll-left');
     const scrollRight = document.getElementById('scroll-right');
 
-    if (!scrollContainer || !tabsList || !scrollLeft || !scrollRight) return;
+    console.log('DOM Elements:', { scrollContainer, tabsList, scrollLeft, scrollRight });
+
+    if (!scrollContainer || !tabsList || !scrollLeft || !scrollRight) {
+      return;
+    }
 
     const updateArrowsVisibility = () => {
       const { scrollLeft: left, scrollWidth, clientWidth } = tabsList;
       const scrollPosition = left + clientWidth;
       
-      // Show/hide left arrow
-      if (left > 0) {
-        scrollLeft.classList.add('visible');
-      } else {
-        scrollLeft.classList.remove('visible');
-      }
+      console.log('Scroll info:', { left, scrollWidth, clientWidth, scrollPosition });
+      console.log('Tabs list dimensions:', {
+        offsetWidth: tabsList.offsetWidth,
+        offsetHeight: tabsList.offsetHeight,
+        scrollHeight: tabsList.scrollHeight,
+        clientHeight: tabsList.clientHeight
+      });
+      
+
       
       // Show/hide right arrow
       if (scrollPosition < scrollWidth) {
         scrollRight.classList.add('visible');
+        console.log('Showing right arrow');
       } else {
         scrollRight.classList.remove('visible');
+        console.log('Hiding right arrow');
       }
     };
 
     const scrollTabs = (direction: 'left' | 'right') => {
       if (!tabsList) return;
       
+      console.log('Scrolling', direction);
+      
+      // Log current styles that might affect scrolling
+      const computedStyle = window.getComputedStyle(tabsList);
+      console.log('Tabs list styles:', {
+        overflowX: computedStyle.overflowX,
+        overflowY: computedStyle.overflowY,
+        whiteSpace: computedStyle.whiteSpace,
+        width: computedStyle.width,
+        display: computedStyle.display
+      });
+      
       const scrollAmount = 200;
-      const newScrollPosition = tabsList.scrollLeft + (direction === 'left' ? -scrollAmount : scrollAmount);
+      const currentScrollPosition = tabsList.scrollLeft;
+      let newScrollPosition = currentScrollPosition + (direction === 'left' ? -scrollAmount : scrollAmount);
+      
+      console.log('Current scrollLeft:', currentScrollPosition);
+      console.log('Calculated new scroll position:', newScrollPosition);
+      
+      // Special handling for scrolling to the very left to ensure "All" tab is visible
+      if (direction === 'left' && newScrollPosition <= 0) {
+        newScrollPosition = 0;
+        console.log('Scrolling to start, ensuring "All" tab visibility');
+      }
+      
+      // Ensure we don't scroll beyond boundaries
+      const maxScroll = tabsList.scrollWidth - tabsList.clientWidth;
+      const clampedScrollPosition = Math.max(0, Math.min(newScrollPosition, maxScroll));
+      console.log('Clamped scroll position:', clampedScrollPosition);
+      console.log('Max scroll position:', maxScroll);
       
       tabsList.scrollTo({
-        left: newScrollPosition,
+        left: clampedScrollPosition,
         behavior: 'smooth'
       });
+      
+      // Update arrows visibility after scroll
+      setTimeout(() => {
+        updateArrowsVisibility();
+      }, 300);
+    };
+
+    // Ensure "All" tab is visible on initial load
+    const ensureFirstTabVisible = () => {
+      if (tabsList) {
+        // Reset scroll position to ensure "All" tab is visible
+        tabsList.scrollLeft = 0;
+      }
     };
 
     // Initial check
     updateArrowsVisibility();
+    
+    // Check if tabs actually need scrolling
+    setTimeout(() => {
+      console.log('Tabs container check:', {
+        scrollWidth: tabsList.scrollWidth,
+        clientWidth: tabsList.clientWidth,
+        needsScrolling: tabsList.scrollWidth > tabsList.clientWidth
+      });
+      
+      // Only ensure first tab visible if there are overflowing tabs
+      if (tabsList.scrollWidth > tabsList.clientWidth) {
+        ensureFirstTabVisible();
+      }
+    }, 100);
 
     // Add event listeners
-    tabsList.addEventListener('scroll', updateArrowsVisibility);
-    window.addEventListener('resize', updateArrowsVisibility);
-    
-    // Add click handlers for arrows
-    scrollLeft.addEventListener('click', () => scrollTabs('left'));
-    scrollRight.addEventListener('click', () => scrollTabs('right'));
-
+    const handleScroll = () => {
+      console.log('Tabs list scrolled - scrollLeft:', tabsList.scrollLeft);
+      updateArrowsVisibility();
+    };
     // Cleanup
     return () => {
-      tabsList.removeEventListener('scroll', updateArrowsVisibility);
-      window.removeEventListener('resize', updateArrowsVisibility);
-      scrollLeft.removeEventListener('click', () => scrollTabs('left'));
-      scrollRight.removeEventListener('click', () => scrollTabs('right'));
     };
   }, []);
 
@@ -465,20 +524,27 @@ export const NewChatV2 = () => {
                 .scroll-container:hover .scroll-arrow.visible {
                   opacity: 1;
                 }
+                /* Highlight the "All" tab for better visibility */
+                [data-slot="tabs-trigger"]:first-child {
+                  font-weight: 500;
+                }
+                [data-slot="tabs-trigger"][data-state="active"]:first-child {
+                  font-weight: 600;
+                }
+                /* Allow tabs to wrap to multiple rows */
+                .tabs-list-wrap {
+                  flex-wrap: wrap;
+                  overflow: visible;
+                }
               `}
             </style>
-            <div className="flex w-full flex-col gap-6 relative scroll-container" id="scroll-container">
-              <div className="scroll-arrow left" id="scroll-left">
-                <ChevronLeft className="w-5 h-5 text-gray-600" />
-              </div>
-              <div className="scroll-arrow right" id="scroll-right">
-                <ChevronRight className="w-5 h-5 text-gray-600" />
-              </div>
+            <div className="flex w-full flex-col gap-6 relative">
               <Tabs value={selectedCategory} onValueChange={setSelectedCategory} className="w-full">
-                <TabsList className="h-12 overflow-x-auto overflow-y-hidden scrollbar-hide relative whitespace-nowrap flex-nowrap w-full" id="tabs-list">
+                <TabsList className="h-auto min-h-12 overflow-visible relative flex-wrap w-full tabs-list-wrap" id="tabs-list">
                   <CustomTabsTrigger
                     value="all"
                     onClick={() => setSelectedCategory("all")}
+                    isFirst={true}
                   />
                   <CustomTabsTrigger
                     value="favorites"

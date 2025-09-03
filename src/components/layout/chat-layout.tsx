@@ -900,7 +900,7 @@ const Header = () => {
               </div>
             </DropdownMenuTrigger>
             <DropdownMenuContent
-              className="min-w-[200px] z-[100] bg-white border border-gray-200 shadow-xl rounded-lg p-2 max-w-[90vw] w-[calc(100vw-10rem)] sm:w-80"
+              className="min-w-[200px] z-[100] bg-white border border-gray-200 shadow-xl rounded-lg p-2 max-w-[90vw] w-[calc(100vw-15rem)] sm:w-80"
               align="start"
               sideOffset={12}
             >
