@@ -26,16 +26,27 @@ import type { AuthResponse } from "@/types/api";
 export const RegistrationForm = ({
   onSuccess,
 }: {
-  onSuccess: (tokens: AuthResponse) => void;
+  onSuccess: (tokens: AuthResponse | { 
+    verificationRequired: true; 
+    email: string;
+  }) => void;
 }) => {
   const [showPassword, setShowPassword] = useState(false);
   const [errorMessage, setErrorMessage] = useState<null | string>(null);
 
   const registerMutation = useRegister({
     mutationConfig: {
-      // data returns AuthToken
       onSuccess: (data) => {
-        onSuccess(data);
+        // Check if verification is required
+        if ('verification_required' in data && data.verification_required) {
+          // Proceed to verification step with minimal data (email only)
+          onSuccess({ 
+            verificationRequired: true, 
+            email: data.email
+          });
+        } else {
+          onSuccess(data as AuthResponse);
+        }
       },
       onError: (error) => {
         const errMessage = resolveAxiosError(error);

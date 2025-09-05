@@ -32,9 +32,10 @@ import journeyAILogoFull from "@/assets/logo/JourneyAI-Logo-Full.svg";
 import { LoginForm } from "./login-form";
 import { RegistrationForm } from "./registration-form";
 import { ProfileSetupForm } from "./profile-setup-form";
+import { EmailVerificationForm } from "./email-verification-form";
 import { useUser } from "@/libs/auth";
 
-type AuthSteps = "login" | "registration" | "profile-setup";
+type AuthSteps = "login" | "registration" | "email-verification" | "profile-setup";
 
 // Realistic background mockup of the Journey AI interface
 const JourneyAIBackgroundMockup = () => (
@@ -852,6 +853,8 @@ const RenderTitle = ({ step }: { step: AuthSteps }) => {
     return "Welcome back";
   } else if (step === "registration") {
     return "Get started today";
+  } else if (step === "email-verification") {
+    return "Verify your email";
   }
   return "Tell us about yourself";
 };
@@ -861,6 +864,8 @@ const RenderSubtitle = ({ step }: { step: AuthSteps }) => {
     return "Sign in to continue your AI journey";
   } else if (step === "registration") {
     return "Create your account and unlock the power of AI";
+  } else if (step === "email-verification") {
+    return "Please enter the verification code sent to your email";
   }
   return "Customize your experience";
 };
@@ -870,16 +875,30 @@ const RenderForm = ({
   registrationTokens,
   onSuccessfulRegistration,
   onSuccessfulProfileSetup,
+  onVerificationSuccess,
+  verificationEmail,
 }: {
   step: AuthSteps;
   registrationTokens: AuthTokens | null;
-  onSuccessfulRegistration: (tokens: AuthResponse) => void;
+  onSuccessfulRegistration: (data: AuthResponse | { 
+    verificationRequired: true; 
+    email: string;
+  }) => void;
   onSuccessfulProfileSetup: () => void;
+  onVerificationSuccess?: (tokens: AuthResponse) => void;
+  verificationEmail?: string;
 }) => {
   if (step === "login") {
     return <LoginForm />;
   } else if (step === "registration") {
     return <RegistrationForm onSuccess={onSuccessfulRegistration} />;
+  } else if (step === "email-verification" && verificationEmail) {
+    return (
+      <EmailVerificationForm
+        email={verificationEmail}
+        onSuccess={onVerificationSuccess!}
+      />
+    );
   }
   return (
     <ProfileSetupForm
@@ -910,7 +929,7 @@ const RenderButton = ({
         </Button>
       </div>
     );
-  } else if (step === "registration") {
+  } else if (step === "registration" || step === "email-verification") {
     return (
       <div className="text-center">
         <span className="text-gray-600">Already have an account?</span>{" "}
@@ -933,6 +952,7 @@ export const AuthDialog = ({ isOpen }: { isOpen: boolean }) => {
   const [currentStep, setCurrentStep] = useState<AuthSteps>("login");
   const [registrationTokens, setRegistrationTokens] =
     useState<AuthTokens | null>(null);
+  const [verificationEmail, setVerificationEmail] = useState<string>("");
   const [isProcessingAuth, setIsProcessingAuth] = useState(false);
 
   const {
@@ -945,10 +965,28 @@ export const AuthDialog = ({ isOpen }: { isOpen: boolean }) => {
     setCurrentStep(nextStep);
   };
 
-  const handleRegisterSuccess = (tokens: AuthResponse) => {
-    setRegistrationTokens(tokens);
-    handleSetNextStep("profile-setup");
+  const handleRegisterSuccess = (data: AuthResponse | { 
+    verificationRequired: true; 
+    email: string;
+  }) => {
+    if ('verificationRequired' in data && data.verificationRequired) {
+      setVerificationEmail(data.email);
+      handleSetNextStep("email-verification");
+    } else {
+      setRegistrationTokens(data as AuthResponse);
+      handleSetNextStep("profile-setup");
+    }
   };
+
+  const handleVerificationSuccess = (tokens: AuthResponse) => {
+    const authTokens: AuthTokens = {
+    access_token: tokens.access_token,
+    api_key: tokens.api_key
+  };
+  setRegistrationTokens(authTokens);
+  handleSetNextStep("profile-setup");
+  };
+
 
   const handleProfileSetupSuccess = async () => {
     if (registrationTokens && !isProcessingAuth) {
@@ -1027,6 +1065,8 @@ export const AuthDialog = ({ isOpen }: { isOpen: boolean }) => {
                     registrationTokens={registrationTokens}
                     onSuccessfulRegistration={handleRegisterSuccess}
                     onSuccessfulProfileSetup={handleProfileSetupSuccess}
+                    onVerificationSuccess={handleVerificationSuccess}
+                    verificationEmail={verificationEmail}
                   />
                 </div>
 
@@ -1038,7 +1078,8 @@ export const AuthDialog = ({ isOpen }: { isOpen: boolean }) => {
                 </div>
 
                 {(currentStep === "login" ||
-                  currentStep === "registration") && (
+                  currentStep === "registration" ||
+                  currentStep === "email-verification") && (
                   <div className="mt-8 sm:mt-10 pt-6 sm:pt-8 border-t border-gray-200">
                     <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-6 text-sm text-gray-500">
                       <span className="flex items-center">

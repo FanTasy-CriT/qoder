@@ -18,7 +18,13 @@ export const registerInput = z
 
 export type RegisterData = z.infer<typeof registerInput>;
 
-export const registerApi = (data: RegisterData): Promise<AuthResponse> =>
+export type RegisterResponse = AuthResponse | { 
+  verification_required: true; 
+  message: string;
+  email: string;
+};
+
+export const registerApi = (data: RegisterData): Promise<RegisterResponse> =>
   api.post("/auth/register", data);
 
 type UseRegisterMutationConfig = {

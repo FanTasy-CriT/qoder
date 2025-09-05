@@ -1,9 +1,16 @@
 import { AxiosError } from "axios";
 
-export const resolveAxiosError = (error: Error): string | null => {
-  if (error instanceof AxiosError) {
-    const responseData = error.response?.data?.detail;
-    return responseData;
+const isAxiosErrorLike = (err: unknown): err is AxiosError<{ detail?: string }> => {
+  return typeof err === "object" && err !== null && "isAxiosError" in err;
+};
+
+export const resolveAxiosError = (error: unknown): string => {
+  if (isAxiosErrorLike(error)) {
+    const detail = error.response?.data?.detail;
+    return detail ?? error.message ?? "An error occurred";
   }
-  return null;
+  if (error instanceof Error) {
+    return error.message;
+  }
+  return "An error occurred";
 };
